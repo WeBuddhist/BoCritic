@@ -1,3 +1,5 @@
+import json
+
 from bocritic import propose_edition
 
 from .collation import collation
@@ -180,3 +182,25 @@ def test_one_tsheg_and_one_shad_form_are_set_and_notes_after_them_still_point_at
     assert [n.tag for n in edition.notes] == ["rule/typography", "weighed"]
     assert spans(edition) == ["ཁ་", "ཆ་"]
     assert edition.notes[0].readings[0].text == "ཁ༌"  # the readings stay as the witnesses write them
+
+
+def test_the_plain_rendering_leaves_typography_notes_out_and_the_json_keeps_them():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་"),
+        ("ཁ་", "ཁ།", "ཁ།"),
+        ("ག་", "ག་", "ག་"),
+        ("ཅ་", "ཆ་", "ཆ་"),
+        ("ཇ།", "ཇ།\n", "ཇ།"),
+    )
+
+    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+
+    assert edition.render() == (
+        "ཀ་ཁ་ག་ཆ་[1]ཇ།\n"
+        "\n"
+        "[1] ཆ་] B C; ཅ་ A (weighed, 67%)\n"
+        "    ཆ་ support 67 × validity 100 = 67; ཅ་ support 33 × validity 100 = 33\n"
+    )
+    notes = json.loads(edition.to_json())["notes"]
+    assert [n["tag"] for n in notes] == ["rule/typography", "weighed", "rule/typography"]
+    assert [r["classes"] for r in notes[0]["readings"]] == [[], ["tsheg_merge_split"]]

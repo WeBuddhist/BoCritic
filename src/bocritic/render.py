@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from .result import CriticalEdition, Note, NoteReading, ReadingScore
+from .result import CriticalEdition, Note, NoteReading, ReadingScore, ResolutionTag
 
 OMISSION = "om."
 ABSTAINED = "–"
 
 
 def render_plain(edition: CriticalEdition) -> str:
+    """The apparatus leaves out punctuation and formatting differences (``rule/typography``)."""
+    shown = [note for note in edition.notes if note.tag != ResolutionTag.RULE_TYPOGRAPHY]
     text = edition.text
-    for number, note in reversed(list(enumerate(edition.notes, 1))):
+    for number, note in reversed(list(enumerate(shown, 1))):
         text = f"{text[: note.end]}[{number}]{text[note.end :]}"
     lines = [text, ""]
-    for number, note in enumerate(edition.notes, 1):
+    for number, note in enumerate(shown, 1):
         lines.append(f"[{number}] {_apparatus(note)} ({_status(note)})")
         if any(r.score for r in note.readings):
             lines.append("    " + "; ".join(_breakdown(r) for r in _lemma_first(note) if r.score))
