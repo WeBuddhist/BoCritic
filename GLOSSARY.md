@@ -40,9 +40,9 @@ _Avoid_: Group, cluster, family (alone)
 The category of the difference between a reading and the base witness's reading, from one closed taxonomy ranked from least to most substantive.
 _Avoid_: Disagreement type, variant type, category
 
-**Class family**:
+**Class group**:
 A group of difference classes that are treated alike (surface, OCR and scribal, syntax, structural, residual).
-_Avoid_: Family (alone)
+_Avoid_: Class family, family (which means a witness family)
 
 **Abbreviation**:
 A difference class: one reading is a scribal contraction (*bsdus yig*) of the other, as ཐཾད for ཐམས་ཅད.

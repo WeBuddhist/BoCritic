@@ -5,14 +5,15 @@ without its ``regularised`` class (an editor's rules; BoCritic's resolution tags
 settled a location), with ``variant_spelling`` and ``archaic`` from BoOrtho's lexicons, and with
 ``sanskrit`` from botok's Sanskrit marking. A
 class's rank is its position in ``CLASSES``: a new class is ranked by inserting it where it
-belongs, and ``TAXONOMY_VERSION`` (``version.py``) is bumped.
+belongs, and ``TAXONOMY_VERSION`` (``version.py``) is bumped. Each class is in a class group
+(pydurma-ui's "family"; a family in BoCritic is a witness family).
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
-# (class, class family), least substantive first
+# (class, class group), least substantive first
 CLASSES: tuple[tuple[str, str], ...] = (
     ("whitespace_linebreak", "surface"),
     ("graphical_unicode", "surface"),
@@ -23,7 +24,7 @@ CLASSES: tuple[tuple[str, str], ...] = (
     ("garbage_nontibetan", "ocr"),
     ("pa_ba", "ocr"),
     ("visual_ocr_confusion", "ocr"),
-    ("abbreviation", "ocr"),  # a scribal contraction; BoOrtho's lexicon, or two merged syllables
+    ("abbreviation", "ocr"),  # bsdus yig; BoOrtho's lexicon, or two merged syllables
     ("variant_spelling", "ocr"),  # two accepted spellings (BoOrtho); unlike a homophone, not an error
     ("archaic", "ocr"),  # an older spelling and its modern form (BoOrtho)
     ("stacking", "ocr"),  # Sanskrit stacked / split, or a long vowel written short
@@ -43,7 +44,7 @@ CLASSES: tuple[tuple[str, str], ...] = (
     ("divergent", "residual"),
 )
 RANK = {key: rank for rank, (key, _) in enumerate(CLASSES)}
-FAMILY = dict(CLASSES)
+CLASS_GROUP = dict(CLASSES)
 
 # Classes that make a reading a punctuation difference (the same once shad, tsheg and head
 # marks are set aside) or a formatting difference (the same once spaces and line breaks are).

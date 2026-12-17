@@ -5,7 +5,7 @@ reading read in place in the base witness's segment, as Sanskrit transliteration
 and the classifier found only letter changes that transliterations
 differ by (stacked or split, a long vowel written short, look-alike or same-sounding letters,
 one syllable for another) besides typography. botok also marks words for ཾ and ༹ alone, which
-Tibetan contractions use as well (ཐཾད for ཐམས་ཅད, ཀུན༹ང); those marks do not count here, and
+Tibetan abbreviations use as well (ཐཾད for ཐམས་ཅད, ཀུན༹ང); those marks do not count here, and
 BoOrtho's classes (an abbreviation it knows) are never taken for Sanskrit.
 """
 
@@ -25,9 +25,9 @@ SANSKRIT = "sanskrit"
 TRANSLITERATION = frozenset(
     {"pa_ba", "visual_ocr_confusion", "stacking", "homophone_strict", "homophone", "prefix", "unfolded_1to1"}
 )
-# What botok marks that Tibetan contractions write too: ཾ for མ, ༹ for a syllable left out (read
+# What botok marks that Tibetan abbreviations write too: ཾ for མ, ༹ for a syllable left out (read
 # here as a syllable break, which keeps the offsets).
-_CONTRACTION = str.maketrans({"ཾ": "མ", "༹": "་"})
+_ABBREVIATION_MARKS = str.maketrans({"ཾ": "མ", "༹": "་"})
 
 
 def sanskrit_classes(left: str, base: str, reading: str, right: str, classes: tuple[str, ...]) -> tuple[str, ...]:
@@ -50,7 +50,7 @@ def is_sanskrit(left: str, reading: str, right: str, start: int, end: int) -> bo
     if not reading.strip():
         return False
     start, end = len(left) + start, len(left) + max(end, start + 1)
-    words = _words((left + reading + right).translate(_CONTRACTION))
+    words = _words((left + reading + right).translate(_ABBREVIATION_MARKS))
     return any(skrt and s < end and start < e for s, e, skrt in words)
 
 

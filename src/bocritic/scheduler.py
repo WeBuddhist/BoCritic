@@ -31,14 +31,14 @@ class InSegment:
 
 
 # Weighs one wave of locations in their contexts and returns the text proposed for each.
-Decide = Callable[[Sequence[InSegment]], Sequence[str]]
+ProposeWave = Callable[[Sequence[InSegment]], Sequence[str]]
 
 
 def weigh_left_to_right(
     locations: Sequence[VariantLocation],
     proposals: Sequence[str | None],
     segments: Segments,
-    decide: Decide,
+    propose_wave: ProposeWave,
 ) -> None:
     """Weigh every location without a proposal (``None``), segment by segment, left to right.
 
@@ -53,7 +53,7 @@ def weigh_left_to_right(
             weighed = group.weighed(proposals)
             if wave < len(weighed):
                 slots.append(group.context(segments.text, locations, chosen, weighed, wave))
-        for slot, text in zip(slots, decide(slots)):
+        for slot, text in zip(slots, propose_wave(slots)):
             chosen[slot.index] = text
 
 

@@ -9,11 +9,11 @@ Carried over from pydurma-ui's classifier (``pydurma_ui/collation/classify.py`` 
 - length: a reading over ``MAX_SYLLABLES`` syllables (a missing or added passage) is an
   insertion, a deletion or divergent, without letter-by-letter analysis;
 - compound: one reading writes out a compound of the other (རྣམ་ཐར / རྣམ་པར་ཐར་པ);
-- letter: the syllables are aligned and each change is classified (shorthands, Sanskrit
+- letter: the syllables are aligned and each change is classified (abbreviations, Sanskrit
   stacking, look-alike letters, homophones, verb forms, case markers, structural, residual).
   A change can get several classes; a reading's classes are those of all its changes.
 
-What BoCritic does not carry over (ADR 0002): pydurma-ui's shorthand, particle-word and compound
+What BoCritic does not carry over (ADR 0002): pydurma-ui's abbreviation, particle-word and compound
 lists (a word is what botok's dictionary has), its scripts (every witness is read as Uchen), and
 its allomorph check (particle rules come from BoOrtho). Its heuristics and their data
 (``data/confusions.tsv``, ``data/verb_forms.txt``, ``data/verb_pairs.txt``) are copied unchanged.
@@ -156,7 +156,7 @@ def _unstack(s: str) -> str:
 
 def _stacking(a: list[str], b: list[str]) -> bool:
     """Same letters, stacked in one syllable on one side and split (or unstacked) on the other,
-    where a stacked syllable is not valid Tibetan (Sanskrit; a subjoined ྶ suffix is a shorthand)."""
+    where a stacked syllable is not valid Tibetan (Sanskrit; a subjoined ྶ suffix is an abbreviation)."""
     ja, jb = "".join(a), "".join(b)
     if not a or not b or _unstack(ja) != _unstack(jb) or ja.replace("ྶ", "ས") == jb.replace("ྶ", "ས"):
         return False
@@ -180,7 +180,7 @@ def _native(s: str) -> bool:
     return is_valid_syllable(s) and (not stems or any(is_valid_syllable(x) for x in stems))
 
 
-# --- shorthands (bsdus yig) ---
+# --- abbreviations (bsdus yig) ---
 
 _JUNCTION = re.compile(r"([ཀ-ཬ])\1([ཱ-྄])")  # a letter doubled across a syllable boundary
 
@@ -193,10 +193,10 @@ def _collapse_junction(s: str) -> str:
     return s
 
 
-def _shorthand(a: list[str], b: list[str]) -> bool:
-    """Whether one side is a scribal shorthand of the other: two syllables merged into one that is
+def _merged_abbreviation(a: list[str], b: list[str]) -> bool:
+    """Whether one side is a scribal abbreviation of the other: two syllables merged into one that is
     not valid Tibetan (ལུགས་སུ / ལུགསུ, འཚལ་ལོ / འཚལོ), or ྶ for a final ས. (pydurma-ui also looks
-    the pair up in its shorthand list; BoCritic leaves that to BoOrtho's lexicon.)"""
+    the pair up in its abbreviation list; BoCritic leaves that to BoOrtho's lexicon.)"""
     ja, jb = "".join(a), "".join(b)
     if not ja or not jb or ja == jb:
         return False
@@ -402,10 +402,10 @@ class _Found:
         self.tags.add(tag)
 
     def convention(self, a: list[str], b: list[str]) -> bool:
-        """Record a shorthand or a Sanskrit stacking between ``a`` and ``b``, if there is one."""
+        """Record an abbreviation or a Sanskrit stacking between ``a`` and ``b``, if there is one."""
         if _stacking(a, b) or _vowel_length(a, b):
             self.add("stacking")
-        elif _shorthand(a, b):
+        elif _merged_abbreviation(a, b):
             self.add("abbreviation")
         else:
             return False

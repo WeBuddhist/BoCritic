@@ -194,14 +194,14 @@ def _settle(
     ]
     weighed: dict[int, Weighed] = {}
 
-    def decide(wave: Sequence[InSegment]) -> list[str]:
+    def propose_wave(wave: Sequence[InSegment]) -> list[str]:
         contexts = [(s.left, s.right) for s in wave]
         results = weigh([locations[s.index] for s in wave], contexts, sigla, weighers, families)
         weighed.update((s.index, result) for s, result in zip(wave, results))
         return [locations[s.index].readings[result.chosen].text for s, result in zip(wave, results)]
 
     with stage("weighing"):
-        weigh_left_to_right(locations, proposals, segments, decide)
+        weigh_left_to_right(locations, proposals, segments, propose_wave)
     settled = []
     for index, resolution in enumerate(resolutions):
         if isinstance(resolution, Resolved):
