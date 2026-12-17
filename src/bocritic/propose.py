@@ -7,6 +7,8 @@ from typing import Sequence
 from .edition import apply_proposals
 from .reader import Cell, read_locations, validate
 from .result import CriticalEdition, Note, NoteReading
+from .validity import ValidityWeigher
+from .weigher import RelativeWeigher, weigh
 
 
 def propose_edition(
@@ -19,19 +21,23 @@ def propose_edition(
     texts and sigla, base witness first (column 0).
     """
     validate(matrix, texts, sigla)
+    weighers: list[RelativeWeigher] = [ValidityWeigher()]
     locations = read_locations(matrix, texts)
-    chosen = [max(location.readings, key=lambda r: len(r.witnesses)) for location in locations]
-    text, spans = apply_proposals(texts[0], locations, [reading.text for reading in chosen])
+    weighed = [weigh(location, sigla, weighers) for location in locations]
+    proposals = [location.readings[w.chosen].text for location, w in zip(locations, weighed)]
+    text, spans = apply_proposals(texts[0], locations, proposals)
     notes = tuple(
         Note(
             rows=location.rows,
             start=start,
             end=end,
             readings=tuple(
-                NoteReading(r.text, tuple(sigla[w] for w in r.witnesses), r is best)
-                for r in location.readings
+                NoteReading(r.text, tuple(sigla[w] for w in r.witnesses), i == result.chosen, result.scores[i])
+                for i, r in enumerate(location.readings)
             ),
+            tag=result.tag,
+            weighing=result.weighing,
         )
-        for location, best, (start, end) in zip(locations, chosen, spans)
+        for location, result, (start, end) in zip(locations, weighed, spans)
     )
     return CriticalEdition(text=text, notes=notes)

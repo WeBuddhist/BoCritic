@@ -111,3 +111,101 @@ def test_the_matrix_is_read_as_plain_lists_as_after_a_json_round_trip():
 
     assert edition.text == "ཀ་ཅ།"
     assert as_lists == frozen
+
+
+def breakdown(note):
+    """Each reading's text with its support, validity and combined score, rounded."""
+    return [
+        (
+            r.text,
+            round(r.score.support, 2),
+            r.score.weight("validity"),
+            round(r.score.combined, 2),
+        )
+        for r in note.readings
+    ]
+
+
+def test_support_is_each_readings_share_of_the_witnesses():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་"),
+        ("ཁ་", "ཅ་", "ཁ་"),
+        ("ག།", "ག།", "ག།"),
+    )
+
+    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+
+    assert breakdown(note) == [("ཁ་", 66.67, 100, 66.67), ("ཅ་", 33.33, 100, 33.33)]
+    assert [r.score.supporters for r in note.readings] == [("A", "C"), ("B",)]
+
+
+def test_validity_falls_to_70_as_a_readings_syllables_are_invalid_and_abstains_without_syllables():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་", "ཀ་"),
+        ("ཁ་ཅ་", "ཁ་ཁཁཁ་", "ཁཁཁ་ཅཅཅ་", None),
+        ("ག།", "ག།", "ག།", "ག།"),
+    )
+
+    [note] = propose_edition(matrix, texts, ["A", "B", "C", "D"]).notes
+
+    assert breakdown(note) == [
+        ("ཁ་ཅ་", 25, 100, 25),
+        ("ཁ་ཁཁཁ་", 25, 85, 21.25),
+        ("ཁཁཁ་ཅཅཅ་", 25, 70, 17.5),
+        ("", 25, None, 25),
+    ]
+    assert [r.score.abstained for r in note.readings] == [(), (), (), ("validity",)]
+
+
+def test_a_clear_lead_in_support_with_60_percent_of_the_scores_is_weighed():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་"),
+        ("ཁ་", "ཅ་", "ཅ་"),
+        ("ག།", "ག།", "ག།"),
+    )
+
+    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+
+    assert note.tag == "weighed"
+    assert not note.review
+    assert round(note.weighing.confidence, 2) == 66.67
+    assert note.weighing.weighers == ("support", "validity")
+
+
+def test_equal_scores_keep_the_base_reading_and_are_flagged():
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"), ("ག།", "ག།"))
+
+    edition = propose_edition(matrix, texts, ["A", "B"])
+
+    assert edition.text == "ཀ་ཁ་ག།"
+    [note] = edition.notes
+    assert [r.chosen for r in note.readings] == [True, False]
+    assert note.tag == "weighed/exact_tie"
+    assert note.review
+
+
+def test_a_tie_in_support_is_settled_by_the_other_weighers_and_flagged():
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁཁཁ་", "ཅ་"), ("ག།", "ག།"))
+
+    edition = propose_edition(matrix, texts, ["A", "B"])
+
+    assert edition.text == "ཀ་ཅ་ག།"
+    [note] = edition.notes
+    assert note.tag == "weighed/support_tie"
+    assert note.review
+
+
+def test_a_lead_in_support_with_under_60_percent_of_the_scores_is_low_confidence():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་", "ཀ་", "ཀ་"),
+        ("ཁ་", "ཁ་", "ཅ་", "ཆ་", "ཇ་"),
+        ("ག།", "ག།", "ག།", "ག།", "ག།"),
+    )
+
+    edition = propose_edition(matrix, texts, ["A", "B", "C", "D", "E"])
+
+    assert edition.text == "ཀ་ཁ་ག།"
+    [note] = edition.notes
+    assert round(note.weighing.confidence) == 40
+    assert note.tag == "weighed/low_confidence"
+    assert note.review
