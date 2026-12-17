@@ -37,7 +37,7 @@ def test_the_critical_text_is_the_base_text_with_every_proposal_applied():
 
     edition = propose_edition(matrix, texts, ["A", "B", "C"])
 
-    assert edition.text == "ཀ་ཅ་ག་ཉ་ང།"
+    assert edition.text == "ཀ་ཅ་ག་ཉ་ང་།"  # a tsheg between ང and a shad
     assert [(n.start, n.end) for n in edition.notes] == [(2, 4), (6, 8)]
     assert [edition.text[n.start : n.end] for n in edition.notes] == ["ཅ་", "ཉ་"]
 
@@ -256,7 +256,7 @@ def test_the_plain_rendering_gives_the_text_with_numbered_markers_then_the_notes
     edition = propose_edition(matrix, texts, ["A", "B", "C"])
 
     assert edition.render() == (
-        "ཀ་ཅ་[1]ག་ཇ་[2]ང།\n"
+        "ཀ་ཅ་[1]ག་ཇ་[2]ང་།\n"
         "\n"
         "[1] ཅ་] B C; ཁ་ A (weighed, 67%)\n"
         "    ཅ་ support 67 × validity 100 = 67; ཁ་ support 33 × validity 100 = 33\n"

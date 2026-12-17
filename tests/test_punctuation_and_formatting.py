@@ -120,3 +120,63 @@ def test_readings_at_a_weighed_location_list_their_classes_too():
 
     assert note.tag.weighed
     assert [(r.text, r.classes) for r in note.readings] == [("ཁ་", ()), ("ཁ།", ("tsheg_merge_split",)), ("ཅ་", ())]
+
+
+def spans(edition):
+    return [edition.text[n.start : n.end] for n in edition.notes]
+
+
+def test_a_tsheg_is_set_between_nga_and_a_shad_across_locations():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་"),
+        ("བྱུང", "བྱུང", "ཕྱུང"),
+        ("།", "།", "།"),
+    )
+
+    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+
+    assert edition.text == "ཀ་བྱུང་།"
+    assert spans(edition) == ["བྱུང་"]
+
+
+def test_no_other_tsheg_is_set_before_a_shad():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་"),
+        ("ཡིན་", "ཡིན་", "ཡོན་"),
+        ("།", "།", "།"),
+    )
+
+    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+
+    assert edition.text == "ཀ་ཡིན།"
+    assert spans(edition) == ["ཡིན"]
+
+
+def test_a_space_is_set_in_a_double_shad_across_locations():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་"),
+        ("ཁ།", "ཁ།", "ཅ།"),
+        ("།", "།", "།"),
+    )
+
+    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+
+    assert edition.text == "ཀ་ཁ། །"
+    assert spans(edition) == ["ཁ། "]
+
+
+def test_one_tsheg_and_one_shad_form_are_set_and_notes_after_them_still_point_at_their_text():
+    matrix, texts = collation(
+        ("ཀ༌", "ཀ༌", "ཀ༌"),
+        ("ཁ༌", "ཁ་", "ཁ་"),
+        ("ག༎", "ག༎", "ག༎"),
+        ("ཅ་", "ཆ་", "ཆ་"),
+        ("ཇ།", "ཇ།", "ཇ།"),
+    )
+
+    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+
+    assert edition.text == "ཀ་ཁ་ག། །ཆ་ཇ།"
+    assert [n.tag for n in edition.notes] == ["rule/typography", "weighed"]
+    assert spans(edition) == ["ཁ་", "ཆ་"]
+    assert edition.notes[0].readings[0].text == "ཁ༌"  # the readings stay as the witnesses write them
