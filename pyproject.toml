@@ -8,9 +8,14 @@ version = "0.0.1"
 authors = [
   { name="OpenPecha", email="dev@openpecha.org" },
 ]
-description = "A small example package"
+description = "Proposes a critical edition of a Tibetan text from a Pydurma collation"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
+dependencies = [
+    "boortho @ git+https://github.com/WeBuddhist/BoOrtho.git@3c9c8e6601803125aebf91c2690855067bc599b8",
+    "botok",
+    "bophono @ git+https://github.com/buda-base/bophono.git@2d4f55ee8f1e217b0fbabda3e12d842658c89698",
+]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -18,12 +23,18 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+models = [
+    "kenlm",
+    "ctranslate2",
+    "transformers",
+    "pyewts",
+    "huggingface_hub",
+]
 dev = [
     "pytest",
     "pytest-cov",
     "pre-commit",
 ]
-
 
 [project.urls]
 "Homepage" = "https://github.com/WeBuddhist/BoCritic"
