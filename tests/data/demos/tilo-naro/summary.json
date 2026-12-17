@@ -8,9 +8,23 @@
     "weighed/support_tie": 1
   },
   "by_class": {
+    "abbreviation": 4,
+    "case_marker/allomorph": 55,
+    "case_marker/change": 47,
+    "deletion": 4,
+    "divergent": 29,
+    "garbage_nontibetan": 1,
+    "homophone": 72,
+    "homophone_strict": 58,
+    "insertion": 4,
+    "prefix": 4,
     "punctuation": 18,
+    "stacking": 5,
     "tsheg_merge_split": 64,
-    "unclassified": 304,
+    "unfolded_1to1": 66,
+    "verb_form": 64,
+    "verb_transitivity": 1,
+    "visual_ocr_confusion": 43,
     "whitespace_linebreak": 364,
     "yig_mgo": 9
   }

@@ -5,11 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
-from .classify import TYPOGRAPHY, classify
+from .classify import classify
 from .edition import apply_proposals
 from .reader import Cell, VariantLocation, read_locations, validate
 from .result import CriticalEdition, Note, NoteReading, ReadingScore, ResolutionTag, VersionStamp, Weighing
 from .segments import Segments
+from .taxonomy import TYPOGRAPHY
 from .validity import ValidityWeigher
 from .version import TAXONOMY_VERSION, package_version
 from .weigher import RelativeWeigher, weigh

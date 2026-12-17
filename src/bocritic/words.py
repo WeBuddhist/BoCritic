@@ -1,0 +1,31 @@
+"""Whether syllables make a word, from botok's dictionary.
+
+pydurma-ui reads its own copy of botok's word lists (``words_bo.txt``, ``particles_bo.txt``);
+BoCritic keeps no word lists of its own (ADR 0002) and asks botok's trie, which botok builds
+from the same general dialect pack (with the words' inflected forms).
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import warnings
+from functools import lru_cache
+from typing import Any
+
+MAX_WORD = 6  # syllables
+
+
+@lru_cache(maxsize=1)
+def _trie() -> Any:
+    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):  # botok's notices
+        warnings.simplefilter("ignore")
+        from botok import WordTokenizer
+
+        return WordTokenizer().tok.trie
+
+
+@lru_cache(maxsize=65536)
+def is_word(syllables: tuple[str, ...]) -> bool:
+    """Whether the syllables (without tsheg) are a word in botok's dictionary."""
+    return bool(syllables) and bool(_trie().has_word(list(syllables))["exists"])

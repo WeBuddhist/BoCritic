@@ -121,7 +121,11 @@ def test_readings_at_a_weighed_location_list_their_classes_too():
     [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
 
     assert note.tag.weighed
-    assert [(r.text, r.classes) for r in note.readings] == [("ཁ་", ()), ("ཁ།", ("tsheg_merge_split",)), ("ཅ་", ())]
+    assert [(r.text, r.classes) for r in note.readings] == [
+        ("ཁ་", ()),
+        ("ཁ།", ("tsheg_merge_split",)),
+        ("ཅ་", ("unfolded_1to1",)),
+    ]
 
 
 def spans(edition):

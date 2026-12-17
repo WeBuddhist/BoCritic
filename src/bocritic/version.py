@@ -5,9 +5,8 @@ from __future__ import annotations
 import json
 from importlib import metadata
 
-# Bumped whenever the difference classes or their ranking change (the classifier's ticket
-# carries pydurma-ui's core-13 taxonomy over).
-TAXONOMY_VERSION = "1"  # 1: the surface classes behind punctuation and formatting differences
+# Bumped whenever the difference classes or their ranking change (taxonomy.py).
+TAXONOMY_VERSION = "2"  # 2: pydurma-ui's core-13 classes, ranked (taxonomy.py); 1: its surface classes
 
 
 def package_version(name: str) -> str:

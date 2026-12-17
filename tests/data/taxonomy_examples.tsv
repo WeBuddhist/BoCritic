@@ -1,0 +1,177 @@
+# Copied from pydurma-ui (tests/taxonomy_examples.tsv at 10cc519, MIT) and run through
+# bocritic.propose_edition as two-witness matrices by tests/test_difference_classes.py.
+# BoCritic's differences from pydurma-ui are recorded, not papered over: a row BoCritic classes
+# differently has two more columns, BoCritic's expected tags and the reason. The tags' forms
+# (":contracted", ":stacked"...) are pydurma-ui's and not part of BoCritic's result; the scripts
+# column is pydurma-ui's too (BoCritic reads every witness as Uchen).
+#
+# Variant classification examples, checked by tests/test_taxonomy.py.
+# Columns (tab-separated): base reading, other reading, expected tags, scripts, source / note.
+# Tags are in rank order, the last one is the reading's class. In readings, "\n" is a line break and
+# "\uXXXX" a code point (for characters that editors would normalize). Scripts are those of the
+# witnesses involved, comma-separated; empty means uchen.
+# Sources: zab-mo-nang-don, tilo-naro and zla-od-gzhon-nu are the demo projects (all Uchen); "spelling"
+# is BDRC/tibetan-spelling-correction-dataset (annotator misreadings of manuscripts); "synthetic" is made up.
+#
+# --- surface
+། །	།  ། 	whitespace_linebreak		zab-mo-nang-don
+རྒྱུ་\n	རྒྱུ་	whitespace_linebreak		zab-mo-nang-don
+\u0f69་	\u0f40\u0fb5་	graphical_unicode		synthetic: precomposed ཀྵ vs. ཀ + ྵ
+ཀ\u0f73་	ཀ\u0f71\u0f72་	graphical_unicode		synthetic: precomposed vowel
+ཀ༵་	ཀ་	mark_0f35		synthetic
+། །	། 	punctuation		zab-mo-nang-don
+། །	།། །།	punctuation		zab-mo-nang-don
+། །\n༈ 	།།\n	yig_mgo		zab-mo-nang-don: ༈ in one witness only
+	\n\n༄༅། །	yig_mgo		zla-od-gzhon-nu: a section start in Mod3
+༄༅། །	༄། །	yig_mgo		synthetic
+༴ 	། །	punctuation		zla-od-gzhon-nu: a lone ༴ against a shad stays punctuation
+བཀྲ་ཤིས་	བཀྲ་ཤིས། 	tsheg_merge_split		synthetic
+བདག 	བདག་	tsheg_merge_split		synthetic
+། །མིའམ་	། །མི་འམ་	tsheg_merge_split		zab-mo-nang-don
+བཅག་	བ་ཅག་	tsheg_merge_split		tilo-naro
+ལ༴ 	ལ་	tsheg_merge_split		zla-od-gzhon-nu: nothing written out, ༴ only stands for the tsheg
+#
+# --- OCR and scribal
+abc	ཀ་	garbage_nontibetan		synthetic
+བུ་	པུ་	pa_ba		zab-mo-nang-don
+། །སྡུག་བུ་	། །སྡུག་པུ་	pa_ba		zab-mo-nang-don
+ཕུར་	ཕུང་	visual_ocr_confusion		zab-mo-nang-don
+བཞུད་པའི་ལམ་ཁར་	བཞུད་པའི་ལམ་ཁང་	visual_ocr_confusion		tilo-naro
+ལ༴ 	ལ་ཕྱག་འཚལ་ལོ། །	abbreviation		zla-od-gzhon-nu: the salutation written out
+ལ༴ 	ལ་ཕྱག་\nའཚལ་ལོ། །	abbreviation		zla-od-gzhon-nu
+ལ༴ ས་མོ་	ལ་ཕྱག་འཚལ་ལོ། །ས་མོ་	abbreviation		zla-od-gzhon-nu
+ལ༴ 	ལ་ཕྱག་འཚལ༴ །	abbreviation		zla-od-gzhon-nu: partly written out, abbreviated in both
+ཁྱོད་ལ༴ 	ཁྱོད༴ 	abbreviation		zla-od-gzhon-nu: ལ inside the abbreviated part
+ཁྱོད་ལ༴ 	ཁྱོད༴ ༈ 	abbreviation		zla-od-gzhon-nu
+ལ༴ འོལ་ཁར་	ལ་ཕྱག་འཚལ་ལོ། །འོལ་དཀར་	abbreviation,homophone		zla-od-gzhon-nu: abbreviation, then an unrelated homophone
+ཀ་ཁ་ག་ང་	ཀ་ཁ༴ ང་	abbreviation		synthetic: ༴ in the middle of the text
+ཀ་ཁ་	ཀ་ཁ༴ 	tsheg_merge_split		synthetic: a ༴ standing for nothing written out, as ལ༴ / ལ་
+ལྟོ་བ་ཏཻ་	ཏོ༴\nབ་ཏཻ་	homophone_strict		zla-od-gzhon-nu: ༴ misread by the OCR, not an abbreviation
+རི་བོ་ཤཱནྟིར་	རི་བོ་ཤཱན་ཏིར་	stacking		zla-od-gzhon-nu: Sanskrit stacked / split
+། །\n\nཔདྨར་	། །པད་མར་	stacking		zab-mo-nang-don: the invalid stem པདྨ (པདྨར is valid on its own)
+པདྨའི་	པད་མའི་	stacking		synthetic
+པདམ་	པདྨ་	stacking		zab-mo-nang-don: written side by side vs. stacked
+། །པདམའི་	། །པདྨའི་	stacking		zab-mo-nang-don
+མཛེས་པདྨའི་བླ་	མཛེས་པདམའི་བླ་	stacking		zab-mo-nang-don
+མནྡྷ་	མན་དྷ་	stacking		zab-mo-nang-don
+ནགས་\n	ནགྶ་	abbreviation:contracted		zab-mo-nang-don: ྶ for the second suffix, a shorthand
+མི་མཆོངས་པ་\n\n	མི་མཆོངྶ་པ་	abbreviation:contracted		zab-mo-nang-don
+གངས་ཅན་	གངས་ཆེན་	homophone		synthetic
+ཕར་	པར་	homophone		synthetic
+། །སྦོ་	།  ། སྤོ་	visual_ocr_confusion,homophone		zab-mo-nang-don: ྤ / ྦ look alike in Uchen
+ཙུག་	གཙུག་	homophone_strict		synthetic
+ཅིག་	གཅིག་	homophone_strict		synthetic
+ཞི་	གཞི་	homophone_strict		synthetic
+ཅུ་	བཅུ་	homophone_strict		zab-mo-nang-don
+རྗེ་ཕྲེང་	རྗེ་འཕྲེང་	homophone_strict		zab-mo-nang-don
+#
+# --- OCR and scribal, by script (data/confusions.tsv)
+སངས་རྒྱས་	སངས་དྱས་	visual_ocr_confusion	ume	spelling: དྱ / རྒྱ look alike in Ume	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: དྱ / རྒྱ is an Ume look-alike only
+སངས་རྒྱས་	སངས་དྱས་	unfolded_1to1		synthetic: not in Uchen
+སངས་རྒྱས་	སངས་དྱས་	visual_ocr_confusion	uchen,ume	synthetic: Uchen base, Ume witness	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen, the Ume witness's look-alikes are not tried
+བརྒྱད་	བདྱད་	visual_ocr_confusion	ume	spelling	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+རྒྱུད་	རྡུད་	visual_ocr_confusion	ume	spelling: ྒྱ / ྡ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+སྤངས་	ཡངས་	visual_ocr_confusion	ume	spelling: སྤ / ཡ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+སྤངས་	ཡངས་	unfolded_1to1		synthetic: not in Uchen
+རྫོགས་	སྗོགས་	visual_ocr_confusion	ume	spelling: རྫ / སྗ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+གླུ་	གྲུ་	visual_ocr_confusion	ume	spelling: ླ / ྲ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+པར་	སར་	visual_ocr_confusion	ume	spelling: པ / ས	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+པར་	སར་	unfolded_1to1		synthetic: not in Uchen
+སྐོ་	སྐཾ་	visual_ocr_confusion	ume	spelling: ོ / ཾ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+ཏུ་	རུ་	visual_ocr_confusion,case_marker/allomorph	ume	synthetic: a misreading that yields another particle
+སྦྱོར་	སྤྱོར་	visual_ocr_confusion,homophone		spelling: ྤ / ྦ look alike in Uchen
+སྦྱོར་	སྤྱོར་	homophone	ume	spelling: not in Ume	visual_ocr_confusion,homophone	BoCritic has no script input and reads every witness as Uchen: ྤ / ྦ look alike in Uchen
+བསྡུས་	བསྔུས་	visual_ocr_confusion		spelling: ྔ / ྡ look alike in Uchen
+བསྡུས་	བསྔུས་	unfolded_1to1	ume	synthetic: not in Ume	visual_ocr_confusion	BoCritic has no script input and reads every witness as Uchen: ྔ / ྡ look alike in Uchen
+ཚེ་	ཚོ་	visual_ocr_confusion	ume	spelling: ེ / ོ, very common in Ume
+ཚེ་	ཚོ་	visual_ocr_confusion		synthetic: also in Uchen
+གསུམ་	གསུཾ་	abbreviation	ume	spelling: ཾ for མ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཾ for མ is an Ume contraction), and pydurma-ui's shorthand list is not carried over (ADR 0002); BoOrtho has no གསུཾ
+རྣམས་	རྣཾས་	abbreviation	ume	spelling: ཾ for མ before a suffix	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཾ for མ is an Ume contraction); BoOrtho has རྣཾས -> རྣམས, so its lookup (ticket 06) should make it an abbreviation again
+གསུམ་	གསུཾ་	abbreviation:contracted		synthetic: a listed shorthand (data/shorthands.tsv) in any script	unfolded_1to1	pydurma-ui's shorthand list is not carried over (ADR 0002) and BoOrtho has no གསུཾ
+ཚོམ་	ཚོཾ་	abbreviation:contracted	ume	synthetic: an unlisted word, ཾ for མ in Ume	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཾ for མ is an Ume contraction); BoOrtho has no ཚོཾ
+ཚོམ་	ཚོཾ་	unfolded_1to1		synthetic: not a contraction in Uchen
+སོགས་	སོཌ་	abbreviation	ume	spelling: ཌ for གས	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཌ for གས is an Ume contraction); BoOrtho has no སོཌ
+#
+# --- shorthands (bsdus yig) and Sanskrit stacking, with the reading's form against the base
+ལུགས་སུ་	ལུགསུ་	abbreviation:contracted		user: two syllables merged, the doubled ས written once
+ལུགསུ་	ལུགས་སུ་	abbreviation:expanded		user: the other direction
+ཡིན་ནོ།	ཡིནོ།	abbreviation:contracted		synthetic: merged final particle
+འཚལ་ལོ།	འཚལོ།	abbreviation:contracted		synthetic: merged final particle
+ཆོས་ལུགས་	ཆོསུགས་	abbreviation:contracted		rKTs list: merged without a doubled letter	divergent	pydurma-ui's shorthand list is not carried over (ADR 0002), there is no doubled letter to merge, and BoOrtho has no ཆོསུགས
+ཐམས་ཅད་	ཐཾད་	abbreviation:contracted		rKTs list: ཐཾད for ཐམས་ཅད	divergent	pydurma-ui's shorthand list is not carried over (ADR 0002); BoOrtho has ཐཾད -> ཐམས་ཅད, so its lookup (ticket 06) should make it an abbreviation again
+བྱང་ཆུབ་སེམས་	བྱུབ་སེམས་	abbreviation:contracted		rKTs list	divergent	pydurma-ui's shorthand list is not carried over (ADR 0002); BoOrtho has བྱུབ -> བྱང་ཆུབ, so its lookup (ticket 06) should make it an abbreviation again
+རྣམ་པར་	རྣཾར་	abbreviation:contracted		rKTs list	divergent	pydurma-ui's shorthand list is not carried over (ADR 0002), there is no doubled letter to merge, and BoOrtho has no རྣཾར
+ན་ནི་	ནི་	case_marker/change		synthetic: ནི is valid alone, not a merged ན་ནི
+ཤཱན་ཏིར་	ཤཱནྟིར་	stacking:stacked		synthetic: Sanskrit, stacked (the preferred form)
+པདྨ་	པད་མ་	stacking:split		synthetic: Sanskrit, split (in the rKTs list, but a stacking)
+#
+# --- syntax
+ཀྱི་	གྱི་	case_marker/allomorph		synthetic
+པོ་	བོ་	case_marker/allomorph		zab-mo-nang-don
+རྒྱལ་པོ་	རྒྱལ་པོས་	case_marker/change		synthetic
+བོས་	བོར་	case_marker/change		zla-od-gzhon-nu: agentive / dative attached to the same stem
+མཁའ་	མཁར་	case_marker/change		synthetic: ར replaces the འ of an open syllable
+བཞག	བཞགས	homophone_strict		zla-od-gzhon-nu: ས after the suffix ག is a second suffix, not a case marker
+བབས་	བབ་	homophone_strict,verb_form		zla-od-gzhon-nu: same, after the suffix བ; བབ is a form of འབབ
+དུ་	དུས་	case_marker/change		zab-mo-nang-don
+སྲུང་བ་	བསྲུང་བ་	homophone_strict,verb_form		synthetic
+སྒྲུབ་	བསྒྲུབས་	homophone_strict,verb_form		synthetic
+བྱེད་	བྱས་	homophone_strict,verb_form		synthetic
+ཀྱི། །རྟེན་	ཀྱི། །བརྟེན་	homophone_strict,verb_form		zab-mo-nang-don
+། །གྲུབ་	།  ། འགྲུབ་	homophone,verb_form		zab-mo-nang-don
+གཟུང་	བཟུང་	visual_ocr_confusion,homophone_strict,verb_form		zab-mo-nang-don
+གསུང་	གསུངས་	homophone,verb_form		synthetic: the ས is a second suffix (after ང), not a case marker
+ང་ལ་གསུང་	ང་ལ་གསུངས་	homophone,verb_form		tilo-naro
+འདེབས་	དེབས་སོ་	homophone,case_marker/change		synthetic: the same verb, and a final particle added
+ཅིག	ཤིག་བྱས	divergent		synthetic: ཤིག looks like a particle, but བྱས is not ཅིག
+#
+# --- compounds written out / contracted (bsdus tshig): whole here; split over several locations in
+# tests/test_collation.py
+རྣམ་ཐར་	རྣམ་པར་ཐར་པ་	compound		zla-od-gzhon-nu
+རྣམ་པར་ཐར་པ་	རྣམ་ཐར་	compound		zla-od-gzhon-nu: the base written out
+གསོལ་འདེབས་	གསོལ་བ་འདེབས་པ་	compound		zla-od-gzhon-nu
+གསོལ་འདེབས་	གསོལ་བ་དེབས་	compound		synthetic: without the prefix འ
+ཀུན་བཟང་	ཀུན་ཏུ་བཟང་པོ་	compound		synthetic: also in data/compounds.tsv
+ཆོས་སྐུ་	ཆོས་ཀྱི་སྐུ་	compound		synthetic: a genitive
+རྣམ་བཤད་	རྣམ་པ་བཤད་	compound		zab-mo-nang-don
+སངས་རྒྱས་	སངས་རྒྱས་པ་	case_marker/change		synthetic: a nominalizer after a word not written out
+གཉིད་དུས་	གཉིད་དུ་དུས་	case_marker/change		zab-mo-nang-don: དུ repeats the start of དུས (a copying or OCR error)
+བར་མ་	བར་བ་མ་	case_marker/change		zab-mo-nang-don: བ repeats the start of བར
+རྣམ་ཐར་	རྣམ་པར་ཐར་པ་ལ་	case_marker/change		zla-od-gzhon-nu: and a case marker added
+#
+# --- structural
+ཀ་ཁ་	ཁ་ཀ་	reordering		synthetic
+ཀ་	ཀ་ཁ་	insertion		synthetic
+	མྱངས་	insertion		zab-mo-nang-don
+ཀ་ཁ་	ཀ་	deletion		synthetic
+དམར་		deletion		zab-mo-nang-don
+#
+# --- residual
+ཀ་ཁ་ག་	ཀ་ཁ་ང་	unfolded_1to1		synthetic
+ཡིད་	ཡིན་	unfolded_1to1		synthetic: not homophones
+ཐལ་སྦྱོར་	ཐབས་སྦྱོར་	unfolded_1to1		zla-od-gzhon-nu
+ཨིནྡྲ་	ཨནྟྲི་	unfolded_1to1		tilo-naro: Sanskrit, different letters
+སམྦུ་ཊ་	སམ་པུ་ཊ་	divergent		tilo-naro: known limit, stacking combined with པ / བ is not detected
+ཀྱི་བུ་ཁྱོད་ཤར་	ཀྱིས་ཁྱོད་གར་	unfolded_1to1,divergent		tilo-naro
+# --- from an expert review of zla-od-gzhon-nu
+གྱུར	བསྒྱུར	homophone,verb_transitivity		zla-od-gzhon-nu: the intransitive and transitive verbs of a pair (data/verb_pairs.txt)
+གཡོ་ཞིང་	གཡོས་ཤིང་	case_marker/allomorph,verb_form		zla-od-gzhon-nu: the ས of the past is not a case marker, ཤིང follows it
+ཐུགས་སུ་	ཐུགས་ལ་	case_marker/change		zla-od-gzhon-nu: ལ and སུ are two particles, not allomorphs
+ནས་	ལས་	case_marker/change		synthetic: ནས and ལས are two particles
+སྤྲུལ་ཞིང་	སྤྲུལ་ཅིང་	case_marker/allomorph		zla-od-gzhon-nu: ཅིང after ལ is the wrong allomorph (validity_mismatch)
+ཉན་པར་གྱིས	ཉན་པར་གྱི	homophone		zla-od-gzhon-nu: V-པར་གྱིས is the imperative of བྱེད, its ས dropped
+ཀྱིས་	ནི་	case_marker/change		zla-od-gzhon-nu: ནི is a particle
+ཤཱནྟིར་	ཤནྟིར་	stacking		zla-od-gzhon-nu: a long vowel written short in Sanskrit
+བྱེར་	དབྱེར་	prefix		zla-od-gzhon-nu: a dropped prefix letter
+རྒྱལ་པོས་སྦྱར་བའོ	ཕག་མོ་གྲུ་པ་ཉིད་ཀྱི་མཛད་པའོ།། ལུང་དཀར་ཆོས་ 118	garbage_nontibetan,divergent		zla-od-gzhon-nu: a page header's number does not hide the rest	divergent	the other reading is over 8 syllables, so it is not compared letter by letter (spec) and its page number is not looked for
+མཉམ་	ུ་གསོལ །། ༈ མཉམ་	garbage_nontibetan,insertion		zla-od-gzhon-nu: a fragment starting with a vowel sign
+ཁྱེད་	ཁྱོད་	visual_ocr_confusion		zla-od-gzhon-nu: known limit, a real variant in two e-texts (witness kinds would tell)
+ཟད་པར་	ཟད་པ་	case_marker/change		zla-od-gzhon-nu: known limit, ཟད་པར is a word (kṛtsna)
+#
+# --- transitive / intransitive verbs (data/verb_pairs.txt, from Nathan Hill's verbinator)
+འབྱུང་	འབྱིན་	verb_transitivity		synthetic: to arise / to bring forth
+བྱུང་	ཕྱུང་	homophone,verb_transitivity		synthetic: their pasts
+ཡིད་ལ་འདུས་	ཡིད་ལ་བསྡུས་	homophone_strict,verb_transitivity		synthetic: to gather (intr.) / to collect
+འཁྲུག་	དཀྲུག་	homophone,verb_transitivity		synthetic: to be stirred up / to stir up
+ཐིམ་	བསྟིམས་	homophone,verb_form		synthetic: ཐིམ is also an imperative of སྟིམ, so only a verb form
+བསྟིམས	བསྟིམ	homophone,verb_form		zla-od-gzhon-nu: two forms of the transitive verb

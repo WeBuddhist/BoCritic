@@ -9,6 +9,8 @@ from dataclasses import dataclass, fields, is_dataclass
 from enum import Enum
 from typing import Any
 
+from .taxonomy import most_substantive
+
 
 class ResolutionTag(str, Enum):
     """How the text at a variant location was settled: by which rule, or by weighing."""
@@ -86,6 +88,11 @@ class NoteReading:
     chosen: bool
     score: ReadingScore | None = None
 
+    @property
+    def difference_class(self) -> str | None:
+        """The reading's most substantive class (its classes are ranked, least substantive first)."""
+        return self.classes[-1] if self.classes else None
+
 
 @dataclass(frozen=True)
 class Note:
@@ -99,6 +106,11 @@ class Note:
     @property
     def review(self) -> bool:
         return self.tag.review
+
+    @property
+    def difference_class(self) -> str | None:
+        """The location's class: the most substantive of its readings' classes."""
+        return most_substantive(c for r in self.readings if (c := r.difference_class))
 
 
 @dataclass(frozen=True)
@@ -143,7 +155,7 @@ class CriticalEdition:
 
 
 # Derived values written out for readers of the JSON, and ignored when reading it back.
-_DERIVED = {Note: ("review",), ReadingScore: ("abstained",)}
+_DERIVED = {Note: ("review", "difference_class"), NoteReading: ("difference_class",), ReadingScore: ("abstained",)}
 
 
 def _encode(value: Any) -> Any:

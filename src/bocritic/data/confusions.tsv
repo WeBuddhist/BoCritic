@@ -1,0 +1,48 @@
+# Script-specific reading errors, written by scripts/mine_confusions.py (do not edit by hand).
+# Source: BDRC/tibetan-spelling-correction-dataset (CC0), annotator vs. reviewer transcriptions;
+# 479949 Uchen and 703492 Ume syllables. Rates are per 100,000 syllables; a pair applies
+# to a script from 15 (Uchen also keeps the earlier look-alike groups).
+# kind	a	b	scripts	uchen	ume	examples
+lookalike	ག	བ	uchen,ume	27.5	27.0	བཞུགས/བཞུབས བཏབ/གཏབ གཞི/བཞི
+lookalike	ང	ཏ	uchen	0.2	0.3	ཏུ/ངུ གང/གཏ
+lookalike	ང	ད	uchen,ume	210.4	97.8	གླུད/གླུང བསྡོད/བསྡོང དོམ/ངོམ
+lookalike	ང	ར	uchen,ume	72.9	19.6	གཏིང/གཏིར གཏོར/གཏོང ཀོར/ཀོང
+lookalike	ཏ	ད	uchen,ume	48.8	29.1	ཏུ/དུ དེ/ཏེ ཏདྱ/ཏཏྱ
+lookalike	ཏ	ར	uchen,ume	5.6	35.7	རུ/ཏུ ཏུ/རུ རྔམ/ཏྔམ
+lookalike	ད	ར	uchen,ume	52.3	60.0	དེ/རེ གུད/གུར བདུད/བདུར
+lookalike	ི	ེ	uchen,ume	101.9	110.4	དིའི/དེའི ཨི/ཨེ མེན/མིན
+lookalike	ི	ོ	uchen,ume	32.5	40.2	ཚིག/ཚོག འཛིན/འཛོན མོཾ/མིཾ
+lookalike	ི	ྀ	uchen	10.4	2.4	བཞི/བཞྀ རྀ/རི ལྀ/ལི
+lookalike	ེ	ོ	uchen,ume	38.5	306.0	ཚེ/ཚོ དོར/དེར རེ/རོ
+lookalike	ེ	ྀ	uchen	0.0	0.0	
+lookalike	ོ	ྀ	uchen	0.0	0.1	ནྲྀ/ནྲོ
+lookalike	ྒ	ྦ	uchen	2.9	1.1	རྦོད/རྒོད བསྒོམས/བསྦོམས སྒར/སྦར
+lookalike	ྔ	ྟ	uchen	1.5	1.3	ལྟ/ལྔ སྟོང/སྔོང བརྟན/བརྔན
+lookalike	ྔ	ྡ	uchen	34.2	3.8	བསྡུས/བསྔུས བསྔོ/བསྡོ ལྔར/ལྡར
+lookalike	ྔ	ྲ	uchen	0.0	2.7	མྔཾཌ/མྲཾཌ སྡུགྔལ/སྡུགྲལ མྔཾག/མྲཾག
+lookalike	ྟ	ྡ	uchen,ume	14.0	55.3	སྟེ/སྡེ ལྟོག/ལྡོག རྟ/རྡ
+lookalike	ྟ	ྲ	uchen	0.0	10.1	སྲེག/སྟེག སྟེ/སྲེ སྲེ/སྟེ
+lookalike	ྡ	ྲ	uchen	0.6	3.1	བསྲེགས/བསྡེགས བསྡུས/བསྲུས སྡུ/སྲུ
+lookalike	པ	ས	ume	2.5	206.3	སོ/པོ པར/སར པ/ས
+lookalike	ད	རྒ	ume	0.2	149.4	བདྱད/བརྒྱད རྒྱན/དྱན དྱ/རྒྱ
+lookalike	ྒྱ	ྡ	ume	0.0	15.4	རྒྱུས/རྡུས རྒྱུད/རྡུད རྒྱུའི/རྡུའི
+lookalike	ཊ	ཌ	uchen,ume	26.0	151.0	ལྕུཊ/ལྕུཌ ལྟོཊ/ལྟོཌ སོཊ/སོཌ
+lookalike	ར	ས	ume	10.8	89.4	བསྐོས/བསྐོར སྣང/རྣང རྒྱུད/སྒྱུད
+lookalike	མ	ལ	uchen,ume	22.1	69.5	བསལ/བསམ ལ/མ མེ/ལེ
+lookalike	ྱ	ྲ	ume	11.5	23.3	སྒྲུབ/སྒྱུབ གྲི/གྱི བྱས/བྲས
+lookalike	ྟ	ྷ	uchen,ume	20.4	18.8	ལྟ/ལྷ ཤཔྟའི/ཤཔྷའི སྷོ/སྟོ
+lookalike	ྤ	ྦ	uchen	64.6	1.3	སྤྱར/སྦྱར སྤྱོར/སྦྱོར སྦྱིན/སྤྱིན
+lookalike	ང	ཌ	ume	0.2	62.3	འཛིཌ/འཛིང ལྤཌ/ལྤང ལུང/ལུཌ
+lookalike	ྕ	ྩ	ume	7.5	34.8	རྩ/རྕ བརྩེ/བརྕེ རྕིའི/རྩིའི
+lookalike	རྫ	སྗ	ume	0.0	33.1	སྗོགས/རྫོགས རྫོཌ/སྗོཌ རྫོགས/སྗོགས
+lookalike	ཡ	སྤ	ume	0.2	31.1	སྤོས/ཡོས སྤྱན/ཡྱན སྤངས/ཡངས
+lookalike	ན	བ	ume	11.0	37.5	རབ/རན བཟང/ནཟང བུ/ནུ
+lookalike	བ	ས	ume	3.3	21.2	སརྦ/བརྦ ཤྲེབ/ཤྲེས རྣཾས/རྣཾབ
+lookalike	ྲ	ླ	ume	0.2	16.5	གླུ/གྲུ གླིང/གྲིང གླུའི/གྲུའི
+lookalike	མ	ཡ	ume	2.1	15.6	ཡང/མང ཡུལ/མུལ ཡིན/མིན
+lookalike	དྲ	ར	ume	0.6	16.6	ར/དྲ དྲང/རང པདྲ/པར
+lookalike	ི	ཾ	ume	4.2	47.9	རྟའི/རྟའཾ བསཾ/བསི དཾ/དི
+lookalike	ོ	ཾ	ume	1.5	29.3	རྣཾས/རྣོས ཚོ/ཚཾ སྐཾ/སྐོ
+lookalike	ོ	ཽ	ume	6.0	15.5	བཽཥཊ/བོཥཊ བྷྱོ/བྷྱཽ ཆོ/ཆཽ
+contraction	མ	ཾ	ume	1.7	56.7	འབུཾ/འབུམ བསཾ/བསམ རྣཾས/རྣམས
+contraction	གས	ཌ	ume	1.0	47.5	རྫོཌ/རྫོགས གཟིགས/གཟིཌ སྣོ༹ཌ/སྣོ༹གས

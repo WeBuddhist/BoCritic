@@ -39,3 +39,6 @@ dev = [
 [project.urls]
 "Homepage" = "https://github.com/WeBuddhist/BoCritic"
 "Bug Tracker" = "https://github.com/WeBuddhist/BoCritic/issues"
+
+[tool.setuptools.package-data]
+bocritic = ["data/*"]
