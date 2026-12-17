@@ -2,7 +2,8 @@
 
 Carried over from pydurma-ui's classifier (``pydurma_ui/collation/classify.py``, core-13, MIT),
 without its ``regularised`` class (an editor's rules; BoCritic's resolution tags say which rule
-settled a location), and with ``variant_spelling`` and ``archaic`` from BoOrtho's lexicons. A
+settled a location), with ``variant_spelling`` and ``archaic`` from BoOrtho's lexicons, and with
+``sanskrit`` from botok's Sanskrit marking. A
 class's rank is its position in ``CLASSES``: a new class is ranked by inserting it where it
 belongs, and ``TAXONOMY_VERSION`` (``version.py``) is bumped.
 """
@@ -26,6 +27,7 @@ CLASSES: tuple[tuple[str, str], ...] = (
     ("variant_spelling", "ocr"),  # two accepted spellings (BoOrtho); unlike a homophone, not an error
     ("archaic", "ocr"),  # an older spelling and its modern form (BoOrtho)
     ("stacking", "ocr"),  # Sanskrit stacked / split, or a long vowel written short
+    ("sanskrit", "ocr"),  # transliterations of the same Sanskrit (botok marks one as Sanskrit)
     ("compound", "syntax"),
     ("case_marker/allomorph", "syntax"),
     ("homophone_strict", "ocr"),

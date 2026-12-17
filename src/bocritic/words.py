@@ -17,12 +17,17 @@ MAX_WORD = 6  # syllables
 
 
 @lru_cache(maxsize=1)
-def _trie() -> Any:
+def tokenizer() -> Any:
+    """botok's word tokenizer on its general dialect pack (built once)."""
     with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):  # botok's notices
         warnings.simplefilter("ignore")
         from botok import WordTokenizer
 
-        return WordTokenizer().tok.trie
+        return WordTokenizer()
+
+
+def _trie() -> Any:
+    return tokenizer().tok.trie
 
 
 @lru_cache(maxsize=65536)
