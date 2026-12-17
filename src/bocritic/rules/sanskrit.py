@@ -7,14 +7,14 @@ in typography vote together. A tie is left to weighing.
 from __future__ import annotations
 
 from ..classify import classify
+from ..families import tie_key
 from ..result import ResolutionTag, RuleTried, RuleUse
 from ..sanskrit_detection import SANSKRIT
 from ..taxonomy import TYPOGRAPHY
-from .core import Resolved, Situation
+from .core import MIXED, Resolved, Situation
 
 RULE = "sanskrit_majority"
 CLASSES = frozenset({SANSKRIT, "stacking"})
-MIXED = "a reading differs for another reason"
 _ENDS = "་༌།༎ \n\t"
 
 
@@ -29,8 +29,8 @@ def sanskrit_majority(situation: Situation) -> Resolved | RuleTried | None:
     readings = situation.location.readings
     votes = [situation.families.votes(w for k in group for w in readings[k].witnesses) for group in groups]
     families = len(situation.families.members)
-    top = max(round(v, 9) for v in votes)
-    leaders = [i for i, v in enumerate(votes) if round(v, 9) == top]
+    top = max(tie_key(v) for v in votes)
+    leaders = [i for i, v in enumerate(votes) if tie_key(v) == top]
     most = _count(votes[leaders[0]], families)
     if len(leaders) > 1:
         return RuleTried(RULE, f"the Sanskrit readings tie: {most} of {families} family votes each")
@@ -64,7 +64,7 @@ def _groups(texts: list[str]) -> list[list[int]]:
 
 def _representative(situation: Situation, group: list[int]) -> int:
     """The base's reading if it is in ``group``, else the best supported (the earliest on a tie)."""
-    return max(group, key=lambda k: (k == 0, round(situation.support(k), 9), -k))
+    return max(group, key=lambda k: (k == 0, tie_key(situation.support(k)), -k))
 
 
 def _count(share: float, families: int) -> str:

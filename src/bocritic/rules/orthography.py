@@ -10,10 +10,11 @@ differ only in typography), the best supported is.
 
 from __future__ import annotations
 
+from ..families import tie_key
 from ..lexicons import Lookup, Relation
 from ..result import ResolutionTag, RuleTried, RuleUse
 from ..taxonomy import most_substantive
-from .core import Resolved, Situation
+from .core import MIXED, Resolved, Situation
 
 TAGS = {
     "abbreviation": ResolutionTag.RULE_ABBREVIATION,
@@ -25,7 +26,6 @@ PREFERRED = {"abbreviation": "written-out form", "archaic": "modern form", "vari
 
 AMBIGUOUS = "BoOrtho's entry is ambiguous"
 UNDECIDED = "BoOrtho has not decided the direction of the variant spelling"
-MIXED = "a reading differs for another reason"
 
 
 def orthography(situation: Situation) -> Resolved | RuleTried | None:
@@ -50,7 +50,7 @@ def orthography(situation: Situation) -> Resolved | RuleTried | None:
 
     candidates = [c for c in range(n) if chosen_by_rule(c, strict=True)]
     if candidates:
-        chosen = max(candidates, key=lambda c: (round(situation.support(c), 9), -c))
+        chosen = max(candidates, key=lambda c: (tie_key(situation.support(c)), -c))
         used = onto(chosen)
         return Resolved(
             chosen,

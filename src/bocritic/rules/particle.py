@@ -21,7 +21,7 @@ from ..result import ResolutionTag, RuleTried, RuleUse
 from ..taxonomy import TYPOGRAPHY
 from ..tibetan import syllables
 from ..unicode import graphical
-from .core import Resolved, Situation
+from .core import MIXED, Resolved, Situation
 
 PARTICLE = frozenset({"case_marker/allomorph", "case_marker/change"})
 # a misread particle is also a look-alike (གི / གྱི)
@@ -30,7 +30,6 @@ _ALONGSIDE = TYPOGRAPHY | {"visual_ocr_confusion"}
 NONE = "no reading fits BoOrtho's particle rules"
 SEVERAL = "several readings fit BoOrtho's particle rules"
 UNATTESTED = "no witness has the particle BoOrtho expects"
-MIXED = "a reading differs for another reason"
 
 
 @dataclass(frozen=True)

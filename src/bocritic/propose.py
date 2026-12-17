@@ -104,7 +104,7 @@ def _edition(
                     classes=reading_classes,
                     chosen=i == result.chosen,
                     score=result.scores[i] if result.scores else None,
-                    support=100 * families.votes(r.witnesses),
+                    support=families.support(r.witnesses),
                 )
                 for i, (r, reading_classes) in enumerate(zip(location.readings, location_classes))
             ),

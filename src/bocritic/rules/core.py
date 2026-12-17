@@ -10,6 +10,10 @@ from ..lexicons import Lexicons
 from ..reader import VariantLocation
 from ..result import ResolutionTag, RuleTried, RuleUse
 
+# Why a rule that applies cannot choose: some reading differs from the others for a reason the
+# rule does not cover.
+MIXED = "a reading differs for another reason"
+
 
 @dataclass(frozen=True)
 class Situation:
@@ -32,8 +36,8 @@ class Situation:
         return [reading.text for reading in self.location.readings]
 
     def support(self, index: int) -> float:
-        """A reading's share of the votes, one per witness family."""
-        return self.families.votes(self.location.readings[index].witnesses)
+        """A reading's support (0-100): its share of the votes, one per witness family."""
+        return self.families.support(self.location.readings[index].witnesses)
 
 
 @dataclass(frozen=True)

@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol, Sequence, runtime_checkable
 
-from .families import Families
+from .families import Families, tie_key
 from .reader import VariantLocation
 from .result import ReadingScore, ResolutionTag, WeigherScore, Weighing
 from .timing import stage
@@ -98,7 +98,7 @@ def _weigh(
     readings = location.readings
     scores = []
     for i, reading in enumerate(readings):
-        support = 100 * families.votes(reading.witnesses)
+        support = families.support(reading.witnesses)
         weights = tuple(scores_of[i] for scores_of in relative)
         voting = [w.score for w in weights if w.score is not None]
         combined = support * sum(voting) / len(voting) / 100 if voting else support
@@ -114,7 +114,7 @@ def _weigh(
         )
 
     # Exactly equal scores keep the base witness's reading (index 0), else the earliest.
-    key = [round(s.combined, 9) for s in scores]
+    key = [tie_key(s.combined) for s in scores]
     chosen = max(range(len(scores)), key=lambda i: (key[i], -i))
     total_score = sum(s.combined for s in scores)
     confidence = 100 * scores[chosen].combined / total_score if total_score else 100.0

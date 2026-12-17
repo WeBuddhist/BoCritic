@@ -32,10 +32,20 @@ class Families:
         have = set(witnesses)
         return sum(len(have.intersection(f)) / len(f) for f in self.members) / len(self.members)
 
+    def support(self, witnesses: Iterable[int]) -> float:
+        """The share of the votes of ``witnesses`` in percent (0-100): a reading's support."""
+        return 100 * self.votes(witnesses)
+
     def voting(self, witnesses: Iterable[int]) -> tuple[tuple[int, ...], ...]:
         """The families with at least one member among ``witnesses``."""
         have = set(witnesses)
         return tuple(f for f in self.members if have.intersection(f))
+
+
+def tie_key(share: float) -> float:
+    """A vote share, or a score made from one, rounded so that shares equal but for floating-point
+    error compare equal: two readings with the same ``tie_key`` tie."""
+    return round(share, 9)
 
 
 def group_families(
