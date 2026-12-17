@@ -1,0 +1,36 @@
+"""The one public entry point: a collated edition in, a proposed critical edition out."""
+
+from __future__ import annotations
+
+from typing import Sequence
+
+from .edition import apply_proposals
+from .reader import Cell, read_locations
+from .result import CriticalEdition, Note, NoteReading
+
+
+def propose_edition(
+    matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigla: Sequence[str]
+) -> CriticalEdition:
+    """Propose a critical edition from Pydurma's post-processed token matrix.
+
+    ``matrix`` rows hold one cell per witness, ``(start, end, position_increment,
+    normalized_string)`` or ``None``; ``texts`` and ``sigla`` are the witnesses' original
+    texts and sigla, base witness first (column 0).
+    """
+    locations = read_locations(matrix, texts)
+    chosen = [max(location.readings, key=lambda r: len(r.witnesses)) for location in locations]
+    text, spans = apply_proposals(texts[0], locations, [reading.text for reading in chosen])
+    notes = tuple(
+        Note(
+            rows=location.rows,
+            start=start,
+            end=end,
+            readings=tuple(
+                NoteReading(r.text, tuple(sigla[w] for w in r.witnesses), r is best)
+                for r in location.readings
+            ),
+        )
+        for location, best, (start, end) in zip(locations, chosen, spans)
+    )
+    return CriticalEdition(text=text, notes=notes)
