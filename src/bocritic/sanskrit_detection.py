@@ -11,14 +11,11 @@ BoOrtho's classes (an abbreviation it knows) are never taken for Sanskrit.
 
 from __future__ import annotations
 
-import contextlib
-import io
 import os
-import warnings
 from functools import lru_cache
 
 from .taxonomy import TYPOGRAPHY, ranked
-from .words import tokenizer
+from .words import quietly, tokenizer
 
 SANSKRIT = "sanskrit"
 # Letter changes a different transliteration of the same Sanskrit shows.
@@ -57,7 +54,6 @@ def is_sanskrit(left: str, reading: str, right: str, start: int, end: int) -> bo
 @lru_cache(maxsize=65536)
 def _words(text: str) -> tuple[tuple[int, int, bool], ...]:
     """botok's words in ``text``: start, end and whether it marks the word as Sanskrit."""
-    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):  # botok's notices
-        warnings.simplefilter("ignore")
+    with quietly():
         tokens = tokenizer().tokenize(text, split_affixes=False)
     return tuple((t.start, t.start + t.len, bool(t.skrt)) for t in tokens)

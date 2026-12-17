@@ -16,10 +16,7 @@ else the run has.
 
 from __future__ import annotations
 
-import contextlib
-import io
 import re
-import warnings
 from bisect import bisect_right
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -30,6 +27,7 @@ from typing import Any
 from .classify import MAX_SYLLABLES, classify
 from .taxonomy import TYPOGRAPHY
 from .unicode import graphical
+from .words import quietly
 
 # BoOrtho's replacement types, by BoCritic's class names.
 KINDS = {"abbreviation": "abbreviation", "archaic": "archaic", "variant-spelling": "variant_spelling"}
@@ -351,8 +349,7 @@ def _batch(texts: list[str], gate: bool) -> dict[str, tuple[_Shifted, ...]]:
 
 
 def _find_matches(text: str, segmenter: Any) -> list[Any]:
-    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):  # botok's notices
-        warnings.simplefilter("ignore")
+    with quietly():
         from boortho import find_matches
 
         return find_matches(text, segmenter=segmenter)

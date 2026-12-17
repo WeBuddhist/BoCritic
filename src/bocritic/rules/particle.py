@@ -11,9 +11,6 @@ no witness has is never proposed), whatever its support (ADR 0006).
 
 from __future__ import annotations
 
-import contextlib
-import io
-import warnings
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -21,6 +18,7 @@ from ..result import ResolutionTag, RuleTried, RuleUse
 from ..taxonomy import TYPOGRAPHY
 from ..tibetan import syllables
 from ..unicode import graphical
+from ..words import quietly
 from .core import MIXED, Resolved, Situation
 
 PARTICLE = frozenset({"case_marker/allomorph", "case_marker/change"})
@@ -88,8 +86,7 @@ def _edits_in(text: str, start: int, end: int) -> tuple[_Edit, ...]:
 @lru_cache(maxsize=65536)
 def _edits(text: str) -> tuple[_Edit, ...]:
     """The particle swaps BoOrtho would apply in ``text`` (not those it only suggests)."""
-    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):  # botok's notices
-        warnings.simplefilter("ignore")
+    with quietly():
         from boortho import particle_preview
 
         found = particle_preview(text)

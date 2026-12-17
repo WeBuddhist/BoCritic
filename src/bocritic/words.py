@@ -10,17 +10,25 @@ from __future__ import annotations
 import contextlib
 import io
 import warnings
+from collections.abc import Iterator
 from functools import lru_cache
 from typing import Any
 
 MAX_WORD = 6  # syllables
 
 
+@contextlib.contextmanager
+def quietly() -> Iterator[None]:
+    """Run botok, or BoOrtho (which runs botok), without its notices: warnings and prints."""
+    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
+        warnings.simplefilter("ignore")
+        yield
+
+
 @lru_cache(maxsize=1)
 def tokenizer() -> Any:
     """botok's word tokenizer on its general dialect pack (built once)."""
-    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):  # botok's notices
-        warnings.simplefilter("ignore")
+    with quietly():
         from botok import WordTokenizer
 
         return WordTokenizer()
