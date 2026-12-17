@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Sequence
 
+from .classify import TYPOGRAPHY, classify
 from .edition import apply_proposals
-from .reader import Cell, read_locations, validate
-from .result import CriticalEdition, Note, NoteReading, VersionStamp
+from .reader import Cell, VariantLocation, read_locations, validate
+from .result import CriticalEdition, Note, NoteReading, ReadingScore, ResolutionTag, VersionStamp, Weighing
 from .validity import ValidityWeigher
 from .version import TAXONOMY_VERSION, package_version
 from .weigher import RelativeWeigher, weigh
@@ -24,8 +26,9 @@ def propose_edition(
     validate(matrix, texts, sigla)
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
     locations = read_locations(matrix, texts)
-    weighed = [weigh(location, sigla, weighers) for location in locations]
-    proposals = [location.readings[w.chosen].text for location, w in zip(locations, weighed)]
+    classes = [_classes(location) for location in locations]
+    settled = [_settle(location, cs, sigla, weighers) for location, cs in zip(locations, classes)]
+    proposals = [location.readings[s.chosen].text for location, s in zip(locations, settled)]
     text, spans = apply_proposals(texts[0], locations, proposals)
     notes = tuple(
         Note(
@@ -33,13 +36,19 @@ def propose_edition(
             start=start,
             end=end,
             readings=tuple(
-                NoteReading(r.text, tuple(sigla[w] for w in r.witnesses), i == result.chosen, result.scores[i])
-                for i, r in enumerate(location.readings)
+                NoteReading(
+                    text=r.text,
+                    sigla=tuple(sigla[w] for w in r.witnesses),
+                    classes=reading_classes,
+                    chosen=i == result.chosen,
+                    score=result.scores[i] if result.scores else None,
+                )
+                for i, (r, reading_classes) in enumerate(zip(location.readings, location_classes))
             ),
             tag=result.tag,
             weighing=result.weighing,
         )
-        for location, result, (start, end) in zip(locations, weighed, spans)
+        for location, location_classes, result, (start, end) in zip(locations, classes, settled, spans)
     )
     stamp = VersionStamp(
         bocritic=package_version("bocritic"),
@@ -48,3 +57,29 @@ def propose_edition(
         models=(),
     )
     return CriticalEdition(stamp=stamp, sigla=tuple(sigla), base=0, text=text, notes=notes)
+
+
+@dataclass(frozen=True)
+class _Settled:
+    chosen: int
+    tag: ResolutionTag
+    weighing: Weighing | None = None
+    scores: tuple[ReadingScore, ...] = ()
+
+
+def _classes(location: VariantLocation) -> list[tuple[str, ...]]:
+    base = location.readings[0].text
+    return [classify(base, reading.text) for reading in location.readings]
+
+
+def _settle(
+    location: VariantLocation,
+    classes: list[tuple[str, ...]],
+    sigla: Sequence[str],
+    weighers: Sequence[RelativeWeigher],
+) -> _Settled:
+    """Punctuation and formatting differences keep the base text; the rest is weighed."""
+    if all(cs and set(cs) <= TYPOGRAPHY for cs in classes[1:]):
+        return _Settled(0, ResolutionTag.RULE_TYPOGRAPHY)
+    weighed = weigh(location, sigla, weighers)
+    return _Settled(weighed.chosen, weighed.tag, weighed.weighing, weighed.scores)

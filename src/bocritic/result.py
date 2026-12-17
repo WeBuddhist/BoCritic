@@ -78,8 +78,11 @@ class Weighing:
 
 @dataclass(frozen=True)
 class NoteReading:
+    """A reading at a note, with its classes against the base witness's reading (``()`` for it)."""
+
     text: str
     sigla: tuple[str, ...]
+    classes: tuple[str, ...]
     chosen: bool
     score: ReadingScore | None = None
 
