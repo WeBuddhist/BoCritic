@@ -6,6 +6,7 @@ from pytest import approx
 from bocritic import Models, propose_edition
 
 from .collation import collation
+from .model_fakes import raw, syllables
 
 
 class FakeLM:
@@ -22,24 +23,16 @@ class FakeLM:
 
     def score(self, texts):
         self.contexts += texts
-        return [-sum(s not in self.known for s in _syllables(t)) for t in texts]
-
-
-def _syllables(text):
-    return [s for s in text.replace("།", "་").split("་") if s]
+        return [-sum(s not in self.known for s in syllables(t)) for t in texts]
 
 
 def kenlm(note):
     """Each reading's KenLM fit, scaled and raw."""
-    return [(r.text, r.score.weight("kenlm"), _raw(r.score, "kenlm")) for r in note.readings]
+    return [(r.text, r.score.weight("kenlm"), raw(r.score, "kenlm")) for r in note.readings]
 
 
 def kenlm_of(note):
     return [r.score.weight("kenlm") for r in note.readings]
-
-
-def _raw(score, weigher):
-    return next(w.raw for w in score.weights if w.weigher == weigher)
 
 
 def test_kenlm_fit_is_what_a_reading_adds_to_its_context_per_syllable_scaled_so_the_best_gets_100():

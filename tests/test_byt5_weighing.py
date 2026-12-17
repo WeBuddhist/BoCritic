@@ -3,10 +3,7 @@ from pytest import approx
 from bocritic import Models, propose_edition
 
 from .collation import collation
-
-
-def _syllables(text):
-    return [s for s in text.replace("།", "་").split("་") if s]
+from .model_fakes import raw, syllables
 
 
 class FakeSpellChecker:
@@ -24,7 +21,7 @@ class FakeSpellChecker:
 
     def score(self, texts):
         self.calls.append(("score", list(texts)))
-        return [None if t in self.unreadable else -sum(s not in self.known for s in _syllables(t)) for t in texts]
+        return [None if t in self.unreadable else -sum(s not in self.known for s in syllables(t)) for t in texts]
 
     def correct(self, texts):
         self.calls.append(("correct", list(texts)))
@@ -33,11 +30,7 @@ class FakeSpellChecker:
 
 def byt5(note):
     """Each reading's ByT5 fluency, scaled and raw."""
-    return [(r.text, r.score.weight("byt5"), _raw(r.score, "byt5")) for r in note.readings]
-
-
-def _raw(score, weigher):
-    return next(w.raw for w in score.weights if w.weigher == weigher)
+    return [(r.text, r.score.weight("byt5"), raw(r.score, "byt5")) for r in note.readings]
 
 
 def test_byt5_fluency_is_how_likely_the_spell_checker_leaves_the_segment_unchanged_scaled_so_the_best_gets_100():
