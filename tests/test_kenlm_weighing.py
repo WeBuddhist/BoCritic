@@ -134,3 +134,50 @@ def test_weighed_locations_in_a_segment_are_judged_left_to_right_each_next_to_th
         "ཀ་ཐ་ག་ན་ང་ཕ་ཉ།",
         "ཀ་ཐ་ག་ན་ང་ཉ།",
     ]
+
+
+def test_rule_resolutions_count_on_both_sides_and_punctuation_differences_keep_the_base_text():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་"),
+        ("ཏ་", "ཐ་"),
+        ("ཁ་", "ཁ་"),
+        ("མྱེད་", "མེད་"),  # archaic: the rule proposes མེད་
+        ("པ་", "པ་"),
+        ("ད་", "ན་"),
+        ("ཡིན་", "ཡིན་"),
+        ("ག་", "ག།"),  # punctuation: the base's tsheg is kept
+        ("ཉ།", "ཉ།"),
+    )
+    lm = FakeLM("ཐ", "ན")
+
+    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=lm))
+
+    assert [n.tag for n in edition.notes] == [
+        "weighed/support_tie",
+        "rule/archaic",
+        "weighed/support_tie",
+        "rule/typography",
+    ]
+    assert lm.contexts == [
+        "ཀ་ཏ་ཁ་མེད་པ་",
+        "ཀ་ཐ་ཁ་མེད་པ་",
+        "ཀ་ཁ་མེད་པ་",
+        "ཀ་ཐ་ཁ་མེད་པ་ད་ཡིན་ག་ཉ།",
+        "ཀ་ཐ་ཁ་མེད་པ་ན་ཡིན་ག་ཉ།",
+        "ཀ་ཐ་ཁ་མེད་པ་ཡིན་ག་ཉ།",
+    ]
+
+
+def test_each_segment_is_its_own_context():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་"),
+        ("ཏ་", "ཐ་"),
+        ("ག། །", "ག། །"),
+        ("ད་", "ན་"),
+        ("ང།", "ང།"),
+    )
+    lm = FakeLM("ཐ", "ན")
+
+    propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=lm))
+
+    assert lm.contexts == ["ཀ་ཏ་ག། །", "ཀ་ཐ་ག། །", "ཀ་ག། །", "ད་ང།", "ན་ང།", "ང།"]
