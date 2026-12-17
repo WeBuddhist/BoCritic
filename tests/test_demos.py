@@ -1,11 +1,19 @@
 """End-to-end checks: the public function on pydurma-ui's three demo collations."""
 
+import ast
+import sys
+from pathlib import Path
+
 import pytest
+
+import bocritic
 
 from bocritic import propose_edition
 from bocritic.result import ResolutionTag
 
 from .demos import DEMOS, load_demo
+
+SRC = Path(bocritic.__file__).parent
 
 # The spec's closed list of resolution tags, written out so that a new tag is a deliberate change.
 CLOSED_TAGS = {
@@ -77,3 +85,20 @@ def test_the_sigla_of_each_note_add_up_to_all_the_witnesses(run):
     demo, edition = run
     for note in edition.notes:
         assert sorted(s for r in note.readings for s in r.sigla) == sorted(demo.sigla)
+
+
+def test_neither_bocritic_nor_its_tests_import_pydurma(run):
+    sources = [*SRC.rglob("*.py"), *Path(__file__).parent.rglob("*.py")]
+    imported = {
+        name.split(".")[0].lower()
+        for source in sources
+        for node in ast.walk(ast.parse(source.read_text(encoding="utf-8")))
+        for name in (
+            [a.name for a in node.names]
+            if isinstance(node, ast.Import)
+            else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
+        )
+    }
+
+    assert "pydurma" not in imported
+    assert not any(module.split(".")[0].lower() == "pydurma" for module in sys.modules)
