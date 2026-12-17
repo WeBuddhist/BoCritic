@@ -1,17 +1,18 @@
 """End-to-end checks: the public function on pydurma-ui's three demo collations."""
 
 import ast
+import json
+import os
 import sys
 from pathlib import Path
 
 import pytest
 
 import bocritic
-
 from bocritic import propose_edition
 from bocritic.result import ResolutionTag
 
-from .demos import DEMOS, load_demo
+from .demos import DEMOS, DEMOS_DIR, load_demo, summarize
 
 SRC = Path(bocritic.__file__).parent
 
@@ -89,16 +90,26 @@ def test_the_sigla_of_each_note_add_up_to_all_the_witnesses(run):
 
 def test_neither_bocritic_nor_its_tests_import_pydurma(run):
     sources = [*SRC.rglob("*.py"), *Path(__file__).parent.rglob("*.py")]
-    imported = {
-        name.split(".")[0].lower()
-        for source in sources
-        for node in ast.walk(ast.parse(source.read_text(encoding="utf-8")))
-        for name in (
-            [a.name for a in node.names]
-            if isinstance(node, ast.Import)
-            else [node.module or ""] if isinstance(node, ast.ImportFrom) else []
-        )
-    }
+    imported = {name.split(".")[0].lower() for source in sources for name in _imports(source)}
 
     assert "pydurma" not in imported
     assert not any(module.split(".")[0].lower() == "pydurma" for module in sys.modules)
+
+
+def _imports(source):
+    for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            yield from (alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            yield node.module
+
+
+def test_the_summary_matches_the_golden_summary(run):
+    demo, edition = run
+    golden = DEMOS_DIR / demo.key / "summary.json"
+    summary = summarize(edition)
+    if os.environ.get("BOCRITIC_UPDATE_GOLDEN"):
+        golden.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    assert golden.exists(), f"no golden summary for {demo.key}; see tests/data/demos/README.md"
+    assert summary == json.loads(golden.read_text(encoding="utf-8"))

@@ -8,8 +8,11 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+
+from bocritic import CriticalEdition
 
 DEMOS_DIR = Path(__file__).parent / "data" / "demos"
 DEMOS = tuple(d["key"] for d in json.loads((DEMOS_DIR / "demos.json").read_text(encoding="utf-8")))
@@ -38,3 +41,15 @@ def load_demo(key: str) -> Demo:
     if collated != current:
         raise AssertionError(f"{key}: the witnesses changed since collation; rerun scripts/collate_demos.py")
     return Demo(key, fixture["matrix"], texts, [w["siglum"] for w in witnesses])
+
+
+def summarize(edition: CriticalEdition) -> dict:
+    """The golden summary of a run: how many locations, and how many of each resolution tag.
+
+    Counts by difference class join it once notes carry a class (ticket 04).
+    """
+    tags = Counter(note.tag.value for note in edition.notes)
+    return {
+        "locations": len(edition.notes),
+        "by_tag": dict(sorted(tags.items())),
+    }

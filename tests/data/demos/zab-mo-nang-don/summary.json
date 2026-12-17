@@ -1,0 +1,9 @@
+{
+  "locations": 3165,
+  "by_tag": {
+    "weighed": 2457,
+    "weighed/exact_tie": 69,
+    "weighed/low_confidence": 630,
+    "weighed/support_tie": 9
+  }
+}
