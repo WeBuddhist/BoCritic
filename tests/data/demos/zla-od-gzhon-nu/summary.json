@@ -1,9 +1,17 @@
 {
   "locations": 312,
   "by_tag": {
-    "weighed": 250,
-    "weighed/exact_tie": 14,
-    "weighed/low_confidence": 47,
+    "rule/typography": 223,
+    "weighed": 40,
+    "weighed/exact_tie": 13,
+    "weighed/low_confidence": 35,
     "weighed/support_tie": 1
+  },
+  "by_class": {
+    "punctuation": 45,
+    "tsheg_merge_split": 5,
+    "unclassified": 89,
+    "whitespace_linebreak": 249,
+    "yig_mgo": 6
   }
 }

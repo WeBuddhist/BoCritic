@@ -44,12 +44,15 @@ def load_demo(key: str) -> Demo:
 
 
 def summarize(edition: CriticalEdition) -> dict:
-    """The golden summary of a run: how many locations, and how many of each resolution tag.
-
-    Counts by difference class join it once notes carry a class (ticket 04).
-    """
+    """The golden summary of a run: how many locations, and how many of each resolution tag and
+    with each difference class among their readings (``unclassified`` for a reading other than the
+    base's with no class yet). Ticket 04 counts each location by its most substantive class."""
     tags = Counter(note.tag.value for note in edition.notes)
+    classes = Counter(
+        c for note in edition.notes for c in {c for r in note.readings[1:] for c in r.classes or ("unclassified",)}
+    )
     return {
         "locations": len(edition.notes),
         "by_tag": dict(sorted(tags.items())),
+        "by_class": dict(sorted(classes.items())),
     }

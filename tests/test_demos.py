@@ -3,6 +3,7 @@
 import ast
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -40,6 +41,11 @@ def run(request):
     return demo, propose_edition(demo.matrix, demo.texts, demo.sigla)
 
 
+def _set_aside_typography(text):
+    """The text without what the typographic conventions change: tsheg, spaces and shad forms."""
+    return re.sub(r"[\s\u0f0b\u0f0c]", "", text).replace("\u0f0e", "\u0f0d\u0f0d")
+
+
 def test_the_critical_text_is_the_base_text_with_each_location_replaced_by_its_proposal(run):
     demo, edition = run
     noted = {note.rows[0]: note for note in edition.notes}
@@ -54,8 +60,11 @@ def test_the_critical_text_is_the_base_text_with_each_location_replaced_by_its_p
             expected.append(proposal)
             row = note.rows[-1] + 1
 
-    assert edition.text == "".join(expected)
-    assert all(edition.text[n.start : n.end] == next(r.text for r in n.readings if r.chosen) for n in edition.notes)
+    # The typographic conventions then set tsheg, spaces and shad forms across the whole text.
+    assert _set_aside_typography(edition.text) == _set_aside_typography("".join(expected))
+    for note in edition.notes:
+        [chosen] = [r.text for r in note.readings if r.chosen]
+        assert _set_aside_typography(edition.text[note.start : note.end]) == _set_aside_typography(chosen)
 
 
 def test_every_proposal_is_a_reading_its_witnesses_have(run):
