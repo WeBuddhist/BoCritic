@@ -12,6 +12,8 @@ import os
 from dataclasses import dataclass
 from typing import Protocol, Sequence, Union
 
+from .timing import stage
+
 
 class Scorer(Protocol):
     model: str
@@ -54,10 +56,11 @@ def load(models: Models | None) -> dict[str, Scorer]:
     if models is None:
         return {}
     loaded: dict[str, Scorer] = {}
-    if models.kenlm is not None:
-        loaded["kenlm"] = _loaded(models.kenlm, KenlmScorer.load)
-    if models.byt5 is not None:
-        loaded["byt5"] = _loaded(models.byt5, ByT5Scorer.load)
+    with stage("models"):
+        if models.kenlm is not None:
+            loaded["kenlm"] = _loaded(models.kenlm, KenlmScorer.load)
+        if models.byt5 is not None:
+            loaded["byt5"] = _loaded(models.byt5, ByT5Scorer.load)
     return loaded
 
 

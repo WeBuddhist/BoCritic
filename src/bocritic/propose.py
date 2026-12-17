@@ -25,10 +25,11 @@ from .result import (
 )
 from .rules import Resolved, Situation, resolve
 from .sanskrit import sanskrit_classes
-from .scoring import Models, load
+from .scoring import Models, Scorer, load
 from .scheduler import InSegment, weigh_left_to_right
 from .segments import Segments
 from .taxonomy import ranked, typography_only
+from .timing import stage
 from .validity import ValidityWeigher
 from .version import TAXONOMY_VERSION, package_version
 from .weigher import RelativeWeigher, Weighed, weigh
@@ -47,30 +48,48 @@ def propose_edition(
     texts and sigla, base witness first (column 0). ``models`` gives the language models to
     weigh with; without them, weighing runs on support and syllable validity.
     """
-    validate(matrix, texts, sigla)
+    with stage("reading"):
+        validate(matrix, texts, sigla)
     scorers = load(models)
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
     if "kenlm" in scorers:
         weighers.append(KenlmWeigher(scorers["kenlm"]))
     if "byt5" in scorers:
         weighers.append(ByT5Weigher(scorers["byt5"]))  # type: ignore[arg-type]
-    locations = read_locations(matrix, texts)
-    segments = Segments(texts[0])
-    around = [_around(location, segments) for location in locations]
-    surface = [_surface_classes(location) for location in locations]
-    lexicons = Lexicons(
-        (left, reading.text, right)
-        for location, (left, right), cs in zip(locations, around, surface)
-        if not typography_only(cs)
-        for reading in location.readings
-    )
-    classes = [_classes(location, cs, lexicons, *lr) for location, cs, lr in zip(locations, surface, around)]
-    families = group_families(locations, classes, len(sigla))
+    with stage("reading"):
+        locations = read_locations(matrix, texts)
+        segments = Segments(texts[0])
+        around = [_around(location, segments) for location in locations]
+    with stage("classification"):
+        surface = [_surface_classes(location) for location in locations]
+        lexicons = Lexicons(
+            (left, reading.text, right)
+            for location, (left, right), cs in zip(locations, around, surface)
+            if not typography_only(cs)
+            for reading in location.readings
+        )
+        classes = [_classes(location, cs, lexicons, *lr) for location, cs, lr in zip(locations, surface, around)]
+    with stage("families"):
+        families = group_families(locations, classes, len(sigla))
     situations = [
         Situation(location, cs, families, left, right, lexicons)
         for location, cs, (left, right) in zip(locations, classes, around)
     ]
     settled = _settle(situations, segments, families, sigla, weighers)
+    with stage("edition"):
+        return _edition(texts, sigla, scorers, locations, classes, families, settled)
+
+
+def _edition(
+    texts: Sequence[str],
+    sigla: Sequence[str],
+    scorers: dict[str, Scorer],
+    locations: list[VariantLocation],
+    classes: list[list[tuple[str, ...]]],
+    families: Families,
+    settled: list[_Settled],
+) -> CriticalEdition:
+    """The critical text with each location's proposal in place, its notes and version stamp."""
     proposals = [location.readings[s.chosen].text for location, s in zip(locations, settled)]
     text, spans = apply_proposals(texts[0], locations, proposals)
     notes = tuple(
@@ -166,7 +185,8 @@ def _settle(
     """Rules settle the locations they can choose at; the rest are weighed segment by segment,
     left to right, next to the rules' proposals and the earlier weighed ones (ADR 0007). A weighed
     note keeps the rules that applied and why they could not choose."""
-    resolutions = [resolve(situation) for situation in situations]
+    with stage("rules"):
+        resolutions = [resolve(situation) for situation in situations]
     locations = [situation.location for situation in situations]
     proposals = [
         location.readings[r.chosen].text if isinstance(r, Resolved) else None
@@ -180,7 +200,8 @@ def _settle(
         weighed.update((s.index, result) for s, result in zip(wave, results))
         return [locations[s.index].readings[result.chosen].text for s, result in zip(wave, results)]
 
-    weigh_left_to_right(locations, proposals, segments, decide)
+    with stage("weighing"):
+        weigh_left_to_right(locations, proposals, segments, decide)
     settled = []
     for index, resolution in enumerate(resolutions):
         if isinstance(resolution, Resolved):

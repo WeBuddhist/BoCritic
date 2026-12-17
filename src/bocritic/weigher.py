@@ -14,6 +14,7 @@ from typing import Protocol, Sequence, runtime_checkable
 from .families import Families
 from .reader import VariantLocation
 from .result import ReadingScore, ResolutionTag, Weighing, WeigherScore
+from .timing import stage
 
 MIN_CONFIDENCE = 60
 SUPPORT = "support"
@@ -65,8 +66,12 @@ def weigh(
 ) -> list[Weighed]:
     """Weigh a batch of locations, each in its ``(left, right)`` context."""
     batch = [InContext(tuple(r.text for r in location.readings), *lr) for location, lr in zip(locations, contexts)]
-    relative = [weigher.weigh(batch) for weigher in weighers]
-    endorsed = [weigher.endorse(batch) for weigher in weighers if isinstance(weigher, Endorser)]
+    relative, endorsed = [], []
+    for weigher in weighers:
+        with stage(weigher.name):
+            relative.append(weigher.weigh(batch))
+            if isinstance(weigher, Endorser):
+                endorsed.append(weigher.endorse(batch))
     return [
         _weigh(
             location,
