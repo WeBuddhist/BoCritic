@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Sequence
 
-from . import typography
+from . import typographic_conventions
 from .reader import VariantLocation
 
 
@@ -26,7 +26,7 @@ def apply_proposals(
         parts += [base_text[cursor:start], proposal]
         cursor = end
     parts.append(base_text[cursor:])
-    parts = typography.apply(parts)
+    parts = typographic_conventions.apply(parts)
 
     spans: list[tuple[int, int]] = []
     length = 0

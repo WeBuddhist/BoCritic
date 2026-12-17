@@ -24,7 +24,7 @@ from .result import (
     Weighing,
 )
 from .rules import Resolved, Situation, resolve
-from .sanskrit import sanskrit_classes
+from .sanskrit_detection import sanskrit_classes
 from .scheduler import InSegment, weigh_left_to_right
 from .scoring import Models, Scorer, load
 from .segments import Segments

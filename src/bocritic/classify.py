@@ -87,7 +87,7 @@ def _surface(a: str, b: str) -> str | None:
 # --- letter layer ------------------------------------------------------------------
 
 _SYLLABLE_SPLIT = re.compile(r"[\s་༌࿒༁-༊།-༔༶༸༺-༽࿐-࿔]+")
-ABBREVIATION = "༴"  # ༴, kept as a syllable of its own
+ABBREVIATION_MARK = "༴"  # bsdus rtags (U+0F34), kept as a syllable of its own
 _NON_TIBETAN = re.compile(r"[^ༀ-࿿\s​-‍]")
 _DIGITS = re.compile(r"[༠-༳]")
 
@@ -119,7 +119,7 @@ _PREFIXES = "གདབམའ"
 
 @lru_cache(maxsize=65536)
 def _split(s: str) -> tuple[str, ...]:
-    s = _MARK_RE.sub("", graphical(s)).replace(ABBREVIATION, f" {ABBREVIATION} ")
+    s = _MARK_RE.sub("", graphical(s)).replace(ABBREVIATION_MARK, f" {ABBREVIATION_MARK} ")
     return tuple(x for x in _SYLLABLE_SPLIT.split(s) if x)
 
 
@@ -139,10 +139,10 @@ def _abbreviates(a: list[str], b: list[str]) -> bool:
     @cache
     def match(i: int, j: int) -> bool:
         if i == len(a) or j == len(b):
-            return all(x == ABBREVIATION for x in a[i:]) and all(y == ABBREVIATION for y in b[j:])
-        if a[i] == ABBREVIATION:
+            return all(x == ABBREVIATION_MARK for x in a[i:]) and all(y == ABBREVIATION_MARK for y in b[j:])
+        if a[i] == ABBREVIATION_MARK:
             return match(i + 1, j) or match(i, j + 1)
-        if b[j] == ABBREVIATION:
+        if b[j] == ABBREVIATION_MARK:
             return match(i, j + 1) or match(i + 1, j)
         return a[i] == b[j] and match(i + 1, j + 1)
 
@@ -433,15 +433,15 @@ def _letter(a: str, b: str) -> _Found:
         if op == "equal":
             continue
         # a ༴ shared by both sides just before or after the change can stand for it
-        before = int(i1 > 0 and sa[i1 - 1] == ABBREVIATION)
-        after = int(i2 < len(sa) and sa[i2] == ABBREVIATION)
+        before = int(i1 > 0 and sa[i1 - 1] == ABBREVIATION_MARK)
+        after = int(i2 < len(sa) and sa[i2] == ABBREVIATION_MARK)
         ea, eb = sa[i1 - before : i2 + after], sb[j1 - before : j2 + after]
-        if (before or after or ABBREVIATION in ea + eb) and _abbreviates(ea, eb):
+        if (before or after or ABBREVIATION_MARK in ea + eb) and _abbreviates(ea, eb):
             found.add("abbreviation")
             continue
         _block(
-            [x for x in sa[i1:i2] if x != ABBREVIATION],
-            [y for y in sb[j1:j2] if y != ABBREVIATION],
+            [x for x in sa[i1:i2] if x != ABBREVIATION_MARK],
+            [y for y in sb[j1:j2] if y != ABBREVIATION_MARK],
             found,
             (sa[i1 - 1] if i1 else "", sb[j1 - 1] if j1 else ""),
         )

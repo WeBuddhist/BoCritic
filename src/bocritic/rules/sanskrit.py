@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from ..classify import classify
 from ..result import ResolutionTag, RuleTried, RuleUse
-from ..sanskrit import SANSKRIT
+from ..sanskrit_detection import SANSKRIT
 from ..taxonomy import TYPOGRAPHY
 from .core import Resolved, Situation
 
