@@ -54,4 +54,3 @@ def _surface(a: str, b: str) -> str | None:
                 return "yig_mgo"
             return key
     return None
-

@@ -9,6 +9,7 @@ from .classify import TYPOGRAPHY, classify
 from .edition import apply_proposals
 from .reader import Cell, VariantLocation, read_locations, validate
 from .result import CriticalEdition, Note, NoteReading, ReadingScore, ResolutionTag, VersionStamp, Weighing
+from .segments import Segments
 from .validity import ValidityWeigher
 from .version import TAXONOMY_VERSION, package_version
 from .weigher import RelativeWeigher, weigh
@@ -27,7 +28,8 @@ def propose_edition(
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
     locations = read_locations(matrix, texts)
     classes = [_classes(location) for location in locations]
-    settled = [_settle(location, cs, sigla, weighers) for location, cs in zip(locations, classes)]
+    segments = Segments(texts[0])
+    settled = [_settle(location, cs, sigla, weighers, segments) for location, cs in zip(locations, classes)]
     proposals = [location.readings[s.chosen].text for location, s in zip(locations, settled)]
     text, spans = apply_proposals(texts[0], locations, proposals)
     notes = tuple(
@@ -77,9 +79,14 @@ def _settle(
     classes: list[tuple[str, ...]],
     sigla: Sequence[str],
     weighers: Sequence[RelativeWeigher],
+    segments: Segments,
 ) -> _Settled:
-    """Punctuation and formatting differences keep the base text; the rest is weighed."""
+    """Punctuation and formatting differences keep the base text; the rest is weighed in the
+    base witness's segment around it (the segment scheduler will apply earlier proposals)."""
     if all(cs and set(cs) <= TYPOGRAPHY for cs in classes[1:]):
         return _Settled(0, ResolutionTag.RULE_TYPOGRAPHY)
-    weighed = weigh(location, sigla, weighers)
+    start, end = location.base_span
+    segment_start, segment_end = segments.around(start, end)
+    left, right = segments.text[segment_start:start], segments.text[end:segment_end]
+    weighed = weigh(location, sigla, weighers, left, right)
     return _Settled(weighed.chosen, weighed.tag, weighed.weighing, weighed.scores)
