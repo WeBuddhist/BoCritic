@@ -20,7 +20,7 @@ from .weigher import InContext
 
 
 # The model card's spell checker, pinned to the revision BoCritic was tested against.
-SPELL_CHECKER = "BDRC/Bo-Spell-Checker@ccff7f4c008301288f5f881c7740e5e4c56a28"
+SPELL_CHECKER = "BDRC/Bo-Spell-Checker@ccff7f4c2c008301288f5f881c7740e5e4c56a28"
 
 # The spell checker was trained on segments of at most 380 bytes in Wylie.
 MAX_WYLIE_BYTES = 380

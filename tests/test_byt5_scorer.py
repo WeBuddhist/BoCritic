@@ -125,3 +125,13 @@ def test_without_ctranslate2_loading_the_spell_checker_says_to_install_the_model
 
     with pytest.raises(ImportError, match=r"bocritic\[models\]"):
         propose_edition(matrix, texts, ["A", "B"], models=Models(byt5="BDRC/Bo-Spell-Checker"))
+
+
+def test_the_spell_checker_bocritic_was_tested_with_is_pinned_to_a_full_commit_of_its_repository():
+    from bocritic import SPELL_CHECKER
+
+    repo, _, revision = SPELL_CHECKER.partition("@")
+
+    assert repo == "BDRC/Bo-Spell-Checker"
+    # the model repository's commit on 2026-12-17 (Hugging Face API, "sha")
+    assert revision == "ccff7f4c2c008301288f5f881c7740e5e4c56a28"
