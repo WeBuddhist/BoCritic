@@ -2,13 +2,14 @@
 
 Carried over from pydurma-ui's classifier (``pydurma_ui/collation/classify.py``, core-13, MIT),
 without its ``regularised`` class (an editor's rules; BoCritic's resolution tags say which rule
-settled a location). A class's rank is its position in ``CLASSES``: a new class is ranked by
-inserting it where it belongs, and ``TAXONOMY_VERSION`` (``version.py``) is bumped.
+settled a location), and with ``variant_spelling`` and ``archaic`` from BoOrtho's lexicons. A
+class's rank is its position in ``CLASSES``: a new class is ranked by inserting it where it
+belongs, and ``TAXONOMY_VERSION`` (``version.py``) is bumped.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 # (class, class family), least substantive first
 CLASSES: tuple[tuple[str, str], ...] = (
@@ -21,7 +22,9 @@ CLASSES: tuple[tuple[str, str], ...] = (
     ("garbage_nontibetan", "ocr"),
     ("pa_ba", "ocr"),
     ("visual_ocr_confusion", "ocr"),
-    ("abbreviation", "ocr"),
+    ("abbreviation", "ocr"),  # a scribal contraction; BoOrtho's lexicon, or two merged syllables
+    ("variant_spelling", "ocr"),  # two accepted spellings (BoOrtho); unlike a homophone, not an error
+    ("archaic", "ocr"),  # an older spelling and its modern form (BoOrtho)
     ("stacking", "ocr"),  # Sanskrit stacked / split, or a long vowel written short
     ("compound", "syntax"),
     ("case_marker/allomorph", "syntax"),
@@ -45,6 +48,12 @@ FAMILY = dict(CLASSES)
 PUNCTUATION = frozenset({"graphical_unicode", "mark_0f35", "yig_mgo", "punctuation", "tsheg_merge_split"})
 FORMATTING = frozenset({"whitespace_linebreak"})
 TYPOGRAPHY = PUNCTUATION | FORMATTING
+
+
+def typography_only(classes: Sequence[tuple[str, ...]]) -> bool:
+    """Whether every reading but the base's (each reading's classes, base first) differs from it only
+    in punctuation or formatting."""
+    return all(cs and set(cs) <= TYPOGRAPHY for cs in classes[1:])
 
 
 def ranked(classes: Iterable[str]) -> tuple[str, ...]:

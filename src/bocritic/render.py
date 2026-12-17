@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .result import CriticalEdition, Note, NoteReading, ReadingScore, ResolutionTag
+from .result import CriticalEdition, Note, NoteReading, ReadingScore, ResolutionTag, RuleTried, RuleUse
 
 OMISSION = "om."
 ABSTAINED = "–"
@@ -19,6 +19,10 @@ def render_plain(edition: CriticalEdition) -> str:
         lines.append(f"[{number}] {_apparatus(note)} ({_status(note)})")
         if any(r.score for r in note.readings):
             lines.append("    " + "; ".join(_breakdown(r) for r in _lemma_first(note) if r.score))
+        if note.rules_used:
+            support = ", ".join(f"{_text(r)} {r.support:.0f}" for r in _lemma_first(note) if r.support is not None)
+            lines.append(f"    {'; '.join(_used(u) for u in note.rules_used)}; support {support}")
+        lines.extend(f"    {_tried(t)}" for t in note.rules_tried)
     return "\n".join(lines) + "\n"
 
 
@@ -46,6 +50,15 @@ def _breakdown(reading: NoteReading) -> str:
     factors = [f"support {score.support:.0f}"]
     factors += [f"{w.weigher} {ABSTAINED if w.score is None else f'{w.score:.0f}'}" for w in score.weights]
     return f"{_text(reading)} {' × '.join(factors)} = {score.combined:.0f}"
+
+
+def _used(use: RuleUse) -> str:
+    return f"{use.rule} {use.reference} {use.source} → {use.target}"
+
+
+def _tried(tried: RuleTried) -> str:
+    references = f" ({', '.join(tried.references)})" if tried.references else ""
+    return f"{tried.rule} tried: {tried.reason}{references}"
 
 
 def _text(reading: NoteReading) -> str:

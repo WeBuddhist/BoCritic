@@ -86,7 +86,7 @@ abc	ཀ་	garbage_nontibetan		synthetic
 ཚེ་	ཚོ་	visual_ocr_confusion	ume	spelling: ེ / ོ, very common in Ume
 ཚེ་	ཚོ་	visual_ocr_confusion		synthetic: also in Uchen
 གསུམ་	གསུཾ་	abbreviation	ume	spelling: ཾ for མ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཾ for མ is an Ume contraction), and pydurma-ui's shorthand list is not carried over (ADR 0002); BoOrtho has no གསུཾ
-རྣམས་	རྣཾས་	abbreviation	ume	spelling: ཾ for མ before a suffix	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཾ for མ is an Ume contraction); BoOrtho has རྣཾས -> རྣམས, so its lookup (ticket 06) should make it an abbreviation again
+རྣམས་	རྣཾས་	abbreviation	ume	spelling: ཾ for མ before a suffix
 གསུམ་	གསུཾ་	abbreviation:contracted		synthetic: a listed shorthand (data/shorthands.tsv) in any script	unfolded_1to1	pydurma-ui's shorthand list is not carried over (ADR 0002) and BoOrtho has no གསུཾ
 ཚོམ་	ཚོཾ་	abbreviation:contracted	ume	synthetic: an unlisted word, ཾ for མ in Ume	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཾ for མ is an Ume contraction); BoOrtho has no ཚོཾ
 ཚོམ་	ཚོཾ་	unfolded_1to1		synthetic: not a contraction in Uchen
@@ -98,8 +98,8 @@ abc	ཀ་	garbage_nontibetan		synthetic
 ཡིན་ནོ།	ཡིནོ།	abbreviation:contracted		synthetic: merged final particle
 འཚལ་ལོ།	འཚལོ།	abbreviation:contracted		synthetic: merged final particle
 ཆོས་ལུགས་	ཆོསུགས་	abbreviation:contracted		rKTs list: merged without a doubled letter	divergent	pydurma-ui's shorthand list is not carried over (ADR 0002), there is no doubled letter to merge, and BoOrtho has no ཆོསུགས
-ཐམས་ཅད་	ཐཾད་	abbreviation:contracted		rKTs list: ཐཾད for ཐམས་ཅད	divergent	pydurma-ui's shorthand list is not carried over (ADR 0002); BoOrtho has ཐཾད -> ཐམས་ཅད, so its lookup (ticket 06) should make it an abbreviation again
-བྱང་ཆུབ་སེམས་	བྱུབ་སེམས་	abbreviation:contracted		rKTs list	divergent	pydurma-ui's shorthand list is not carried over (ADR 0002); BoOrtho has བྱུབ -> བྱང་ཆུབ, so its lookup (ticket 06) should make it an abbreviation again
+ཐམས་ཅད་	ཐཾད་	abbreviation:contracted		rKTs list: ཐཾད for ཐམས་ཅད
+བྱང་ཆུབ་སེམས་	བྱུབ་སེམས་	abbreviation:contracted		rKTs list
 རྣམ་པར་	རྣཾར་	abbreviation:contracted		rKTs list	divergent	pydurma-ui's shorthand list is not carried over (ADR 0002), there is no doubled letter to merge, and BoOrtho has no རྣཾར
 ན་ནི་	ནི་	case_marker/change		synthetic: ནི is valid alone, not a merged ན་ནི
 ཤཱན་ཏིར་	ཤཱནྟིར་	stacking:stacked		synthetic: Sanskrit, stacked (the preferred form)

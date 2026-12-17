@@ -7,19 +7,29 @@ from typing import Sequence
 
 from .classify import classify
 from .edition import apply_proposals
-from .families import Families, group_families
+from .families import group_families
+from .lexicons import Lexicons
 from .reader import Cell, VariantLocation, read_locations, validate
-from .result import CriticalEdition, Note, NoteReading, ReadingScore, ResolutionTag, VersionStamp, Weighing
+from .result import (
+    CriticalEdition,
+    Note,
+    NoteReading,
+    ReadingScore,
+    ResolutionTag,
+    RuleTried,
+    RuleUse,
+    VersionStamp,
+    Weighing,
+)
+from .rules import Resolved, Situation, resolve
 from .segments import Segments
-from .taxonomy import TYPOGRAPHY
+from .taxonomy import ranked, typography_only
 from .validity import ValidityWeigher
 from .version import TAXONOMY_VERSION, package_version
 from .weigher import RelativeWeigher, weigh
 
 
-def propose_edition(
-    matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigla: Sequence[str]
-) -> CriticalEdition:
+def propose_edition(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigla: Sequence[str]) -> CriticalEdition:
     """Propose a critical edition from Pydurma's post-processed token matrix.
 
     ``matrix`` rows hold one cell per witness, ``(start, end, position_increment,
@@ -29,12 +39,22 @@ def propose_edition(
     validate(matrix, texts, sigla)
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
     locations = read_locations(matrix, texts)
-    classes = [_classes(location) for location in locations]
-    families = group_families(locations, classes, len(sigla))
     segments = Segments(texts[0])
-    settled = [
-        _settle(location, cs, sigla, weighers, families, segments) for location, cs in zip(locations, classes)
+    around = [_around(location, segments) for location in locations]
+    surface = [_surface_classes(location) for location in locations]
+    lexicons = Lexicons(
+        (left, reading.text, right)
+        for location, (left, right), cs in zip(locations, around, surface)
+        if not typography_only(cs)
+        for reading in location.readings
+    )
+    classes = [_classes(location, cs, lexicons, *lr) for location, cs, lr in zip(locations, surface, around)]
+    families = group_families(locations, classes, len(sigla))
+    situations = [
+        Situation(location, cs, families, left, right, lexicons)
+        for location, cs, (left, right) in zip(locations, classes, around)
     ]
+    settled = [_settle(situation, sigla, weighers) for situation in situations]
     proposals = [location.readings[s.chosen].text for location, s in zip(locations, settled)]
     text, spans = apply_proposals(texts[0], locations, proposals)
     notes = tuple(
@@ -49,11 +69,14 @@ def propose_edition(
                     classes=reading_classes,
                     chosen=i == result.chosen,
                     score=result.scores[i] if result.scores else None,
+                    support=100 * families.votes(r.witnesses),
                 )
                 for i, (r, reading_classes) in enumerate(zip(location.readings, location_classes))
             ),
             tag=result.tag,
             weighing=result.weighing,
+            rules_used=result.used,
+            rules_tried=result.tried,
         )
         for location, location_classes, result, (start, end) in zip(locations, classes, settled, spans)
     )
@@ -79,27 +102,49 @@ class _Settled:
     tag: ResolutionTag
     weighing: Weighing | None = None
     scores: tuple[ReadingScore, ...] = ()
+    used: tuple[RuleUse, ...] = ()
+    tried: tuple[RuleTried, ...] = ()
 
 
-def _classes(location: VariantLocation) -> list[tuple[str, ...]]:
+def _around(location: VariantLocation, segments: Segments) -> tuple[str, str]:
+    """The base witness's segment around a location: the text before it and after it."""
+    start, end = location.base_span
+    segment_start, segment_end = segments.around(start, end)
+    return segments.text[segment_start:start], segments.text[end:segment_end]
+
+
+def _surface_classes(location: VariantLocation) -> list[tuple[str, ...]]:
+    """Each reading's classes against the base witness's reading, by the classifier alone."""
     base = location.readings[0].text
     return [classify(base, reading.text) for reading in location.readings]
 
 
-def _settle(
-    location: VariantLocation,
-    classes: list[tuple[str, ...]],
-    sigla: Sequence[str],
-    weighers: Sequence[RelativeWeigher],
-    families: Families,
-    segments: Segments,
-) -> _Settled:
-    """Punctuation and formatting differences keep the base text; the rest is weighed in the
-    base witness's segment around it (the segment scheduler will apply earlier proposals)."""
-    if all(cs and set(cs) <= TYPOGRAPHY for cs in classes[1:]):
-        return _Settled(0, ResolutionTag.RULE_TYPOGRAPHY)
-    start, end = location.base_span
-    segment_start, segment_end = segments.around(start, end)
-    left, right = segments.text[segment_start:start], segments.text[end:segment_end]
-    weighed = weigh(location, sigla, weighers, families, left, right)
-    return _Settled(weighed.chosen, weighed.tag, weighed.weighing, weighed.scores)
+def _classes(
+    location: VariantLocation, classes: list[tuple[str, ...]], lexicons: Lexicons, left: str, right: str
+) -> list[tuple[str, ...]]:
+    """The classifier's classes, with BoOrtho's where it maps one reading's word onto the base's or
+    the base's onto the reading's: BoOrtho's alone (and typography) when that explains the whole
+    difference, added to the classifier's when something else differs too."""
+    if typography_only(classes):
+        return classes
+    base = location.readings[0].text
+    out = [classes[0]]
+    for reading, cs in zip(location.readings[1:], classes[1:]):
+        relation = lexicons.relation(left, base, reading.text, right)
+        if relation.kinds and relation.explained:
+            cs = ranked(relation.kinds | set(relation.typography))
+        elif relation.kinds:
+            cs = ranked({*cs, *relation.kinds})
+        out.append(cs)
+    return out
+
+
+def _settle(situation: Situation, sigla: Sequence[str], weighers: Sequence[RelativeWeigher]) -> _Settled:
+    """A rule settles the location if one can choose; otherwise it is weighed in the base witness's
+    segment around it (the segment scheduler will apply earlier proposals), and its note keeps the
+    rules that applied and why they could not choose."""
+    resolution = resolve(situation)
+    if isinstance(resolution, Resolved):
+        return _Settled(resolution.chosen, resolution.tag, used=resolution.used)
+    weighed = weigh(situation.location, sigla, weighers, situation.families, situation.left, situation.right)
+    return _Settled(weighed.chosen, weighed.tag, weighed.weighing, weighed.scores, tried=resolution)

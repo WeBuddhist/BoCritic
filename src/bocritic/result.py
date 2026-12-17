@@ -84,14 +84,45 @@ class Weighing:
 
 
 @dataclass(frozen=True)
+class RuleUse:
+    """What a rule that settled a location went by.
+
+    ``rule`` is the rule (``abbreviation``, ``archaic``, ``variant_spelling``, ``particle``,
+    ``sanskrit_majority``); ``reference`` the BoOrtho entry (``boortho/lexicons/archaic.tsv:6``) or
+    particle rule (``genitive``) it used; ``source`` the form it set aside and ``target`` the form
+    it chose.
+    """
+
+    rule: str
+    reference: str
+    source: str
+    target: str
+
+
+@dataclass(frozen=True)
+class RuleTried:
+    """A rule that applied to a location but could not choose, and why (``reason``), with the
+    BoOrtho entries or particle rules it looked at (``references``)."""
+
+    rule: str
+    reason: str
+    references: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class NoteReading:
-    """A reading at a note, with its classes against the base witness's reading (``()`` for it)."""
+    """A reading at a note, with its classes against the base witness's reading (``()`` for it).
+
+    ``support`` is the reading's share of the votes (0-100), one per witness family, split among
+    its members; a weighed location's ``score`` gives it again with the other weights.
+    """
 
     text: str
     sigla: tuple[str, ...]
     classes: tuple[str, ...]
     chosen: bool
     score: ReadingScore | None = None
+    support: float | None = None
 
     @property
     def difference_class(self) -> str | None:
@@ -101,12 +132,20 @@ class NoteReading:
 
 @dataclass(frozen=True)
 class Note:
+    """The record of one variant location.
+
+    ``rules_used`` says what a rule that settled it went by (rule tags); ``rules_tried`` which
+    rules applied but could not choose, and why (weighed tags).
+    """
+
     rows: tuple[int, ...]
     start: int
     end: int
     readings: tuple[NoteReading, ...]
     tag: ResolutionTag
     weighing: Weighing | None = None
+    rules_used: tuple[RuleUse, ...] = ()
+    rules_tried: tuple[RuleTried, ...] = ()
 
     @property
     def review(self) -> bool:

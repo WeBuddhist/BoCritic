@@ -6,7 +6,9 @@ import json
 from importlib import metadata
 
 # Bumped whenever the difference classes or their ranking change (taxonomy.py).
-TAXONOMY_VERSION = "2"  # 2: pydurma-ui's core-13 classes, ranked (taxonomy.py); 1: its surface classes
+# 3: BoOrtho's abbreviation, variant_spelling and archaic; 2: pydurma-ui's core-13 classes, ranked
+# (taxonomy.py); 1: its surface classes
+TAXONOMY_VERSION = "3"
 
 
 def package_version(name: str) -> str:
