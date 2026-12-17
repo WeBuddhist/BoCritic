@@ -29,6 +29,28 @@ class VariantLocation:
     base_span: tuple[int, int]  # where the base reading sits in the base text (empty at a gap)
 
 
+def validate(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigla: Sequence[str]) -> None:
+    """Fail at once, with a clear message, when the matrix and the texts don't match."""
+    width = len(matrix[0]) if matrix else len(sigla)
+    for index, row in enumerate(matrix):
+        if len(row) != width:
+            raise ValueError(f"row {index} has {len(row)} cells, row 0 has {width}")
+    if len(sigla) != width:
+        raise ValueError(f"{len(sigla)} sigla for {width} witness columns")
+    if len(texts) != width:
+        raise ValueError(f"{len(texts)} texts for {width} witness columns")
+    for index, row in enumerate(matrix):
+        for witness, cell in enumerate(row):
+            if cell is None:
+                continue
+            start, end = cell[0], cell[1]
+            if not 0 <= start <= end <= len(texts[witness]):
+                raise ValueError(
+                    f"row {index}, witness {sigla[witness]}: cell {tuple(cell)} is outside its text "
+                    f"({len(texts[witness])} characters)"
+                )
+
+
 def read_locations(matrix: Sequence[Sequence[Cell]], texts: Sequence[str]) -> list[VariantLocation]:
     locations = []
     base_end = 0

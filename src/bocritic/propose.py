@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Sequence
 
 from .edition import apply_proposals
-from .reader import Cell, read_locations
+from .reader import Cell, read_locations, validate
 from .result import CriticalEdition, Note, NoteReading
 
 
@@ -18,6 +18,7 @@ def propose_edition(
     normalized_string)`` or ``None``; ``texts`` and ``sigla`` are the witnesses' original
     texts and sigla, base witness first (column 0).
     """
+    validate(matrix, texts, sigla)
     locations = read_locations(matrix, texts)
     chosen = [max(location.readings, key=lambda r: len(r.witnesses)) for location in locations]
     text, spans = apply_proposals(texts[0], locations, [reading.text for reading in chosen])
