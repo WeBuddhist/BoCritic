@@ -1,4 +1,18 @@
 {
+  "families": [
+    [
+      "X1",
+      "X3"
+    ],
+    [
+      "Wb1",
+      "Wb2"
+    ],
+    [
+      "X2",
+      "T1"
+    ]
+  ],
   "locations": 3165,
   "by_tag": {
     "rule/typography": 2539,

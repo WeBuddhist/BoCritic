@@ -44,11 +44,12 @@ def load_demo(key: str) -> Demo:
 
 
 def summarize(edition: CriticalEdition) -> dict:
-    """The golden summary of a run: how many locations, and how many of each resolution tag and
-    of each difference class (a location's class is its most substantive reading's)."""
+    """The golden summary of a run: its witness families, how many locations, and how many of each
+    resolution tag and of each difference class (a location's class is its most substantive reading's)."""
     tags = Counter(note.tag.value for note in edition.notes)
     classes = Counter(note.difference_class for note in edition.notes)
     return {
+        "families": [list(f) for f in edition.families],
         "locations": len(edition.notes),
         "by_tag": dict(sorted(tags.items())),
         "by_class": dict(sorted(classes.items())),

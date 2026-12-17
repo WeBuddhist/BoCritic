@@ -1,6 +1,7 @@
 """Weigher: proposes the reading with the highest combined score (ADR 0008).
 
-The combined score is support (absolute: the reading's share of the witnesses) times the
+The combined score is support (absolute: the reading's share of the votes, one per witness
+family, split among its members) times the
 mean of the relative weighers that did not abstain, over 100. Relative weighers are
 pluggable: syllable validity now, KenLM and ByT5 fluency later, each a ``RelativeWeigher``.
 """
@@ -10,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol, Sequence
 
+from .families import Families
 from .reader import VariantLocation
 from .result import ReadingScore, ResolutionTag, Weighing, WeigherScore
 
@@ -41,20 +43,28 @@ def weigh(
     location: VariantLocation,
     sigla: Sequence[str],
     weighers: Sequence[RelativeWeigher],
+    families: Families,
     left: str = "",
     right: str = "",
 ) -> Weighed:
     readings = location.readings
-    total = sum(len(r.witnesses) for r in readings)
     texts = [r.text for r in readings]
     relative = [w.weigh(texts, left, right) for w in weighers]
     scores = []
     for i, reading in enumerate(readings):
-        support = 100 * len(reading.witnesses) / total
+        support = 100 * families.votes(reading.witnesses)
         weights = tuple(scores_of[i] for scores_of in relative)
         voting = [w.score for w in weights if w.score is not None]
         combined = support * sum(voting) / len(voting) / 100 if voting else support
-        scores.append(ReadingScore(support, tuple(sigla[w] for w in reading.witnesses), weights, combined))
+        scores.append(
+            ReadingScore(
+                support=support,
+                supporters=tuple(sigla[w] for w in reading.witnesses),
+                families=tuple(tuple(sigla[w] for w in f) for f in families.voting(reading.witnesses)),
+                weights=weights,
+                combined=combined,
+            )
+        )
 
     # Exactly equal scores keep the base witness's reading (index 0), else the earliest.
     key = [round(s.combined, 9) for s in scores]
@@ -73,8 +83,14 @@ def weigh(
 def _tag(scores: list[ReadingScore], key: list[float], chosen: int, confidence: float) -> ResolutionTag:
     if key.count(key[chosen]) > 1:
         return ResolutionTag.WEIGHED_EXACT_TIE
-    support = scores[chosen].support
-    if any(s.support >= support for i, s in enumerate(scores) if i != chosen):
+    # A clear lead is a lead in family support and in witnesses: any rival with as much of
+    # either makes it a tie in support.
+    lead = scores[chosen]
+    if any(
+        s.support >= lead.support or len(s.supporters) >= len(lead.supporters)
+        for i, s in enumerate(scores)
+        if i != chosen
+    ):
         return ResolutionTag.WEIGHED_SUPPORT_TIE
     if confidence < MIN_CONFIDENCE:
         return ResolutionTag.WEIGHED_LOW_CONFIDENCE

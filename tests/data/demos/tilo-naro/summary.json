@@ -1,11 +1,27 @@
 {
+  "families": [
+    [
+      "X1"
+    ],
+    [
+      "Mod1",
+      "Mod2"
+    ],
+    [
+      "Wb1",
+      "Wb2"
+    ],
+    [
+      "Wb3"
+    ]
+  ],
   "locations": 661,
   "by_tag": {
     "rule/typography": 357,
-    "weighed": 203,
-    "weighed/exact_tie": 27,
-    "weighed/low_confidence": 73,
-    "weighed/support_tie": 1
+    "weighed": 196,
+    "weighed/exact_tie": 25,
+    "weighed/low_confidence": 65,
+    "weighed/support_tie": 18
   },
   "by_class": {
     "abbreviation": 3,

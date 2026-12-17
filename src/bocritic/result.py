@@ -54,10 +54,15 @@ class WeigherScore:
 
 @dataclass(frozen=True)
 class ReadingScore:
-    """A reading's score breakdown at a weighed location."""
+    """A reading's score breakdown at a weighed location.
+
+    ``support`` is the reading's share of the votes (0-100), one per witness family, split among
+    its members; ``families`` are the families (by sigla) with a member among its ``supporters``.
+    """
 
     support: float
     supporters: tuple[str, ...]
+    families: tuple[tuple[str, ...], ...]
     weights: tuple[WeigherScore, ...]
     combined: float
 
@@ -130,6 +135,7 @@ class CriticalEdition:
     stamp: VersionStamp
     sigla: tuple[str, ...]
     base: int
+    families: tuple[tuple[str, ...], ...]  # the run's witness families, by sigla
     text: str
     notes: tuple[Note, ...]
 

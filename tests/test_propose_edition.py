@@ -200,16 +200,16 @@ def test_a_tie_in_support_is_settled_by_the_other_weighers_and_flagged():
 
 def test_a_lead_in_support_with_under_60_percent_of_the_scores_is_low_confidence():
     matrix, texts = collation(
-        ("ཀ་", "ཀ་", "ཀ་", "ཀ་", "ཀ་"),
-        ("ཁ་", "ཁ་", "ཅ་", "ཆ་", "ཇ་"),
-        ("ག།", "ག།", "ག།", "ག།", "ག།"),
+        ("ཀ་", "ཀ་", "ཀ་"),
+        ("ཁཁཁ་", "ཁཁཁ་", "ཅ་"),
+        ("ག།", "ག།", "ག།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C", "D", "E"])
+    edition = propose_edition(matrix, texts, ["A", "B", "C"])
 
-    assert edition.text == "ཀ་ཁ་ག།"
+    assert edition.text == "ཀ་ཁཁཁ་ག།"
     [note] = edition.notes
-    assert round(note.weighing.confidence) == 40
+    assert round(note.weighing.confidence) == 58  # 66.67 × 70 against 33.33 × 100
     assert note.tag == "weighed/low_confidence"
     assert note.review
 
