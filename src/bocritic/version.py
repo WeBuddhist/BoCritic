@@ -7,7 +7,7 @@ from importlib import metadata
 
 # Bumped whenever the difference classes or their ranking change (the classifier's ticket
 # carries pydurma-ui's core-13 taxonomy over).
-TAXONOMY_VERSION = "0"
+TAXONOMY_VERSION = "1"  # 1: the surface classes behind punctuation and formatting differences
 
 
 def package_version(name: str) -> str:
