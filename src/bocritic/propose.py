@@ -7,6 +7,7 @@ from typing import Sequence
 
 from .classify import TYPOGRAPHY, classify
 from .edition import apply_proposals
+from .families import Families, group_families
 from .reader import Cell, VariantLocation, read_locations, validate
 from .result import CriticalEdition, Note, NoteReading, ReadingScore, ResolutionTag, VersionStamp, Weighing
 from .segments import Segments
@@ -28,8 +29,11 @@ def propose_edition(
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
     locations = read_locations(matrix, texts)
     classes = [_classes(location) for location in locations]
+    families = group_families(locations, classes, len(sigla))
     segments = Segments(texts[0])
-    settled = [_settle(location, cs, sigla, weighers, segments) for location, cs in zip(locations, classes)]
+    settled = [
+        _settle(location, cs, sigla, weighers, families, segments) for location, cs in zip(locations, classes)
+    ]
     proposals = [location.readings[s.chosen].text for location, s in zip(locations, settled)]
     text, spans = apply_proposals(texts[0], locations, proposals)
     notes = tuple(
@@ -58,7 +62,14 @@ def propose_edition(
         taxonomy=TAXONOMY_VERSION,
         models=(),
     )
-    return CriticalEdition(stamp=stamp, sigla=tuple(sigla), base=0, text=text, notes=notes)
+    return CriticalEdition(
+        stamp=stamp,
+        sigla=tuple(sigla),
+        base=0,
+        families=tuple(tuple(sigla[w] for w in f) for f in families.members),
+        text=text,
+        notes=notes,
+    )
 
 
 @dataclass(frozen=True)
@@ -79,6 +90,7 @@ def _settle(
     classes: list[tuple[str, ...]],
     sigla: Sequence[str],
     weighers: Sequence[RelativeWeigher],
+    families: Families,
     segments: Segments,
 ) -> _Settled:
     """Punctuation and formatting differences keep the base text; the rest is weighed in the
@@ -88,5 +100,5 @@ def _settle(
     start, end = location.base_span
     segment_start, segment_end = segments.around(start, end)
     left, right = segments.text[segment_start:start], segments.text[end:segment_end]
-    weighed = weigh(location, sigla, weighers, left, right)
+    weighed = weigh(location, sigla, weighers, families, left, right)
     return _Settled(weighed.chosen, weighed.tag, weighed.weighing, weighed.scores)
