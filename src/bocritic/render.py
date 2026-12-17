@@ -1,0 +1,50 @@
+"""Plain rendering: the critical text with numbered note markers, then the notes."""
+
+from __future__ import annotations
+
+from .result import CriticalEdition, Note, NoteReading, ReadingScore
+
+OMISSION = "om."
+ABSTAINED = "–"
+
+
+def render_plain(edition: CriticalEdition) -> str:
+    text = edition.text
+    for number, note in reversed(list(enumerate(edition.notes, 1))):
+        text = f"{text[: note.end]}[{number}]{text[note.end :]}"
+    lines = [text, ""]
+    for number, note in enumerate(edition.notes, 1):
+        lines.append(f"[{number}] {_apparatus(note)} ({_status(note)})")
+        if any(r.score for r in note.readings):
+            lines.append("    " + "; ".join(_breakdown(r) for r in _lemma_first(note) if r.score))
+    return "\n".join(lines) + "\n"
+
+
+def _lemma_first(note: Note) -> list[NoteReading]:
+    return sorted(note.readings, key=lambda r: not r.chosen)
+
+
+def _apparatus(note: Note) -> str:
+    lemma, *others = _lemma_first(note)
+    rest = "; ".join(f"{_text(r)} {' '.join(r.sigla)}" for r in others)
+    return f"{_text(lemma)}] {' '.join(lemma.sigla)}; {rest}"
+
+
+def _status(note: Note) -> str:
+    parts = [note.tag.value]
+    if note.weighing:
+        parts.append(f"{note.weighing.confidence:.0f}%")
+    if note.review:
+        parts.append("review")
+    return ", ".join(parts)
+
+
+def _breakdown(reading: NoteReading) -> str:
+    score: ReadingScore = reading.score  # type: ignore[assignment]
+    factors = [f"support {score.support:.0f}"]
+    factors += [f"{w.weigher} {ABSTAINED if w.score is None else f'{w.score:.0f}'}" for w in score.weights]
+    return f"{_text(reading)} {' × '.join(factors)} = {score.combined:.0f}"
+
+
+def _text(reading: NoteReading) -> str:
+    return reading.text or OMISSION

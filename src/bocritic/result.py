@@ -118,6 +118,12 @@ class CriticalEdition:
     text: str
     notes: tuple[Note, ...]
 
+    def render(self) -> str:
+        """The critical text with numbered note markers, then the notes."""
+        from .render import render_plain
+
+        return render_plain(self)
+
     def to_dict(self) -> dict[str, Any]:
         return _encode(self)
 

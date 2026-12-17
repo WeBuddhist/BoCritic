@@ -242,3 +242,32 @@ def test_the_result_serializes_to_json_and_back():
     assert data["notes"][0]["tag"] == "weighed/exact_tie"
     assert data["notes"][0]["review"] is True
     assert CriticalEdition.from_json(encoded) == edition
+
+
+def test_the_plain_rendering_gives_the_text_with_numbered_markers_then_the_notes():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་"),
+        ("ཁ་", "ཅ་", "ཅ་"),
+        ("ག་", "ག་", "ག་"),
+        ("ཇ་", None, "ཇ་"),
+        ("ང།", "ང།", "ང།"),
+    )
+
+    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+
+    assert edition.render() == (
+        "ཀ་ཅ་[1]ག་ཇ་[2]ང།\n"
+        "\n"
+        "[1] ཅ་] B C; ཁ་ A (weighed, 67%)\n"
+        "    ཅ་ support 67 × validity 100 = 67; ཁ་ support 33 × validity 100 = 33\n"
+        "[2] ཇ་] A C; om. B (weighed, 67%)\n"
+        "    ཇ་ support 67 × validity 100 = 67; om. support 33 × validity – = 33\n"
+    )
+
+
+def test_the_plain_rendering_marks_notes_for_review():
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"), ("ག།", "ག།"))
+
+    rendered = propose_edition(matrix, texts, ["A", "B"]).render()
+
+    assert "[1] ཁ་] A; ཅ་ B (weighed/exact_tie, 50%, review)\n" in rendered
