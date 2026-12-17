@@ -188,6 +188,23 @@ def test_rule_notes_read_back_from_json_and_render_with_the_entry_and_the_suppor
     )
 
 
+def test_a_locations_classes_do_not_depend_on_the_other_locations_of_the_run():
+    # BoOrtho's single-syllable gate (is རྒྱགས a whole word here?) is decided on the location's
+    # own placed reading, whatever else the run has: here an earlier location whose segment
+    # also has a single-syllable match (རྒྱགས in རྒྱགས་པའི)
+    location = [("། །\n",) * 3, ("རྒྱགས་", "བརྒྱགས་", "བརྒྱགས་"), ("དང་རྒྱགས་པའི་རྒྱུ་མཐུན་དང་། །",) * 3]
+    earlier = [("ཀ་",) * 3, ("ཅ་", "ཆ་", "ཅ་"), ("རྒྱགས་པའི་ཆ། །",) * 3]
+
+    def notes(*rows):
+        matrix, texts = collation(*rows)
+        return [(n.tag, classes(n)) for n in propose_edition(matrix, texts, ["A", "B", "C"]).notes]
+
+    [alone] = notes(*location)
+    _, in_the_run = notes(*earlier, *location)
+
+    assert in_the_run == alone
+
+
 def test_bocritic_uses_only_boorthos_public_functions():
     imported = set()
     for source in Path(bocritic.__file__).parent.rglob("*.py"):

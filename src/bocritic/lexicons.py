@@ -9,7 +9,9 @@ reading, so a difference inside a word (one syllable of ཐམས་ཅད) is s
 
 ``find_matches`` reloads the lexicons on every call (~35 ms), so the readings of a run are
 matched in one call (``Lexicons``), each placed text separated from the next by a shad, and
-looked up afterwards by their placed text.
+looked up afterwards by their placed text. The gate's segmenter is still run on each placed text
+alone (``_EachAlone``), so that a placed text's matches are those of a call on it alone, whatever
+else the run has.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from bisect import bisect_right
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from difflib import SequenceMatcher
-from functools import cached_property
+from functools import cached_property, lru_cache
 from typing import Any
 
 from .classify import MAX_SYLLABLES, classify
@@ -104,17 +106,17 @@ class Lexicons:
     def __init__(self, placed: Iterable[tuple[str, str, str]] = ()) -> None:
         texts = list(dict.fromkeys(_place(*p) for p in placed if len(_syllables(p[1])) <= MAX_SYLLABLES))
         self._relations: dict[tuple[str, str, str, str], Relation] = {}
-        # BoOrtho's single-syllable gate segments the whole text it is given, which is most of the
-        # cost: a first pass finds no words (every single-syllable match is gated out), and only
-        # the texts with a single-syllable match go through the gate.
-        self._matches = _batch(texts, _NoWords())
+        # BoOrtho's single-syllable gate segments the text it is given, which is most of the cost:
+        # a first pass finds no words (every single-syllable match is gated out), and only the
+        # texts with a single-syllable match go through the gate.
+        self._matches = _batch(texts, gate=False)
         gated = [text for text, matches in self._matches.items() if any(not m.applicable for m in matches)]
-        self._matches.update(_batch(gated, None))
+        self._matches.update(_batch(gated, gate=True))
 
     def _matches_in(self, placed: str) -> tuple[Any, ...]:
         """BoOrtho's applicable matches in a placed reading, spans in it."""
         if placed not in self._matches:
-            self._matches.update(_batch([placed], None))
+            self._matches.update(_batch([placed], gate=True))
         return tuple(m for m in self._matches[placed] if m.applicable)
 
     def relation(self, left: str, x: str, y: str, right: str) -> Relation:
@@ -308,14 +310,39 @@ class _NoWords:
         return [(0, len(text))]
 
 
-def _batch(texts: list[str], segmenter: Any) -> dict[str, tuple[_Shifted, ...]]:
-    """BoOrtho's matches in each text, from one call on them all (``segmenter``: BoOrtho's default)."""
+class _EachAlone:
+    """BoOrtho's segmenter on each text of a batch alone, so that the single-syllable gate decides
+    on a text as a call on that text alone does, whatever else is in the batch."""
+
+    def __init__(self, texts: list[str], starts: list[int]) -> None:
+        self._texts = texts
+        self._starts = starts
+
+    def word_spans(self, text: str) -> list[tuple[int, int]]:
+        return [(at + s, at + e) for t, at in zip(self._texts, self._starts) for s, e in _words_alone(t)]
+
+    def sentence_spans(self, text: str) -> list[tuple[int, int]]:
+        return [(at, at + len(t)) for t, at in zip(self._texts, self._starts)]
+
+
+@lru_cache(maxsize=65536)
+def _words_alone(text: str) -> tuple[tuple[int, int], ...]:
+    """The word spans BoOrtho's default segmenter finds in ``text`` alone."""
+    from boortho import default_segmenter
+
+    return tuple(default_segmenter().word_spans(text))
+
+
+def _batch(texts: list[str], gate: bool) -> dict[str, tuple[_Shifted, ...]]:
+    """BoOrtho's matches in each text, from one call on them all (``gate``: with the single-syllable
+    gate deciding on each text alone, else with every single-syllable match gated out)."""
     if not texts:
         return {}
     starts, offset = [], 0
     for text in texts:
         starts.append(offset)
         offset += len(text) + len(_SEPARATOR)
+    segmenter = _EachAlone(texts, starts) if gate else _NoWords()
     found: dict[str, list[_Shifted]] = {text: [] for text in texts}
     for match in _find_matches(_SEPARATOR.join(texts), segmenter):
         i = bisect_right(starts, match.start) - 1
