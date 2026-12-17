@@ -8,6 +8,7 @@ from typing import Sequence
 from .classify import classify
 from .edition import apply_proposals
 from .families import group_families
+from .kenlm_scorer import KenlmWeigher
 from .lexicons import Lexicons
 from .reader import Cell, VariantLocation, read_locations, validate
 from .result import (
@@ -22,6 +23,7 @@ from .result import (
     Weighing,
 )
 from .rules import Resolved, Situation, resolve
+from .scoring import Models, load
 from .segments import Segments
 from .taxonomy import ranked, typography_only
 from .validity import ValidityWeigher
@@ -29,15 +31,24 @@ from .version import TAXONOMY_VERSION, package_version
 from .weigher import RelativeWeigher, weigh
 
 
-def propose_edition(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigla: Sequence[str]) -> CriticalEdition:
+def propose_edition(
+    matrix: Sequence[Sequence[Cell]],
+    texts: Sequence[str],
+    sigla: Sequence[str],
+    models: Models | None = None,
+) -> CriticalEdition:
     """Propose a critical edition from Pydurma's post-processed token matrix.
 
     ``matrix`` rows hold one cell per witness, ``(start, end, position_increment,
     normalized_string)`` or ``None``; ``texts`` and ``sigla`` are the witnesses' original
-    texts and sigla, base witness first (column 0).
+    texts and sigla, base witness first (column 0). ``models`` gives the language models to
+    weigh with; without them, weighing runs on support and syllable validity.
     """
     validate(matrix, texts, sigla)
+    scorers = load(models)
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
+    if "kenlm" in scorers:
+        weighers.append(KenlmWeigher(scorers["kenlm"]))
     locations = read_locations(matrix, texts)
     segments = Segments(texts[0])
     around = [_around(location, segments) for location in locations]
@@ -84,7 +95,7 @@ def propose_edition(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigl
         bocritic=package_version("bocritic"),
         boortho=package_version("boortho"),
         taxonomy=TAXONOMY_VERSION,
-        models=(),
+        models=tuple(f"{name}:{scorer.model}" for name, scorer in scorers.items()),
     )
     return CriticalEdition(
         stamp=stamp,

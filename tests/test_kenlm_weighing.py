@@ -1,0 +1,106 @@
+import sys
+import types
+
+from pytest import approx
+
+from bocritic import Models, propose_edition
+
+from .collation import collation
+
+
+class FakeLM:
+    """A language model that knows some syllables: log10 0 for each of them, -1 for any other.
+
+    It records every text it is asked to score, in order.
+    """
+
+    model = "fake-lm.binary"
+
+    def __init__(self, *known: str) -> None:
+        self.known = set(known)
+        self.contexts: list[str] = []
+
+    def score(self, texts):
+        self.contexts += texts
+        return [-sum(s not in self.known for s in _syllables(t)) for t in texts]
+
+
+def _syllables(text):
+    return [s for s in text.replace("།", "་").split("་") if s]
+
+
+def kenlm(note):
+    """Each reading's KenLM fit, scaled and raw."""
+    return [(r.text, r.score.weight("kenlm"), _raw(r.score, "kenlm")) for r in note.readings]
+
+
+def kenlm_of(note):
+    return [r.score.weight("kenlm") for r in note.readings]
+
+
+def _raw(score, weigher):
+    return next(w.raw for w in score.weights if w.weigher == weigher)
+
+
+def test_kenlm_fit_is_what_a_reading_adds_to_its_context_per_syllable_scaled_so_the_best_gets_100():
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁཁཁ་ཁཁཁ་", "ཅ་ཅ་"), ("ག།", "ག།"))
+
+    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=FakeLM("ཀ", "ག", "ཅ")))
+
+    [note] = edition.notes
+    assert kenlm(note) == [("ཁཁཁ་ཁཁཁ་", approx(10), -1), ("ཅ་ཅ་", 100, 0)]
+    assert note.weighing.weighers == ("support", "validity", "kenlm")
+
+
+def test_without_a_model_weighing_runs_on_support_and_validity_and_the_result_says_kenlm_was_not_used():
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁཁཁ་", "ཅ་"), ("ག།", "ག།"))
+
+    edition = propose_edition(matrix, texts, ["A", "B"])
+
+    [note] = edition.notes
+    assert note.weighing.weighers == ("support", "validity")
+    assert all(w.weigher != "kenlm" for r in note.readings for w in r.score.weights)
+    assert edition.stamp.models == ()
+    assert edition.text == "ཀ་ཅ་ག།"
+
+
+def test_kenlm_abstains_on_a_reading_with_no_syllable():
+    matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་"), ("ཁ་", "།", None), ("ག།", "ག།", "ག།"))
+
+    [note] = propose_edition(matrix, texts, ["A", "B", "C"], models=Models(kenlm=FakeLM("ཀ", "ག"))).notes
+
+    assert kenlm(note) == [("ཁ་", 100, -1), ("།", None, None), ("", None, None)]
+    assert [r.score.abstained for r in note.readings] == [(), ("validity", "kenlm"), ("validity", "kenlm")]
+
+
+def test_the_version_stamp_names_the_kenlm_model_used():
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"), ("ག།", "ག།"))
+
+    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=FakeLM()))
+
+    assert edition.stamp.models == ("kenlm:fake-lm.binary",)
+
+
+def test_kenlm_loads_a_binary_model_from_a_path_memory_mapped(monkeypatch, tmp_path):
+    loaded = []
+
+    class Model:
+        def __init__(self, path, config):
+            loaded.append((path, config.load_method))
+
+        def score(self, sentence, bos, eos):
+            return -float(len(sentence.split()))
+
+    kenlm = types.SimpleNamespace(
+        Model=Model, Config=types.SimpleNamespace, LoadMethod=types.SimpleNamespace(LAZY="lazy")
+    )
+    monkeypatch.setitem(sys.modules, "kenlm", kenlm)
+    path = tmp_path / "BoKenlm-syl-wholeskt.q8.binary"
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་ཅ་"), ("ག།", "ག།"))
+
+    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=str(path)))
+
+    assert loaded == [(str(path), "lazy")]
+    assert edition.stamp.models == ("kenlm:BoKenlm-syl-wholeskt.q8.binary",)
+    [note] = edition.notes
+    assert kenlm_of(note) == [100, 100]  # one syllable more costs every reading 1 per syllable
