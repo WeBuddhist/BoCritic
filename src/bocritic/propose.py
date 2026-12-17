@@ -6,8 +6,9 @@ from typing import Sequence
 
 from .edition import apply_proposals
 from .reader import Cell, read_locations, validate
-from .result import CriticalEdition, Note, NoteReading
+from .result import CriticalEdition, Note, NoteReading, VersionStamp
 from .validity import ValidityWeigher
+from .version import TAXONOMY_VERSION, package_version
 from .weigher import RelativeWeigher, weigh
 
 
@@ -40,4 +41,10 @@ def propose_edition(
         )
         for location, result, (start, end) in zip(locations, weighed, spans)
     )
-    return CriticalEdition(text=text, notes=notes)
+    stamp = VersionStamp(
+        bocritic=package_version("bocritic"),
+        boortho=package_version("boortho"),
+        taxonomy=TAXONOMY_VERSION,
+        models=(),
+    )
+    return CriticalEdition(stamp=stamp, sigla=tuple(sigla), base=0, text=text, notes=notes)

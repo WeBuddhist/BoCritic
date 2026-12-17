@@ -1,6 +1,9 @@
+import json
+from importlib import metadata
+
 import pytest
 
-from bocritic import propose_edition
+from bocritic import CriticalEdition, propose_edition
 
 from .collation import collation
 
@@ -209,3 +212,33 @@ def test_a_lead_in_support_with_under_60_percent_of_the_scores_is_low_confidence
     assert round(note.weighing.confidence) == 40
     assert note.tag == "weighed/low_confidence"
     assert note.review
+
+
+def test_the_result_carries_one_version_stamp_and_the_witnesses():
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ།", "ཅ།"))
+
+    edition = propose_edition(matrix, texts, ["A", "B"])
+
+    assert edition.stamp.bocritic == metadata.version("bocritic")
+    assert edition.stamp.boortho.startswith(metadata.version("boortho"))
+    assert edition.stamp.taxonomy
+    assert edition.stamp.models == ()
+    assert edition.sigla == ("A", "B")
+    assert edition.base == 0
+
+
+def test_the_result_serializes_to_json_and_back():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་", "ཀ་"),
+        ("ཁ་", None, "ཁཁཁ་"),
+        ("ག།", "ག།", "ག།"),
+    )
+    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+
+    encoded = edition.to_json()
+
+    data = json.loads(encoded)
+    assert data["text"] == edition.text
+    assert data["notes"][0]["tag"] == "weighed/exact_tie"
+    assert data["notes"][0]["review"] is True
+    assert CriticalEdition.from_json(encoded) == edition

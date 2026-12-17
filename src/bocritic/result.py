@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+import types
+import typing
+from dataclasses import dataclass, fields, is_dataclass
 from enum import Enum
+from typing import Any
 
 
 class ResolutionTag(str, Enum):
@@ -95,6 +99,68 @@ class Note:
 
 
 @dataclass(frozen=True)
+class VersionStamp:
+    """What produced the result: BoCritic, BoOrtho, the taxonomy and the models used."""
+
+    bocritic: str
+    boortho: str
+    taxonomy: str
+    models: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class CriticalEdition:
+    """A proposed critical edition: the critical text and a note at every variant location."""
+
+    stamp: VersionStamp
+    sigla: tuple[str, ...]
+    base: int
     text: str
     notes: tuple[Note, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return _encode(self)
+
+    def to_json(self, **kwargs: Any) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, **kwargs)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> CriticalEdition:
+        return _decode(cls, data)
+
+    @classmethod
+    def from_json(cls, encoded: str) -> CriticalEdition:
+        return cls.from_dict(json.loads(encoded))
+
+
+# Derived values written out for readers of the JSON, and ignored when reading it back.
+_DERIVED = {Note: ("review",), ReadingScore: ("abstained",)}
+
+
+def _encode(value: Any) -> Any:
+    if is_dataclass(value):
+        data = {f.name: _encode(getattr(value, f.name)) for f in fields(value)}
+        for name in _DERIVED.get(type(value), ()):
+            data[name] = _encode(getattr(value, name))
+        return data
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, tuple):
+        return [_encode(v) for v in value]
+    return value
+
+
+def _decode(kind: Any, data: Any) -> Any:
+    if data is None:
+        return None
+    origin = typing.get_origin(kind)
+    if origin in (typing.Union, types.UnionType):
+        return _decode(next(k for k in typing.get_args(kind) if k is not type(None)), data)
+    if origin is tuple:
+        return tuple(_decode(typing.get_args(kind)[0], v) for v in data)
+    if is_dataclass(kind):
+        hints = typing.get_type_hints(kind)
+        return kind(**{f.name: _decode(hints[f.name], data[f.name]) for f in fields(kind)})
+    if isinstance(kind, type) and issubclass(kind, Enum):
+        return kind(data)
+    return data
