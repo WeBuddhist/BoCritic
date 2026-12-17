@@ -26,11 +26,11 @@ classifiers = [
 models = [
     "kenlm",
     "ctranslate2",
-    "transformers",
     "pyewts",
     "huggingface_hub",
 ]
 dev = [
+    "pyewts",
     "pytest",
     "pytest-cov",
     "pre-commit",

@@ -8,7 +8,7 @@ from typing import Sequence
 from .classify import classify
 from .edition import apply_proposals
 from .families import Families, group_families
-from .byt5 import ByT5Weigher
+from .byt5_scorer import ByT5Weigher
 from .kenlm_scorer import KenlmWeigher
 from .lexicons import Lexicons
 from .reader import Cell, VariantLocation, read_locations, validate
