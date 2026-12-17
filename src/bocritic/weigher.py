@@ -19,16 +19,25 @@ MIN_CONFIDENCE = 60
 SUPPORT = "support"
 
 
+@dataclass(frozen=True)
+class InContext:
+    """A location's readings and the text around it in the critical edition being built."""
+
+    readings: tuple[str, ...]
+    left: str = ""
+    right: str = ""
+
+
 class RelativeWeigher(Protocol):
     """Scores every reading at a variant location, relative to the others, 0-100 or None.
 
-    ``left`` and ``right`` are the text around the location in the critical edition being
-    built; weighers that judge fluency read them, the others ignore them.
+    It is given a batch of locations at once, each with the text around it; weighers that judge
+    fluency read that text, the others ignore it.
     """
 
     name: str
 
-    def weigh(self, readings: Sequence[str], left: str, right: str) -> list[WeigherScore]: ...
+    def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]: ...
 
 
 @dataclass(frozen=True)
@@ -40,16 +49,29 @@ class Weighed:
 
 
 def weigh(
-    location: VariantLocation,
+    locations: Sequence[VariantLocation],
+    contexts: Sequence[tuple[str, str]],
     sigla: Sequence[str],
     weighers: Sequence[RelativeWeigher],
     families: Families,
-    left: str = "",
-    right: str = "",
+) -> list[Weighed]:
+    """Weigh a batch of locations, each in its ``(left, right)`` context."""
+    batch = [InContext(tuple(r.text for r in location.readings), *lr) for location, lr in zip(locations, contexts)]
+    relative = [weigher.weigh(batch) for weigher in weighers]
+    return [
+        _weigh(location, [scores[i] for scores in relative], sigla, weighers, families)
+        for i, location in enumerate(locations)
+    ]
+
+
+def _weigh(
+    location: VariantLocation,
+    relative: list[list[WeigherScore]],
+    sigla: Sequence[str],
+    weighers: Sequence[RelativeWeigher],
+    families: Families,
 ) -> Weighed:
     readings = location.readings
-    texts = [r.text for r in readings]
-    relative = [w.weigh(texts, left, right) for w in weighers]
     scores = []
     for i, reading in enumerate(readings):
         support = 100 * families.votes(reading.witnesses)

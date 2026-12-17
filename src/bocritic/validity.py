@@ -6,6 +6,7 @@ from typing import Sequence
 
 from .result import WeigherScore
 from .tibetan import is_valid_syllable, syllables
+from .weigher import InContext
 
 WEIGHT_INVALID = 70
 
@@ -18,8 +19,8 @@ class ValidityWeigher:
 
     name = "validity"
 
-    def weigh(self, readings: Sequence[str], left: str, right: str) -> list[WeigherScore]:
-        return [WeigherScore(self.name, _validity(reading)) for reading in readings]
+    def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]:
+        return [[WeigherScore(self.name, _validity(r)) for r in location.readings] for location in locations]
 
 
 def _validity(reading: str) -> float | None:

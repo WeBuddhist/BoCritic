@@ -7,7 +7,8 @@ from typing import Sequence
 
 from .classify import classify
 from .edition import apply_proposals
-from .families import group_families
+from .families import Families, group_families
+from .kenlm_scorer import KenlmWeigher
 from .lexicons import Lexicons
 from .reader import Cell, VariantLocation, read_locations, validate
 from .result import (
@@ -23,22 +24,33 @@ from .result import (
 )
 from .rules import Resolved, Situation, resolve
 from .sanskrit import sanskrit_classes
+from .scoring import Models, load
+from .scheduler import InSegment, weigh_left_to_right
 from .segments import Segments
 from .taxonomy import ranked, typography_only
 from .validity import ValidityWeigher
 from .version import TAXONOMY_VERSION, package_version
-from .weigher import RelativeWeigher, weigh
+from .weigher import RelativeWeigher, Weighed, weigh
 
 
-def propose_edition(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigla: Sequence[str]) -> CriticalEdition:
+def propose_edition(
+    matrix: Sequence[Sequence[Cell]],
+    texts: Sequence[str],
+    sigla: Sequence[str],
+    models: Models | None = None,
+) -> CriticalEdition:
     """Propose a critical edition from Pydurma's post-processed token matrix.
 
     ``matrix`` rows hold one cell per witness, ``(start, end, position_increment,
     normalized_string)`` or ``None``; ``texts`` and ``sigla`` are the witnesses' original
-    texts and sigla, base witness first (column 0).
+    texts and sigla, base witness first (column 0). ``models`` gives the language models to
+    weigh with; without them, weighing runs on support and syllable validity.
     """
     validate(matrix, texts, sigla)
+    scorers = load(models)
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
+    if "kenlm" in scorers:
+        weighers.append(KenlmWeigher(scorers["kenlm"]))
     locations = read_locations(matrix, texts)
     segments = Segments(texts[0])
     around = [_around(location, segments) for location in locations]
@@ -55,7 +67,7 @@ def propose_edition(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigl
         Situation(location, cs, families, left, right, lexicons)
         for location, cs, (left, right) in zip(locations, classes, around)
     ]
-    settled = [_settle(situation, sigla, weighers) for situation in situations]
+    settled = _settle(situations, segments, families, sigla, weighers)
     proposals = [location.readings[s.chosen].text for location, s in zip(locations, settled)]
     text, spans = apply_proposals(texts[0], locations, proposals)
     notes = tuple(
@@ -85,7 +97,7 @@ def propose_edition(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigl
         bocritic=package_version("bocritic"),
         boortho=package_version("boortho"),
         taxonomy=TAXONOMY_VERSION,
-        models=(),
+        models=tuple(f"{name}:{scorer.model}" for name, scorer in scorers.items()),
     )
     return CriticalEdition(
         stamp=stamp,
@@ -141,12 +153,36 @@ def _classes(
     return out
 
 
-def _settle(situation: Situation, sigla: Sequence[str], weighers: Sequence[RelativeWeigher]) -> _Settled:
-    """A rule settles the location if one can choose; otherwise it is weighed in the base witness's
-    segment around it (the segment scheduler will apply earlier proposals), and its note keeps the
-    rules that applied and why they could not choose."""
-    resolution = resolve(situation)
-    if isinstance(resolution, Resolved):
-        return _Settled(resolution.chosen, resolution.tag, used=resolution.used)
-    weighed = weigh(situation.location, sigla, weighers, situation.families, situation.left, situation.right)
-    return _Settled(weighed.chosen, weighed.tag, weighed.weighing, weighed.scores, tried=resolution)
+def _settle(
+    situations: Sequence[Situation],
+    segments: Segments,
+    families: Families,
+    sigla: Sequence[str],
+    weighers: Sequence[RelativeWeigher],
+) -> list[_Settled]:
+    """Rules settle the locations they can choose at; the rest are weighed segment by segment,
+    left to right, next to the rules' proposals and the earlier weighed ones (ADR 0007). A weighed
+    note keeps the rules that applied and why they could not choose."""
+    resolutions = [resolve(situation) for situation in situations]
+    locations = [situation.location for situation in situations]
+    proposals = [
+        location.readings[r.chosen].text if isinstance(r, Resolved) else None
+        for location, r in zip(locations, resolutions)
+    ]
+    weighed: dict[int, Weighed] = {}
+
+    def decide(wave: Sequence[InSegment]) -> list[str]:
+        contexts = [(s.left, s.right) for s in wave]
+        results = weigh([locations[s.index] for s in wave], contexts, sigla, weighers, families)
+        weighed.update((s.index, result) for s, result in zip(wave, results))
+        return [locations[s.index].readings[result.chosen].text for s, result in zip(wave, results)]
+
+    weigh_left_to_right(locations, proposals, segments, decide)
+    settled = []
+    for index, resolution in enumerate(resolutions):
+        if isinstance(resolution, Resolved):
+            settled.append(_Settled(resolution.chosen, resolution.tag, used=resolution.used))
+        else:
+            w = weighed[index]
+            settled.append(_Settled(w.chosen, w.tag, w.weighing, w.scores, tried=resolution))
+    return settled

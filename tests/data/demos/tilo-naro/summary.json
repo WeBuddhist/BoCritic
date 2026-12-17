@@ -17,10 +17,11 @@
   ],
   "locations": 661,
   "by_tag": {
+    "rule/particle": 1,
     "rule/sanskrit_majority": 21,
     "rule/typography": 357,
     "weighed": 180,
-    "weighed/exact_tie": 24,
+    "weighed/exact_tie": 23,
     "weighed/low_confidence": 61,
     "weighed/support_tie": 18
   },
