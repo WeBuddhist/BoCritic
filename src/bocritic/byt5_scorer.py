@@ -16,7 +16,7 @@ from typing import Any, Sequence
 from .result import WeigherScore
 from .scoring import SpellChecker
 from .tibetan import syllables
-from .weigher import InContext
+from .weigher import InContext, scaled_to_best
 
 # The model card's spell checker, pinned to the revision BoCritic was tested against.
 SPELL_CHECKER = "BDRC/Bo-Spell-Checker@ccff7f4c2c008301288f5f881c7740e5e4c56a28"
@@ -171,7 +171,7 @@ class ByT5Weigher:
     def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]:
         texts, placed = _segments(locations)
         scored = self.checker.score(texts) if texts else []
-        return [self._scaled([None if p is None else scored[p] for p in places]) for places in placed]
+        return [scaled_to_best(self.name, [None if p is None else scored[p] for p in places]) for places in placed]
 
     def endorse(self, locations: Sequence[InContext]) -> list[list[tuple[str, ...]]]:
         texts, placed = _segments(locations)
@@ -190,10 +190,6 @@ class ByT5Weigher:
                 ]
             )
         return endorsed
-
-    def _scaled(self, fluencies: list[float | None]) -> list[WeigherScore]:
-        best = max((f for f in fluencies if f is not None), default=0.0)
-        return [WeigherScore(self.name, None if f is None else 100 * 10 ** (f - best), f) for f in fluencies]
 
 
 def _segments(locations: Sequence[InContext]) -> tuple[list[str], list[list[int | None]]]:

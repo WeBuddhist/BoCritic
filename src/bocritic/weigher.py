@@ -51,6 +51,13 @@ class Endorser(Protocol):
         ...
 
 
+def scaled_to_best(weigher: str, log10s: Sequence[float | None]) -> list[WeigherScore]:
+    """Each reading's log10 value (a fit, a fluency) as a score: the best gets 100 and the others
+    fall off by a factor of 10 per unit of log10 behind; ``None`` abstains. The raw value is kept."""
+    best = max((v for v in log10s if v is not None), default=0.0)
+    return [WeigherScore(weigher, None if v is None else 100 * 10 ** (v - best), v) for v in log10s]
+
+
 @dataclass(frozen=True)
 class Weighed:
     chosen: int

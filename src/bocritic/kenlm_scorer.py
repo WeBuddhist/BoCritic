@@ -15,7 +15,7 @@ from typing import Any, Sequence
 from .result import WeigherScore
 from .scoring import Scorer
 from .tibetan import lm_tokens, syllables
-from .weigher import InContext
+from .weigher import InContext, scaled_to_best
 
 
 class KenlmScorer:
@@ -80,8 +80,7 @@ class KenlmWeigher:
             None if score is None or without is None else (score - without) / len(syllables(reading))
             for reading, score in zip(location.readings, with_reading)
         ]
-        best = max((fit for fit in fits if fit is not None), default=0.0)
-        return [WeigherScore(self.name, None if fit is None else 100 * 10 ** (fit - best), fit) for fit in fits]
+        return scaled_to_best(self.name, fits)
 
 
 def _at(scored: list[float | None], index: int | None) -> float | None:
