@@ -1,9 +1,9 @@
 """Weigher: proposes the reading with the highest combined score (ADR 0008).
 
 The combined score is support (absolute: the reading's share of the votes, one per witness
-family, split among its members) times the
-mean of the relative weighers that did not abstain, over 100. Relative weighers are
-pluggable: syllable validity now, KenLM and ByT5 fluency later, each a ``RelativeWeigher``.
+family, split among its members) times the mean of the relative weighers that did not abstain,
+over 100. Relative weighers are pluggable, each a ``RelativeWeigher``: syllable validity always,
+and KenLM fit and ByT5 fluency when their models are given.
 """
 
 from __future__ import annotations

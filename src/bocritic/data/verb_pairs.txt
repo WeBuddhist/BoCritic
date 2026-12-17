@@ -1,7 +1,9 @@
 # The intransitive and transitive verbs of a pair (tha mi dad pa / tha dad pa): a form of one read for a
 # form of the other is a verb_transitivity variant (གྱུར / བསྒྱུར). One pair per line, the forms of each
 # verb comma-separated, the intransitive one first, tab-separated.
-# Written by scripts/build_verb_pairs.py from Nathan Hill's verbinator (CC0,
+# Rows copied unchanged from pydurma-ui (buda-base/pydurma-ui, pydurma_ui/collation/data/verb_pairs.txt at
+# commit 10cc519feb816b157ee35634fdf9ae5b3411941e, MIT), where pydurma-ui's scripts/build_verb_pairs.py
+# writes it from Nathan Hill's verbinator (CC0,
 # https://github.com/eroux/tibetan-verbs-database): its causative, active and resultative links.
 ཁེགས, ཁེག, འཁེགས	འགོག, འགོགས, འགེགས, བཀག, དགག, དགགས, ཁོགས, ཁོག, དགོག, དགོགས, བཀོགས, བཀོག, གོག
 ཁེང, འཁེང, ཁེངས, ཁངས	འགེང, འགེངས, བཀང, བཀངས, དགང, ཁེངས, ཁོང, ཁོངས, གེངས

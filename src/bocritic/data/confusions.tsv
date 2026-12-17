@@ -1,4 +1,6 @@
-# Script-specific reading errors, written by scripts/mine_confusions.py (do not edit by hand).
+# Script-specific reading errors, rows copied unchanged from pydurma-ui (buda-base/pydurma-ui,
+# pydurma_ui/collation/data/confusions.tsv at commit 10cc519feb816b157ee35634fdf9ae5b3411941e, MIT),
+# where pydurma-ui's scripts/mine_confusions.py writes it (do not edit by hand).
 # Source: BDRC/tibetan-spelling-correction-dataset (CC0), annotator vs. reviewer transcriptions;
 # 479949 Uchen and 703492 Ume syllables. Rates are per 100,000 syllables; a pair applies
 # to a script from 15 (Uchen also keeps the earlier look-alike groups).
