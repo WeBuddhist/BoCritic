@@ -15,6 +15,7 @@ from typing import Any, Sequence
 from .result import WeigherScore
 from .scoring import Scorer
 from .tibetan import lm_tokens, syllables
+from .weigher import InContext
 
 
 class KenlmScorer:
@@ -49,22 +50,40 @@ class KenlmWeigher:
     def __init__(self, scorer: Scorer) -> None:
         self.scorer = scorer
 
-    def weigh(self, readings: Sequence[str], left: str, right: str) -> list[WeigherScore]:
-        counts = [len(syllables(reading)) for reading in readings]
-        scored = [left + reading + right for reading, count in zip(readings, counts) if count]
-        if not scored:
-            return [WeigherScore(self.name, None) for _ in readings]
-        *with_reading, without = self.scorer.score([*scored, left + right]) if left or right else [
-            *self.scorer.score(scored),
-            0.0,
-        ]
-        found = iter(with_reading)
-        fits: list[float | None] = []
-        for count in counts:
-            score = next(found) if count else None
-            fits.append(None if score is None or without is None else (score - without) / count)
-        best = max((fit for fit in fits if fit is not None), default=None)
+    def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]:
+        texts: list[str] = []  # every text to score, the whole batch in one call
+        asked = []  # per location: where each reading's text is in ``texts``, and the context's
+        for location in locations:
+            context = location.left + location.right
+            placed: list[int | None] = []
+            for reading in location.readings:
+                if syllables(reading):
+                    placed.append(len(texts))
+                    texts.append(location.left + reading + location.right)
+                else:
+                    placed.append(None)
+            alone = None
+            if context and any(p is not None for p in placed):
+                alone = len(texts)
+                texts.append(context)
+            asked.append((placed, alone))
+        scored = self.scorer.score(texts) if texts else []
         return [
-            WeigherScore(self.name, None if fit is None or best is None else 100 * 10 ** (fit - best), fit)
-            for fit in fits
+            self._scaled(location, [None if p is None else scored[p] for p in placed], _at(scored, alone))
+            for location, (placed, alone) in zip(locations, asked)
         ]
+
+    def _scaled(
+        self, location: InContext, with_reading: list[float | None], without: float | None
+    ) -> list[WeigherScore]:
+        fits = [
+            None if score is None or without is None else (score - without) / len(syllables(reading))
+            for reading, score in zip(location.readings, with_reading)
+        ]
+        best = max((fit for fit in fits if fit is not None), default=0.0)
+        return [WeigherScore(self.name, None if fit is None else 100 * 10 ** (fit - best), fit) for fit in fits]
+
+
+def _at(scored: list[float | None], index: int | None) -> float | None:
+    """The context's own score; a reading with no context around it adds to nothing (0)."""
+    return 0.0 if index is None else scored[index]

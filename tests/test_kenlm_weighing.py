@@ -104,3 +104,33 @@ def test_kenlm_loads_a_binary_model_from_a_path_memory_mapped(monkeypatch, tmp_p
     assert edition.stamp.models == ("kenlm:BoKenlm-syl-wholeskt.q8.binary",)
     [note] = edition.notes
     assert kenlm_of(note) == [100, 100]  # one syllable more costs every reading 1 per syllable
+
+
+def test_weighed_locations_in_a_segment_are_judged_left_to_right_each_next_to_the_proposals_before_it():
+    matrix, texts = collation(
+        ("ཀ་", "ཀ་"),
+        ("ཏ་", "ཐ་"),
+        ("ག་", "ག་"),
+        ("ད་", "ན་"),
+        ("ང་", "ང་"),
+        ("པ་", "ཕ་"),
+        ("ཉ།", "ཉ།"),
+    )
+    lm = FakeLM("ཀ", "ག", "ང", "ཉ", "ཐ", "ན", "ཕ")
+
+    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=lm))
+
+    assert edition.text == "ཀ་ཐ་ག་ན་ང་ཕ་ཉ།"
+    # each reading in its context, then the context without it; the right context stops at
+    # the next weighed location, the left one has the proposals already made
+    assert lm.contexts == [
+        "ཀ་ཏ་ག་",
+        "ཀ་ཐ་ག་",
+        "ཀ་ག་",
+        "ཀ་ཐ་ག་ད་ང་",
+        "ཀ་ཐ་ག་ན་ང་",
+        "ཀ་ཐ་ག་ང་",
+        "ཀ་ཐ་ག་ན་ང་པ་ཉ།",
+        "ཀ་ཐ་ག་ན་ང་ཕ་ཉ།",
+        "ཀ་ཐ་ག་ན་ང་ཉ།",
+    ]
