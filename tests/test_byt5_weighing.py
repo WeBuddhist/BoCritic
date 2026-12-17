@@ -104,3 +104,42 @@ def test_segments_are_scored_in_one_batch():
     assert [call for call in checker.calls if call[0] == "score"] == [
         ("score", ["ཀ་ཏ་ག། །", "ཀ་ཐ་ག། །", "ད་ང།", "ན་ང།"])
     ]
+
+
+def test_when_the_spell_checker_corrects_one_readings_segment_into_anothers_the_note_records_its_endorsement():
+    matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་"), ("ཁ་", "ཅ་", "ཆ་"), ("ག།", "ག།", "ག།"))
+    # ཁ is corrected into ཅ, ཆ into a reading no witness has: only ཅ is endorsed
+    checker = FakeSpellChecker(corrections={"ཀ་ཁ་ག།": "ཀ་ཅ་ག།", "ཀ་ཆ་ག།": "ཀ་ཇ་ག།"})
+
+    [note] = propose_edition(matrix, texts, ["A", "B", "C"], models=Models(byt5=checker)).notes
+
+    assert [(r.text, r.score.endorsements) for r in note.readings] == [("ཁ་", ()), ("ཅ་", ("ཁ་",)), ("ཆ་", ())]
+
+
+def test_the_spell_checker_corrects_every_segment_of_a_wave_in_one_pass():
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཏ་", "ཐ་"), ("ག། །", "ག། །"), ("ད་", "ན་"), ("ང།", "ང།"))
+    checker = FakeSpellChecker()
+
+    propose_edition(matrix, texts, ["A", "B"], models=Models(byt5=checker))
+
+    assert [call for call in checker.calls if call[0] == "correct"] == [
+        ("correct", ["ཀ་ཏ་ག། །", "ཀ་ཐ་ག། །", "ད་ང།", "ན་ང།"])
+    ]
+
+
+def test_the_endorsement_is_in_the_json_and_the_plain_rendering():
+    from bocritic import CriticalEdition
+
+    matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་"), ("ཁ་", "ཅ་", "ཅ་"), ("ག།", "ག།", "ག།"))
+    checker = FakeSpellChecker(corrections={"ཀ་ཁ་ག།": "ཀ་ཅ་ག།"})
+
+    edition = propose_edition(matrix, texts, ["A", "B", "C"], models=Models(byt5=checker))
+
+    assert CriticalEdition.from_json(edition.to_json()) == edition
+    assert edition.render() == (
+        "ཀ་ཅ་[1]ག།\n"
+        "\n"
+        "[1] ཅ་] B C; ཁ་ A (weighed, 67%)\n"
+        "    ཅ་ support 67 × validity 100 × byt5 100 = 67; ཁ་ support 33 × validity 100 × byt5 100 = 33\n"
+        "    byt5 corrects ཁ་ → ཅ་\n"
+    )

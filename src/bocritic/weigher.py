@@ -9,7 +9,7 @@ pluggable: syllable validity now, KenLM and ByT5 fluency later, each a ``Relativ
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol, Sequence
+from typing import Protocol, Sequence, runtime_checkable
 
 from .families import Families
 from .reader import VariantLocation
@@ -40,6 +40,14 @@ class RelativeWeigher(Protocol):
     def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]: ...
 
 
+@runtime_checkable
+class Endorser(Protocol):
+    """A weigher that can also endorse: for each reading at each location, the other readings
+    it would correct into this one. Endorsements are shown in the note, not counted."""
+
+    def endorse(self, locations: Sequence[InContext]) -> list[list[tuple[str, ...]]]: ...
+
+
 @dataclass(frozen=True)
 class Weighed:
     chosen: int
@@ -58,8 +66,16 @@ def weigh(
     """Weigh a batch of locations, each in its ``(left, right)`` context."""
     batch = [InContext(tuple(r.text for r in location.readings), *lr) for location, lr in zip(locations, contexts)]
     relative = [weigher.weigh(batch) for weigher in weighers]
+    endorsed = [weigher.endorse(batch) for weigher in weighers if isinstance(weigher, Endorser)]
     return [
-        _weigh(location, [scores[i] for scores in relative], sigla, weighers, families)
+        _weigh(
+            location,
+            [scores[i] for scores in relative],
+            [tuple(e for by in endorsed for e in by[i][r]) for r in range(len(location.readings))],
+            sigla,
+            weighers,
+            families,
+        )
         for i, location in enumerate(locations)
     ]
 
@@ -67,6 +83,7 @@ def weigh(
 def _weigh(
     location: VariantLocation,
     relative: list[list[WeigherScore]],
+    endorsements: list[tuple[str, ...]],
     sigla: Sequence[str],
     weighers: Sequence[RelativeWeigher],
     families: Families,
@@ -85,6 +102,7 @@ def _weigh(
                 families=tuple(tuple(sigla[w] for w in f) for f in families.voting(reading.witnesses)),
                 weights=weights,
                 combined=combined,
+                endorsements=endorsements[i],
             )
         )
 
