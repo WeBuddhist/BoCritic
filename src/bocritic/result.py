@@ -164,7 +164,7 @@ def _decode(kind: Any, data: Any) -> Any:
         return _decode(next(k for k in typing.get_args(kind) if k is not type(None)), data)
     if origin is tuple:
         return tuple(_decode(typing.get_args(kind)[0], v) for v in data)
-    if is_dataclass(kind):
+    if isinstance(kind, type) and is_dataclass(kind):
         hints = typing.get_type_hints(kind)
         return kind(**{f.name: _decode(hints[f.name], data[f.name]) for f in fields(kind)})
     if isinstance(kind, type) and issubclass(kind, Enum):

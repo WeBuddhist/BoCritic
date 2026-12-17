@@ -271,3 +271,25 @@ def test_the_plain_rendering_marks_notes_for_review():
     rendered = propose_edition(matrix, texts, ["A", "B"]).render()
 
     assert "[1] ཁ་] A; ཅ་ B (weighed/exact_tie, 50%, review)\n" in rendered
+
+
+def test_readings_are_cut_from_the_original_texts_not_the_normalized_strings():
+    texts = ["ཀ་ཁ། །", "ཀ་ཁ།།", "ཀ་ཁ། །"]
+    matrix = [
+        [(0, 2, 1, "ཀ་"), (0, 2, 1, "ཀ་"), (0, 2, 1, "ཀ་")],
+        [(2, 6, 1, "ཁ།"), (2, 5, 1, "ཁ།"), (2, 6, 1, "ཁ།")],
+        [(6, 6, 1, "x"), (5, 5, 1, "y"), (6, 6, 1, "z")],
+    ]
+
+    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+
+    assert note.rows == (1,)
+    assert [(r.text, r.sigla) for r in note.readings] == [("ཁ། །", ("A", "C")), ("ཁ།།", ("B",))]
+
+
+def test_a_gap_and_an_empty_cell_are_the_same_omission():
+    matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་"), ("ཁ།", None, ""))
+
+    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+
+    assert [(r.text, r.sigla) for r in note.readings] == [("ཁ།", ("A",)), ("", ("B", "C"))]
