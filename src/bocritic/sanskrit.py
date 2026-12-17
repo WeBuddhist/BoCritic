@@ -38,9 +38,7 @@ def sanskrit_classes(left: str, base: str, reading: str, right: str, classes: tu
         return classes
     same_start = len(os.path.commonprefix([base, reading]))
     same_end = len(os.path.commonprefix([base[same_start:][::-1], reading[same_start:][::-1]]))
-    if not any(
-        is_sanskrit(left, text, right, same_start, len(text) - same_end) for text in (base, reading)
-    ):
+    if not any(is_sanskrit(left, text, right, same_start, len(text) - same_end) for text in (base, reading)):
         return classes
     return ranked({SANSKRIT, *(set(classes) - (TRANSLITERATION - {"stacking"}))})
 

@@ -18,7 +18,6 @@ from .scoring import SpellChecker
 from .tibetan import syllables
 from .weigher import InContext
 
-
 # The model card's spell checker, pinned to the revision BoCritic was tested against.
 SPELL_CHECKER = "BDRC/Bo-Spell-Checker@ccff7f4c2c008301288f5f881c7740e5e4c56a28"
 

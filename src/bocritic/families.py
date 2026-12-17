@@ -14,8 +14,8 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Iterable, Sequence
 
-from .taxonomy import TYPOGRAPHY
 from .reader import VariantLocation
+from .taxonomy import TYPOGRAPHY
 
 FAMILY_AGREEMENT = 0.9  # witnesses agreeing this often are copies of one exemplar
 MIN_FAMILIES = 3  # with fewer, two witnesses agreeing against the others may as well be the better ones

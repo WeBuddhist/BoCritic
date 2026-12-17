@@ -9,12 +9,12 @@ chooses and the location is weighed. A new rule is a function in a module of its
 
 from __future__ import annotations
 
+from ..result import RuleTried
 from .core import Resolved, Rule, Situation
 from .orthography import orthography
 from .particle import particle
 from .sanskrit import sanskrit_majority
 from .typography import typography
-from ..result import RuleTried
 
 RULES: tuple[Rule, ...] = (typography, orthography, particle, sanskrit_majority)
 

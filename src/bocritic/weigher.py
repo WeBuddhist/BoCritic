@@ -13,7 +13,7 @@ from typing import Protocol, Sequence, runtime_checkable
 
 from .families import Families
 from .reader import VariantLocation
-from .result import ReadingScore, ResolutionTag, Weighing, WeigherScore
+from .result import ReadingScore, ResolutionTag, WeigherScore, Weighing
 from .timing import stage
 
 MIN_CONFIDENCE = 60
@@ -38,7 +38,8 @@ class RelativeWeigher(Protocol):
 
     name: str
 
-    def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]: ...
+    def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]:
+        ...
 
 
 @runtime_checkable
@@ -46,7 +47,8 @@ class Endorser(Protocol):
     """A weigher that can also endorse: for each reading at each location, the other readings
     it would correct into this one. Endorsements are shown in the note, not counted."""
 
-    def endorse(self, locations: Sequence[InContext]) -> list[list[tuple[str, ...]]]: ...
+    def endorse(self, locations: Sequence[InContext]) -> list[list[tuple[str, ...]]]:
+        ...
 
 
 @dataclass(frozen=True)

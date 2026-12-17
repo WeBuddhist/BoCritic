@@ -5,10 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
+from .byt5_scorer import ByT5Weigher
 from .classify import classify
 from .edition import apply_proposals
 from .families import Families, group_families
-from .byt5_scorer import ByT5Weigher
 from .kenlm_scorer import KenlmWeigher
 from .lexicons import Lexicons
 from .reader import Cell, VariantLocation, read_locations, validate
@@ -25,8 +25,8 @@ from .result import (
 )
 from .rules import Resolved, Situation, resolve
 from .sanskrit import sanskrit_classes
-from .scoring import Models, Scorer, load
 from .scheduler import InSegment, weigh_left_to_right
+from .scoring import Models, Scorer, load
 from .segments import Segments
 from .taxonomy import ranked, typography_only
 from .timing import stage

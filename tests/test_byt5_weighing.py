@@ -24,9 +24,7 @@ class FakeSpellChecker:
 
     def score(self, texts):
         self.calls.append(("score", list(texts)))
-        return [
-            None if t in self.unreadable else -sum(s not in self.known for s in _syllables(t)) for t in texts
-        ]
+        return [None if t in self.unreadable else -sum(s not in self.known for s in _syllables(t)) for t in texts]
 
     def correct(self, texts):
         self.calls.append(("correct", list(texts)))
