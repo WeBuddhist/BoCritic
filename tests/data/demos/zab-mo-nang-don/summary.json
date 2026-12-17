@@ -15,9 +15,10 @@
   ],
   "locations": 3165,
   "by_tag": {
+    "rule/particle": 6,
     "rule/typography": 2539,
     "rule/variant_spelling": 5,
-    "weighed": 309,
+    "weighed": 303,
     "weighed/exact_tie": 48,
     "weighed/low_confidence": 256,
     "weighed/support_tie": 8
