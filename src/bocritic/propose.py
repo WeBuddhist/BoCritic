@@ -8,6 +8,7 @@ from typing import Sequence
 from .classify import classify
 from .edition import apply_proposals
 from .families import Families, group_families
+from .byt5 import ByT5Weigher
 from .kenlm_scorer import KenlmWeigher
 from .lexicons import Lexicons
 from .reader import Cell, VariantLocation, read_locations, validate
@@ -50,6 +51,8 @@ def propose_edition(
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
     if "kenlm" in scorers:
         weighers.append(KenlmWeigher(scorers["kenlm"]))
+    if "byt5" in scorers:
+        weighers.append(ByT5Weigher(scorers["byt5"]))  # type: ignore[arg-type]
     locations = read_locations(matrix, texts)
     segments = Segments(texts[0])
     around = [_around(location, segments) for location in locations]

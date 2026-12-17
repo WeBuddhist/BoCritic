@@ -19,6 +19,14 @@ class Scorer(Protocol):
     def score(self, texts: Sequence[str]) -> list[float | None]: ...
 
 
+class SpellChecker(Scorer, Protocol):
+    """A scorer that can also correct: ``correct(texts)`` gives each text as the model would
+    correct it, or ``None`` for a text it cannot read. ``score`` is the log10 probability that
+    the model leaves the text unchanged."""
+
+    def correct(self, texts: Sequence[str]) -> list[str | None]: ...
+
+
 # A scorer, or the path to a model file to load one from.
 ScorerOrPath = Union[Scorer, str, "os.PathLike[str]"]
 
@@ -28,9 +36,11 @@ class Models:
     """The language models a run may use; each is optional and abstains when not given.
 
     ``kenlm`` is a scorer or the path to a KenLM binary model (memory-mapped when loaded).
+    ``byt5`` is a spell checker, or where to load the ByT5 spell checker from.
     """
 
     kenlm: ScorerOrPath | None = None
+    byt5: SpellChecker | str | os.PathLike[str] | None = None
 
 
 def load(models: Models | None) -> dict[str, Scorer]:
@@ -42,6 +52,8 @@ def load(models: Models | None) -> dict[str, Scorer]:
     loaded: dict[str, Scorer] = {}
     if models.kenlm is not None:
         loaded["kenlm"] = _loaded(models.kenlm, KenlmScorer.load)
+    if models.byt5 is not None:
+        loaded["byt5"] = models.byt5  # type: ignore[assignment]
     return loaded
 
 
