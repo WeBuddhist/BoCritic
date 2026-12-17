@@ -1,0 +1,44 @@
+{
+  "name": "Demo: རྗེ་སྒམ་པོ་པས་མཛད་པའི་ཏཻ་ལོ་ནཱ་རོའི་རྣམ་ཐར།",
+  "title": "Life of Tilopa and Naropa (sgam po pa)",
+  "description": "Narrative prose, 14k characters, woodblock and modern editions: verb forms, particles, Sanskrit transliteration.",
+  "source": "BDRC normalized editions, sample tuning100-20261127, DT6ZVXNCJ9",
+  "witnesses": [
+    {
+      "siglum": "X1",
+      "name": "MW23439, print method unknown, OCR",
+      "file": "X1.txt",
+      "mw_id": "MW23439_C92446"
+    },
+    {
+      "siglum": "Mod1",
+      "name": "MW1AC309, modern print, OCR",
+      "file": "Mod1.txt",
+      "mw_id": "MW1AC309_90ACA8"
+    },
+    {
+      "siglum": "Wb1",
+      "name": "MW2KG238066, woodblock, OCR",
+      "file": "Wb1.txt",
+      "mw_id": "MW2KG238066_81924699-8cab-45c2-be58-50141ba561d5"
+    },
+    {
+      "siglum": "Mod2",
+      "name": "MW3CN8060, modern print, OCR",
+      "file": "Mod2.txt",
+      "mw_id": "MW3CN8060_3a187d81-5e11-4f1d-a88e-e5f45ff70f66~1"
+    },
+    {
+      "siglum": "Wb2",
+      "name": "MW22393, woodblock, OCR",
+      "file": "Wb2.txt",
+      "mw_id": "MW22393_O22393_MDWPXS"
+    },
+    {
+      "siglum": "Wb3",
+      "name": "MW2PD19644, woodblock, OCR",
+      "file": "Wb3.txt",
+      "mw_id": "MW2PD19644_5B777B"
+    }
+  ]
+}

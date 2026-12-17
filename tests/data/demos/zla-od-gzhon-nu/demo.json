@@ -1,0 +1,44 @@
+{
+  "name": "Demo: མཉམ་མེད་རྒྱལ་བའི་རྒྱལ་ཚབ་ཁམས་གསུམ་འགྲོ་བའི་མགོན་པོ་དཔལ་ཟླ་འོད་གཞོན་ནུའི་རྣམ་ཐར་གསོལ་འདེབས་སུ་བྱ་བ་ངོ་མཚར་ནཱ་དའི་རང་སྒྲ།",
+  "title": "Verse prayer-biography of Gampopa (phag mo gru pa)",
+  "description": "Verse, 5k characters, e-texts, modern prints and a manuscript: homophone spellings, word substitutions.",
+  "source": "BDRC normalized editions, sample tuning100-20261127, DTDMA6ARG9",
+  "witnesses": [
+    {
+      "siglum": "T1",
+      "name": "MW3CN2232, modern print, e-text (TEI)",
+      "file": "T1.txt",
+      "mw_id": "MW3CN2232_e919e4b5-db87-41f2-8f15-f7cd71126bff"
+    },
+    {
+      "siglum": "Mod1",
+      "name": "MW3KG986, modern print, OCR",
+      "file": "Mod1.txt",
+      "mw_id": "MW3KG986_7886bef6-a0dc-48d2-87c7-6a8d16cbf887"
+    },
+    {
+      "siglum": "T2",
+      "name": "MW3CN26447, modern print, e-text (TEI)",
+      "file": "T2.txt",
+      "mw_id": "MW3CN26447_d0880f7c-3b5a-4a8a-b4fd-aea0a0ac8765"
+    },
+    {
+      "siglum": "Mod2",
+      "name": "MW3KG218, modern print, OCR",
+      "file": "Mod2.txt",
+      "mw_id": "MW3KG218_O3KG218_I4CT6S"
+    },
+    {
+      "siglum": "Ms1",
+      "name": "MW23832, manuscript, OCR",
+      "file": "Ms1.txt",
+      "mw_id": "MW23832_fceb46ff-5d0f-45ec-84cb-e17d65c8780f~2"
+    },
+    {
+      "siglum": "Mod3",
+      "name": "MW1PD166109, modern print, OCR",
+      "file": "Mod3.txt",
+      "mw_id": "MW1PD166109_1BDF6C~2"
+    }
+  ]
+}

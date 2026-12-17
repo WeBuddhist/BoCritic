@@ -1,0 +1,2 @@
+# Witness texts are collation inputs: matrix offsets index them exactly.
+tests/data/demos/**/*.txt -text
