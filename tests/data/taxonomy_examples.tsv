@@ -47,13 +47,13 @@ abc	ཀ་	garbage_nontibetan		synthetic
 ཀ་ཁ་ག་ང་	ཀ་ཁ༴ ང་	abbreviation		synthetic: ༴ in the middle of the text
 ཀ་ཁ་	ཀ་ཁ༴ 	tsheg_merge_split		synthetic: a ༴ standing for nothing written out, as ལ༴ / ལ་
 ལྟོ་བ་ཏཻ་	ཏོ༴\nབ་ཏཻ་	homophone_strict		zla-od-gzhon-nu: ༴ misread by the OCR, not an abbreviation
-རི་བོ་ཤཱནྟིར་	རི་བོ་ཤཱན་ཏིར་	stacking		zla-od-gzhon-nu: Sanskrit stacked / split
-། །\n\nཔདྨར་	། །པད་མར་	stacking		zab-mo-nang-don: the invalid stem པདྨ (པདྨར is valid on its own)
-པདྨའི་	པད་མའི་	stacking		synthetic
-པདམ་	པདྨ་	stacking		zab-mo-nang-don: written side by side vs. stacked
-། །པདམའི་	། །པདྨའི་	stacking		zab-mo-nang-don
-མཛེས་པདྨའི་བླ་	མཛེས་པདམའི་བླ་	stacking		zab-mo-nang-don
-མནྡྷ་	མན་དྷ་	stacking		zab-mo-nang-don
+རི་བོ་ཤཱནྟིར་	རི་བོ་ཤཱན་ཏིར་	stacking		zla-od-gzhon-nu: Sanskrit stacked / split	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
+། །\n\nཔདྨར་	། །པད་མར་	stacking		zab-mo-nang-don: the invalid stem པདྨ (པདྨར is valid on its own)	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
+པདྨའི་	པད་མའི་	stacking		synthetic	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
+པདམ་	པདྨ་	stacking		zab-mo-nang-don: written side by side vs. stacked	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
+། །པདམའི་	། །པདྨའི་	stacking		zab-mo-nang-don	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
+མཛེས་པདྨའི་བླ་	མཛེས་པདམའི་བླ་	stacking		zab-mo-nang-don	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
+མནྡྷ་	མན་དྷ་	stacking		zab-mo-nang-don	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
 ནགས་\n	ནགྶ་	abbreviation:contracted		zab-mo-nang-don: ྶ for the second suffix, a shorthand
 མི་མཆོངས་པ་\n\n	མི་མཆོངྶ་པ་	abbreviation:contracted		zab-mo-nang-don
 གངས་ཅན་	གངས་ཆེན་	homophone		synthetic
@@ -90,7 +90,7 @@ abc	ཀ་	garbage_nontibetan		synthetic
 གསུམ་	གསུཾ་	abbreviation:contracted		synthetic: a listed shorthand (data/shorthands.tsv) in any script	unfolded_1to1	pydurma-ui's shorthand list is not carried over (ADR 0002) and BoOrtho has no གསུཾ
 ཚོམ་	ཚོཾ་	abbreviation:contracted	ume	synthetic: an unlisted word, ཾ for མ in Ume	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཾ for མ is an Ume contraction); BoOrtho has no ཚོཾ
 ཚོམ་	ཚོཾ་	unfolded_1to1		synthetic: not a contraction in Uchen
-སོགས་	སོཌ་	abbreviation	ume	spelling: ཌ for གས	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཌ for གས is an Ume contraction); BoOrtho has no སོཌ
+སོགས་	སོཌ་	abbreviation	ume	spelling: ཌ for གས	sanskrit	BoCritic has no script input and reads every witness as Uchen, where ཌ is a Sanskrit letter (botok marks སོཌ as Sanskrit; ཌ for གས is an Ume contraction); BoOrtho has no སོཌ
 #
 # --- shorthands (bsdus yig) and Sanskrit stacking, with the reading's form against the base
 ལུགས་སུ་	ལུགསུ་	abbreviation:contracted		user: two syllables merged, the doubled ས written once
@@ -102,8 +102,8 @@ abc	ཀ་	garbage_nontibetan		synthetic
 བྱང་ཆུབ་སེམས་	བྱུབ་སེམས་	abbreviation:contracted		rKTs list
 རྣམ་པར་	རྣཾར་	abbreviation:contracted		rKTs list	divergent	pydurma-ui's shorthand list is not carried over (ADR 0002), there is no doubled letter to merge, and BoOrtho has no རྣཾར
 ན་ནི་	ནི་	case_marker/change		synthetic: ནི is valid alone, not a merged ན་ནི
-ཤཱན་ཏིར་	ཤཱནྟིར་	stacking:stacked		synthetic: Sanskrit, stacked (the preferred form)
-པདྨ་	པད་མ་	stacking:split		synthetic: Sanskrit, split (in the rKTs list, but a stacking)
+ཤཱན་ཏིར་	ཤཱནྟིར་	stacking:stacked		synthetic: Sanskrit, stacked (the preferred form)	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
+པདྨ་	པད་མ་	stacking:split		synthetic: Sanskrit, split (in the rKTs list, but a stacking)	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
 #
 # --- syntax
 ཀྱི་	གྱི་	case_marker/allomorph		synthetic
@@ -150,7 +150,7 @@ abc	ཀ་	garbage_nontibetan		synthetic
 ཀ་ཁ་ག་	ཀ་ཁ་ང་	unfolded_1to1		synthetic
 ཡིད་	ཡིན་	unfolded_1to1		synthetic: not homophones
 ཐལ་སྦྱོར་	ཐབས་སྦྱོར་	unfolded_1to1		zla-od-gzhon-nu
-ཨིནྡྲ་	ཨནྟྲི་	unfolded_1to1		tilo-naro: Sanskrit, different letters
+ཨིནྡྲ་	ཨནྟྲི་	unfolded_1to1		tilo-naro: Sanskrit, different letters	sanskrit	botok marks ཨིནྡྲ as Sanskrit: a different transliteration of the same Sanskrit
 སམྦུ་ཊ་	སམ་པུ་ཊ་	divergent		tilo-naro: known limit, stacking combined with པ / བ is not detected
 ཀྱི་བུ་ཁྱོད་ཤར་	ཀྱིས་ཁྱོད་གར་	unfolded_1to1,divergent		tilo-naro
 # --- from an expert review of zla-od-gzhon-nu
@@ -161,7 +161,7 @@ abc	ཀ་	garbage_nontibetan		synthetic
 སྤྲུལ་ཞིང་	སྤྲུལ་ཅིང་	case_marker/allomorph		zla-od-gzhon-nu: ཅིང after ལ is the wrong allomorph (validity_mismatch)
 ཉན་པར་གྱིས	ཉན་པར་གྱི	homophone		zla-od-gzhon-nu: V-པར་གྱིས is the imperative of བྱེད, its ས dropped
 ཀྱིས་	ནི་	case_marker/change		zla-od-gzhon-nu: ནི is a particle
-ཤཱནྟིར་	ཤནྟིར་	stacking		zla-od-gzhon-nu: a long vowel written short in Sanskrit
+ཤཱནྟིར་	ཤནྟིར་	stacking		zla-od-gzhon-nu: a long vowel written short in Sanskrit	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
 བྱེར་	དབྱེར་	prefix		zla-od-gzhon-nu: a dropped prefix letter
 རྒྱལ་པོས་སྦྱར་བའོ	ཕག་མོ་གྲུ་པ་ཉིད་ཀྱི་མཛད་པའོ།། ལུང་དཀར་ཆོས་ 118	garbage_nontibetan,divergent		zla-od-gzhon-nu: a page header's number does not hide the rest	divergent	the other reading is over 8 syllables, so it is not compared letter by letter (spec) and its page number is not looked for
 མཉམ་	ུ་གསོལ །། ༈ མཉམ་	garbage_nontibetan,insertion		zla-od-gzhon-nu: a fragment starting with a vowel sign

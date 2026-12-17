@@ -24,6 +24,7 @@ from .result import (
     Weighing,
 )
 from .rules import Resolved, Situation, resolve
+from .sanskrit import sanskrit_classes
 from .scoring import Models, load
 from .scheduler import InSegment, weigh_left_to_right
 from .segments import Segments
@@ -139,7 +140,8 @@ def _classes(
 ) -> list[tuple[str, ...]]:
     """The classifier's classes, with BoOrtho's where it maps one reading's word onto the base's or
     the base's onto the reading's: BoOrtho's alone (and typography) when that explains the whole
-    difference, added to the classifier's when something else differs too."""
+    difference, added to the classifier's when something else differs too; and ``sanskrit`` for
+    different transliterations of the same Sanskrit."""
     if typography_only(classes):
         return classes
     base = location.readings[0].text
@@ -150,7 +152,7 @@ def _classes(
             cs = ranked(relation.kinds | set(relation.typography))
         elif relation.kinds:
             cs = ranked({*cs, *relation.kinds})
-        out.append(cs)
+        out.append(sanskrit_classes(left, base, reading.text, right, cs))
     return out
 
 

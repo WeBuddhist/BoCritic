@@ -15,10 +15,11 @@
   ],
   "locations": 312,
   "by_tag": {
+    "rule/sanskrit_majority": 1,
     "rule/typography": 223,
     "weighed": 24,
     "weighed/exact_tie": 9,
-    "weighed/low_confidence": 36,
+    "weighed/low_confidence": 35,
     "weighed/support_tie": 20
   },
   "by_class": {
@@ -29,7 +30,7 @@
     "homophone_strict": 5,
     "prefix": 1,
     "punctuation": 38,
-    "stacking": 2,
+    "sanskrit": 2,
     "tsheg_merge_split": 2,
     "unfolded_1to1": 20,
     "verb_form": 18,
