@@ -6,7 +6,6 @@ from bocritic import Models, propose_edition
 from bocritic.timing import stopwatch
 
 from .collation import collation
-from .test_byt5_weighing import FakeSpellChecker
 from .test_kenlm_weighing import FakeLM
 
 
@@ -31,13 +30,13 @@ def test_a_run_inside_a_stopwatch_reports_seconds_for_each_stage_of_the_pipeline
     assert all(s >= 0 for s in seconds.values())
 
 
-def test_with_models_their_loading_and_each_models_weighing_are_stages_of_their_own():
-    models = Models(kenlm=FakeLM("ཀ", "ག"), byt5=FakeSpellChecker("ཀ", "ག"))
+def test_with_a_model_its_loading_and_its_weighing_are_stages_of_their_own():
+    models = Models(kenlm=FakeLM("ཀ", "ག"))
 
     with stopwatch() as seconds:
         _run(models)
 
-    assert {"models", "kenlm", "byt5"} <= set(seconds)
+    assert {"models", "kenlm"} <= set(seconds)
 
 
 class SlowLM(FakeLM):

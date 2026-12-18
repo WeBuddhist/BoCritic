@@ -25,12 +25,8 @@ classifiers = [
 [project.optional-dependencies]
 models = [
     "kenlm",
-    "ctranslate2",
-    "pyewts",
-    "huggingface_hub",
 ]
 dev = [
-    "pyewts",
     "pytest",
     "pytest-cov",
     "pre-commit",

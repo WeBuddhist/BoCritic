@@ -8,12 +8,8 @@ copy when nothing is memoised (40 s for the volume at most), not the 3 s the who
 
     BOCRITIC_BENCHMARK=1 PYTHONPATH=src pytest tests/test_volume_benchmark.py
 
-The run with the real models also needs them, and is skipped without them:
-
-- KenLM: ``BOCRITIC_KENLM``, the path to the KenLM model (a binary, as pydurma-ui's
-  ``BoKenlm-syl-wholeskt.q8.binary``);
-- ByT5: ``BOCRITIC_BYT5``, the path to a local copy of the spell checker, or else
-  ``bocritic.SPELL_CHECKER`` already in the local Hugging Face cache (never downloaded here).
+The run with the real KenLM model also needs ``BOCRITIC_KENLM``, the path to the model (a binary,
+as pydurma-ui's ``BoKenlm-syl-wholeskt.q8.binary``), and is skipped without it.
 """
 
 from __future__ import annotations
@@ -24,7 +20,7 @@ from time import perf_counter
 
 import pytest
 
-from bocritic import SPELL_CHECKER, Models, propose_edition
+from bocritic import Models, propose_edition
 from bocritic.timing import stopwatch
 
 from .volume import volume
@@ -40,7 +36,6 @@ STAGES = (
     "weighing",
     "validity",
     "kenlm",
-    "byt5",
     "edition",
 )
 
@@ -58,17 +53,17 @@ def test_a_volume_without_models_runs_in_under_ten_minutes(big, capsys):
     seconds, total, locations = _run(big)
 
     with capsys.disabled():
-        print(_report("without models (KenLM and ByT5 abstain)", big, locations, seconds, total))
+        print(_report("without models (KenLM abstains)", big, locations, seconds, total))
     assert total < TARGET_SECONDS
 
 
-def test_a_volume_with_the_real_models_runs_in_under_ten_minutes(big, capsys):
-    models = Models(kenlm=_kenlm(), byt5=_byt5())
+def test_a_volume_with_the_real_kenlm_model_runs_in_under_ten_minutes(big, capsys):
+    models = Models(kenlm=_kenlm())
 
     seconds, total, locations = _run(big, models)
 
     with capsys.disabled():
-        print(_report("with the real KenLM and ByT5 models", big, locations, seconds, total))
+        print(_report("with the real KenLM model", big, locations, seconds, total))
     assert total < TARGET_SECONDS
 
 
@@ -85,26 +80,6 @@ def _kenlm() -> Path:
     if not path or not Path(path).is_file():
         pytest.skip("no KenLM model: set BOCRITIC_KENLM to its path")
     return Path(path)
-
-
-def _byt5() -> Path:
-    pytest.importorskip("ctranslate2")
-    pytest.importorskip("pyewts")
-    path = os.environ.get("BOCRITIC_BYT5")
-    if path:
-        if not Path(path).is_dir():
-            pytest.skip(f"BOCRITIC_BYT5 is not a directory: {path}")
-        return Path(path)
-    huggingface_hub = pytest.importorskip("huggingface_hub")
-    repo, _, revision = SPELL_CHECKER.partition("@")
-    try:
-        return Path(
-            huggingface_hub.snapshot_download(
-                repo, revision=revision, allow_patterns=["ct2-int8/*"], local_files_only=True
-            )
-        )
-    except Exception:
-        pytest.skip(f"no ByT5 spell checker: set BOCRITIC_BYT5, or have {SPELL_CHECKER} in the Hugging Face cache")
 
 
 def _report(title, big, locations, seconds, total) -> str:

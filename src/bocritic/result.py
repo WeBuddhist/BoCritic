@@ -58,8 +58,6 @@ class ReadingScore:
 
     ``support`` is the reading's share of the votes (0-100), one per witness family, split among
     its members; ``families`` are the families (by sigla) with a member among its ``supporters``.
-    ``endorsements`` are the other readings whose segment the ByT5 spell checker corrected into
-    this reading's: it endorses this reading over them. They are shown, not counted.
     """
 
     support: float
@@ -67,7 +65,6 @@ class ReadingScore:
     families: tuple[tuple[str, ...], ...]
     weights: tuple[WeigherScore, ...]
     combined: float
-    endorsements: tuple[str, ...] = ()
 
     def weight(self, weigher: str) -> float | None:
         return next(w.score for w in self.weights if w.weigher == weigher)

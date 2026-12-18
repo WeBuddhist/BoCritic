@@ -1,4 +1,4 @@
-"""Scorers: the one small interface the language models (KenLM, ByT5) sit behind, and the model
+"""Scorers: the one small interface the language model (KenLM) sits behind, and the model
 configuration a run is given.
 
 A scorer judges plain Tibetan text: ``score(texts)`` gives each text's log10 probability under
@@ -22,15 +22,6 @@ class Scorer(Protocol):
         ...
 
 
-class SpellChecker(Scorer, Protocol):
-    """A scorer that can also correct: ``correct(texts)`` gives each text as the model would
-    correct it, or ``None`` for a text it cannot read. ``score`` is the log10 probability that
-    the model leaves the text unchanged."""
-
-    def correct(self, texts: Sequence[str]) -> list[str | None]:
-        ...
-
-
 # A scorer, or the path to a model file to load one from.
 ScorerOrPath = Union[Scorer, str, "os.PathLike[str]"]
 
@@ -40,19 +31,13 @@ class Models:
     """The language models a run may use; each is optional and abstains when not given.
 
     ``kenlm`` is a scorer or the path to a KenLM binary model (memory-mapped when loaded).
-    ``byt5`` is a spell checker, or where to load the ByT5 spell checker (CTranslate2 int8) from:
-    a local copy of the model repository or its ``ct2-int8`` directory, or a Hugging Face
-    repository, ``repo`` or ``repo@revision`` (``bocritic.SPELL_CHECKER`` is the one BoCritic was
-    tested with), downloaded with the token from ``HF_TOKEN`` or a stored login.
     """
 
     kenlm: ScorerOrPath | None = None
-    byt5: SpellChecker | str | os.PathLike[str] | None = None
 
 
 def load(models: Models | None) -> dict[str, Scorer]:
     """The configured scorers, by weigher name, loading any given by path."""
-    from .byt5_scorer import ByT5Scorer
     from .kenlm_scorer import KenlmScorer
 
     if models is None:
@@ -61,8 +46,6 @@ def load(models: Models | None) -> dict[str, Scorer]:
     with stage("models"):
         if models.kenlm is not None:
             loaded["kenlm"] = _loaded(models.kenlm, KenlmScorer.load)
-        if models.byt5 is not None:
-            loaded["byt5"] = _loaded(models.byt5, ByT5Scorer.load)
     return loaded
 
 
