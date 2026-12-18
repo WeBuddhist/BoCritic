@@ -56,7 +56,8 @@ def test_a_reading_over_eight_syllables_is_a_deletion_or_divergent_without_lette
     started = time.perf_counter()
     [note] = propose_edition(matrix, texts, ["A", "B", "C", "D"]).notes
 
-    assert time.perf_counter() - started < 1
+    # About 0.4 s, and about 3 times that under coverage tracing: the bound catches a stall, not jitter.
+    assert time.perf_counter() - started < 5
     assert [r.classes for r in note.readings] == [(), ("deletion",), ("divergent",), ("divergent",)]
 
 
