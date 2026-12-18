@@ -14,8 +14,8 @@ so on, so a model can score many segments in one batch.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Callable, Sequence
 
 from .reader import VariantLocation
 from .segments import Segments
@@ -44,7 +44,7 @@ def weigh_left_to_right(
 
     ``proposals`` holds the text a rule proposed for each location, ``None`` for those to weigh.
     """
-    chosen = dict((i, p) for i, p in enumerate(proposals) if p is not None)
+    chosen = {i: p for i, p in enumerate(proposals) if p is not None}
     groups = _groups(locations, segments)
     waves = max((len(g.weighed(proposals)) for g in groups), default=0)
     for wave in range(waves):

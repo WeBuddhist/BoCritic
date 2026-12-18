@@ -9,8 +9,9 @@ sees the text as syllables and shads separated by spaces, as it was trained.
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 from .result import WeigherScore
 from .scoring import Scorer

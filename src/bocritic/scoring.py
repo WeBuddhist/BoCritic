@@ -9,8 +9,9 @@ segments in one call. ``model`` names the model for the version stamp. Tests pas
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol, Sequence, Union
+from typing import Protocol, Union
 
 from .timing import stage
 
@@ -18,8 +19,7 @@ from .timing import stage
 class Scorer(Protocol):
     model: str
 
-    def score(self, texts: Sequence[str]) -> list[float | None]:
-        ...
+    def score(self, texts: Sequence[str]) -> list[float | None]: ...
 
 
 # A scorer, or the path to a model file to load one from.

@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = [
 #     "pydurma @ git+https://github.com/buda-base/pydurma.git@7171dafe148dc9831e5198a5331d9a7acec638de",
 #     "fast-diff-match-patch==2.1.0",

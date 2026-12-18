@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from .result import WeigherScore
 from .tibetan import is_valid_syllable, syllables

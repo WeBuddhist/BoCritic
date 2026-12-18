@@ -11,8 +11,8 @@ families remain. A witness of its own is a family of one.
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Iterable, Sequence
 
 from .reader import VariantLocation
 from .taxonomy import TYPOGRAPHY

@@ -8,8 +8,8 @@ normalized_string)`` or ``None`` for a gap. Readings are cut from the original t
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 Cell = Sequence | None
 

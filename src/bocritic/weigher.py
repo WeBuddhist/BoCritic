@@ -8,8 +8,9 @@ and KenLM fit when its model is given.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol, Sequence
+from typing import Protocol
 
 from .families import Families, tie_key
 from .reader import VariantLocation
@@ -38,8 +39,7 @@ class RelativeWeigher(Protocol):
 
     name: str
 
-    def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]:
-        ...
+    def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]: ...
 
 
 def scaled_to_best(weigher: str, log10s: Sequence[float | None]) -> list[WeigherScore]:

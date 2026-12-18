@@ -8,10 +8,10 @@ a stopwatch, stages cost nothing but a context-variable lookup.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from time import perf_counter
-from typing import Iterator
 
 _running: ContextVar[_Stopwatch | None] = ContextVar("stopwatch", default=None)
 

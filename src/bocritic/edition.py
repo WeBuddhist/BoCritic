@@ -3,7 +3,7 @@ typographic conventions and places the notes."""
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from . import typographic_conventions
 from .reader import VariantLocation

@@ -25,11 +25,12 @@ import contextlib
 import io
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from functools import cache, lru_cache
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .segments import HEAD_MARK_RE, PUNCTUATION_RE, TSHEG_RE
 from .taxonomy import ranked
@@ -504,7 +505,26 @@ def _block(a: list[str], b: list[str], found: _Found, before: tuple[str, str] = 
 
 # syllables a compound drops inside a word, and after it
 _INSIDE = frozenset(
-    {"པ", "བ", "པོ", "བོ", "མ", "མོ", "པར", "བར", "པའི", "བའི", "ཏུ", "དུ", "སུ", "རུ", "གི", "ཀྱི", "གྱི", "ཡི"}
+    {
+        "པ",
+        "བ",
+        "པོ",
+        "བོ",
+        "མ",
+        "མོ",
+        "པར",
+        "བར",
+        "པའི",
+        "བའི",
+        "ཏུ",
+        "དུ",
+        "སུ",
+        "རུ",
+        "གི",
+        "ཀྱི",
+        "གྱི",
+        "ཡི",
+    }
 )
 _AFTER = frozenset({"པ", "བ", "པོ", "བོ", "མ", "མོ"})
 
