@@ -1,148 +1,121 @@
-# README
-
-> **Note:** This readme template is based on one from the [Good Docs Project](https://thegooddocsproject.dev). You can find it and a guide to filling it out [here](https://gitlab.com/tgdp/templates/-/tree/main/readme). (_Erase this note after filling out the readme._)
-
 <h1 align="center">
   <br>
   <a href="https://openpecha.org"><img src="https://avatars.githubusercontent.com/u/82142807?s=400&u=19e108a15566f3a1449bafb03b8dd706a72aebcd&v=4" alt="OpenPecha" width="150"></a>
   <br>
 </h1>
 
-## _Project Name_
-_The project name should match its code's capability so that new users can easily understand what it does._
+# BoCritic
 
-## Owner(s)
+BoCritic proposes a critical edition of a Tibetan text from a [Pydurma](https://github.com/buda-base/pydurma) collation. At every place where the witnesses disagree, it classifies the difference, proposes the edition's text, and says why, so that a human reviewer can accept or change it.
 
-_Change to the owner(s) of the new repo. (This template's owners are:)_
-- [@ngawangtrinley](https://github.com/ngawangtrinley)
-- [@mikkokotila](https://github.com/mikkokotila)
-- [@evanyerburgh](https://github.com/evanyerburgh)
-
-
-## Table of contents
 <p align="center">
-  <a href="#project-description">Project description</a> •
-  <a href="#who-this-project-is-for">Who this project is for</a> •
-  <a href="#project-dependencies">Project dependencies</a> •
-  <a href="#instructions-for-use">Instructions for use</a> •
-  <a href="#contributing-guidelines">Contributing guidelines</a> •
-  <a href="#additional-documentation">Additional documentation</a> •
-  <a href="#how-to-get-help">How to get help</a> •
-  <a href="#terms-of-use">Terms of use</a>
+  <a href="#what-it-does">What it does</a> •
+  <a href="#who-this-project-is-for">Who it is for</a> •
+  <a href="#install">Install</a> •
+  <a href="#use">Use</a> •
+  <a href="#development">Development</a> •
+  <a href="#documentation">Documentation</a> •
+  <a href="#how-to-get-help">Help</a> •
+  <a href="#license">License</a>
 </p>
 <hr>
 
-## Project description
-_Use one of these:_
+## What it does
 
-With _Project Name_ you can _verb_ _noun_...
+Given Pydurma's aligned token matrix and the witnesses' original texts, base witness first, BoCritic:
 
-_Project Name_ helps you _verb_ _noun_...
+1. **Finds every variant location**, the stretches where at least one witness differs, and groups the witnesses that share a reading.
+2. **Classifies each reading** against the base witness's reading, from one closed, ranked taxonomy: punctuation and formatting, OCR and scribal errors, abbreviations, archaic forms, variant spellings, homophones, particle allomorphs, case marker changes, Sanskrit transliterations, insertions, deletions and more. The orthography lexicons come from [BoOrtho](https://github.com/WeBuddhist/BoOrtho), and Sanskrit is spotted with [botok](https://github.com/OpenPecha/botok).
+3. **Groups the witnesses into families**: witnesses that agree so often that they are copies of one exemplar, and so count as one vote.
+4. **Resolves by rule** where an orthography rule prefers one of the readings some witness has: the written-out form over an abbreviation, the modern form over an archaic one, BoOrtho's spelling among variant spellings, the only particle that BoOrtho's particle rules accept in context, and the family majority among Sanskrit transliterations. Punctuation and formatting follow the edition's typographic conventions.
+5. **Weighs every other location**: the reading with the highest combined score of family support × syllable validity (and KenLM fluency in context, when a model is given) is proposed. Weighing always decides, and its tag says how sure it was, so the doubtful cases can be reviewed first.
+6. **Returns a `CriticalEdition`**: the base text with every proposal applied, and a note at each variant location with all the readings, their witnesses and classes, the resolution tag, the rule or score breakdown behind it, and a version stamp. It renders as plain text with an apparatus, or round-trips through JSON.
 
+BoCritic only ever proposes a reading that some witness has; an editor's own reading is the reviewer's call. Collation is Pydurma's job, and storing and reviewing decisions is pydurma-ui's.
 
 ## Who this project is for
-This project is intended for _target user_ who wants to _user objective_.
 
+Editors and developers producing critical editions of Tibetan texts from several witnesses (block prints, manuscripts, e-texts, OCR), who want a complete machine proposal with its reasons to review, rather than an alignment to work through by hand. In particular, it is the classification and proposal engine behind pydurma-ui's review app.
 
-## Project dependencies
-Before using _Project Name_, ensure you have:
-* python _version_
-* _Prerequisite 2_
-* _Prerequisite 3..._
+## Install
 
+BoCritic needs Python 3.12 or later. It installs BoOrtho and bophono from pinned Git commits, so Git must be available.
 
-## Instructions for use
-Get started with _Project Name_ by _(write the first step a user needs to start using the project. Use a verb to start.)_.
+```bash
+pip install "bocritic @ git+https://github.com/WeBuddhist/BoCritic.git"
+```
 
+To weigh with a KenLM language model too, install the `models` extra:
 
-### Install _Project Name_
-1. _Write the step here._ 
+```bash
+pip install "bocritic[models] @ git+https://github.com/WeBuddhist/BoCritic.git"
+```
 
-    _Explanatory text here_ 
-    
-    _(Optional: Include a code sample or screenshot that helps your users complete this step.)_
+You also need a KenLM binary model of Tibetan syllables, such as pydurma-ui's `BoKenlm-syl-wholeskt.q8.binary`. Without one, weighing runs on support and syllable validity alone.
 
-2. _Write the step here._
- 
-    a. _Substep 1_ 
-    
-    b. _Substep 2_
+## Use
 
+```python
+from bocritic import Models, propose_edition
 
-### Configure _Project Name_
-1. _Write the step here._
-2. _Write the step here._
+# matrix: Pydurma's post-processed token matrix, one row per aligned position and one
+#         (start, end, position_increment, normalized_string) cell, or None, per witness
+# texts:  each witness's original text, base witness first
+# sigla:  each witness's siglum, in the same order
+edition = propose_edition(matrix, texts, sigla)
 
+# or, with a language model:
+edition = propose_edition(matrix, texts, sigla, Models(kenlm="BoKenlm-syl-wholeskt.q8.binary"))
 
-### Run _Project Name_
-1. _Write the step here._
-2. _Write the step here._
+print(edition.render())             # the critical text with note markers, then the apparatus
+for note in edition.notes:
+    if note.review:                 # weighed on a tie or with low confidence: look here first
+        print(note.tag.value, [(r.text, r.sigla) for r in note.readings])
 
+data = edition.to_json()            # and CriticalEdition.from_json(data) reads it back
+```
 
-### Troubleshoot _Project Name_
-1. _Write the step here._
-2. _Write the step here._
+For three witnesses where B alone has ཅ་ for ཁ་, `edition.render()` gives:
 
-<table>
-  <tr>
-   <td>
-    Issue
-   </td>
-   <td>
-    Solution
-   </td>
-  </tr>
-  <tr>
-   <td>
-    _Describe the issue here_
-   </td>
-   <td>
-    _Write solution here_
-   </td>
-  </tr>
-  <tr>
-   <td>
-    _Describe the issue here_
-   </td>
-   <td>
-    _Write solution here_
-   </td>
-  </tr>
-  <tr>
-   <td>
-    _Describe the issue here_
-   </td>
-   <td>
-    _Write solution here_
-   </td>
-  </tr>
-</table>
+```text
+ཀ་ཁ་[1]ག།
 
+[1] ཁ་] A C; ཅ་ B (weighed, 67%)
+    ཁ་ support 67 × validity 100 = 67; ཅ་ support 33 × validity 100 = 33
+```
 
-Other troubleshooting supports:
-* _Link to FAQs_
-* _Link to runbooks_
-* _Link to other relevant support information_
+See [Getting started](docs/getting-started.md) for producing the matrix with Pydurma, and the [Reference](docs/reference.md) for every field of the result.
 
+## Development
 
-## Contributing guidelines
-If you'd like to help out, check out our [contributing guidelines](/CONTRIBUTING.md).
+```bash
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pre-commit install
+PYTHONPATH=src pytest
+```
 
+- The tests run BoCritic on three demo collations from pydurma-ui (`tests/data/demos`) and compare the counts by resolution tag and difference class with golden summaries. After a deliberate change to the results, regenerate them with `BOCRITIC_UPDATE_GOLDEN=1 PYTHONPATH=src pytest tests/test_demos.py` and review the diff.
+- The volume benchmark (a 6-witness, 1M-character volume in under 10 minutes on CPU) is opt-in: `BOCRITIC_BENCHMARK=1 PYTHONPATH=src pytest tests/test_volume_benchmark.py`. Set `BOCRITIC_KENLM` to a KenLM model's path to include the run with the real model.
+- The demo matrices are rebuilt with Pydurma, which only the script depends on: `uv run scripts/collate_demos.py`.
+- CI checks formatting with black and isort (120 columns), lints with flake8, type-checks with mypy, and runs the tests.
+- Changing the difference classes or their ranking means bumping `TAXONOMY_VERSION` in `src/bocritic/version.py`.
 
-## Additional documentation
-_Include links and brief descriptions to additional documentation._
+## Documentation
 
-For more information:
-* [Reference link 1](#)
-* [Reference link 2](#)
-* [Reference link 3](#)
-
+- [Getting started](docs/getting-started.md): install, collate, propose, read the result.
+- [Reference](docs/reference.md): the API, the resolution tags, the difference classes and the result's fields.
+- [How it works](docs/background.md): the pipeline step by step.
+- [Examples](docs/examples.md): the demo collations and what BoCritic makes of them.
+- [Glossary](GLOSSARY.md): the project's terms, used the same way in the code and the docs.
+- [Architecture decisions](docs/adr/): why BoCritic works as it does.
 
 ## How to get help
-* File an issue.
-* Email us at openpecha[at]gmail.com.
-* Join our [discord](https://discord.com/invite/7GFpPFSTeA).
 
+- File an [issue](https://github.com/WeBuddhist/BoCritic/issues).
+- Email us at openpecha[at]gmail.com.
+- Join our [Discord](https://discord.com/invite/7GFpPFSTeA).
 
-## Terms of use
-_Project Name_ is licensed under the [MIT License](/LICENSE.md).
+## License
+
+BoCritic is licensed under the [MIT License](LICENSE).
