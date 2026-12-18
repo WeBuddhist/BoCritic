@@ -1,0 +1,48 @@
+{
+  "families": [
+    [
+      "X1"
+    ],
+    [
+      "Mod1",
+      "Mod2"
+    ],
+    [
+      "Wb1",
+      "Wb2"
+    ],
+    [
+      "Wb3"
+    ]
+  ],
+  "locations": 661,
+  "by_tag": {
+    "rule/particle": 1,
+    "rule/sanskrit_majority": 21,
+    "rule/typography": 357,
+    "weighed": 180,
+    "weighed/exact_tie": 23,
+    "weighed/low_confidence": 61,
+    "weighed/support_tie": 18
+  },
+  "by_class": {
+    "abbreviation": 3,
+    "case_marker/allomorph": 32,
+    "case_marker/change": 41,
+    "deletion": 3,
+    "divergent": 29,
+    "homophone": 17,
+    "homophone_strict": 30,
+    "insertion": 3,
+    "punctuation": 13,
+    "sanskrit": 25,
+    "tsheg_merge_split": 49,
+    "unfolded_1to1": 43,
+    "variant_spelling": 1,
+    "verb_form": 58,
+    "verb_transitivity": 1,
+    "visual_ocr_confusion": 18,
+    "whitespace_linebreak": 288,
+    "yig_mgo": 7
+  }
+}

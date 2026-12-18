@@ -1,0 +1,44 @@
+{
+  "name": "Demo: ཟབ་མོ་ནང་གི་དོན་ཞེས་བྱ་བའི་གཞུང་།",
+  "title": "The Profound Inner Meaning (karma pa rang byung rdo rje)",
+  "description": "Doctrinal treatise, 54k characters, woodblocks and an e-text: grammatical variants shared across editions.",
+  "source": "BDRC normalized editions, sample tuning100-20261127, DT9QDAGB1A",
+  "witnesses": [
+    {
+      "siglum": "X1",
+      "name": "MW28983, print method unknown, OCR",
+      "file": "X1.txt",
+      "mw_id": "MW28983_64796C"
+    },
+    {
+      "siglum": "Wb1",
+      "name": "MW1KG13829, woodblock, OCR",
+      "file": "Wb1.txt",
+      "mw_id": "MW1KG13829_28f217cc-dc3e-4fec-bdce-6de3e5fe122b"
+    },
+    {
+      "siglum": "Wb2",
+      "name": "MW1KG89133, woodblock, OCR",
+      "file": "Wb2.txt",
+      "mw_id": "MW1KG89133_099ec165-43ae-4dd8-a3ad-85e0be70512a"
+    },
+    {
+      "siglum": "X2",
+      "name": "MW30541, print method unknown, OCR",
+      "file": "X2.txt",
+      "mw_id": "MW30541_CC17C0"
+    },
+    {
+      "siglum": "T1",
+      "name": "MW5CN4, modern print, e-text (TEI)",
+      "file": "T1.txt",
+      "mw_id": "MW5CN4_257ca39e-0d75-4f0e-9279-592f0f038359~2"
+    },
+    {
+      "siglum": "X3",
+      "name": "MW00PD1011352, print method unknown, OCR",
+      "file": "X3.txt",
+      "mw_id": "MW00PD1011352_2C8D2D"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "families": [
+    [
+      "X1",
+      "X3"
+    ],
+    [
+      "Wb1",
+      "Wb2"
+    ],
+    [
+      "X2",
+      "T1"
+    ]
+  ],
+  "locations": 3165,
+  "by_tag": {
+    "rule/particle": 6,
+    "rule/sanskrit_majority": 10,
+    "rule/typography": 2539,
+    "rule/variant_spelling": 5,
+    "weighed": 297,
+    "weighed/exact_tie": 48,
+    "weighed/low_confidence": 252,
+    "weighed/support_tie": 8
+  },
+  "by_class": {
+    "case_marker/allomorph": 98,
+    "case_marker/change": 102,
+    "compound": 1,
+    "deletion": 8,
+    "divergent": 38,
+    "homophone": 30,
+    "homophone_strict": 66,
+    "insertion": 32,
+    "pa_ba": 4,
+    "prefix": 1,
+    "punctuation": 61,
+    "sanskrit": 16,
+    "tsheg_merge_split": 45,
+    "unfolded_1to1": 132,
+    "variant_spelling": 9,
+    "verb_form": 59,
+    "verb_transitivity": 2,
+    "visual_ocr_confusion": 28,
+    "whitespace_linebreak": 2414,
+    "yig_mgo": 19
+  }
+}

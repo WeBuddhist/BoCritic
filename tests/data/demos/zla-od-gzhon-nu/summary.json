@@ -1,0 +1,42 @@
+{
+  "families": [
+    [
+      "T1",
+      "Mod1",
+      "T2"
+    ],
+    [
+      "Mod2",
+      "Ms1"
+    ],
+    [
+      "Mod3"
+    ]
+  ],
+  "locations": 312,
+  "by_tag": {
+    "rule/sanskrit_majority": 1,
+    "rule/typography": 223,
+    "weighed": 24,
+    "weighed/exact_tie": 9,
+    "weighed/low_confidence": 35,
+    "weighed/support_tie": 20
+  },
+  "by_class": {
+    "abbreviation": 5,
+    "case_marker/change": 24,
+    "divergent": 4,
+    "homophone": 7,
+    "homophone_strict": 5,
+    "prefix": 1,
+    "punctuation": 38,
+    "sanskrit": 2,
+    "tsheg_merge_split": 2,
+    "unfolded_1to1": 20,
+    "verb_form": 18,
+    "verb_transitivity": 1,
+    "visual_ocr_confusion": 2,
+    "whitespace_linebreak": 179,
+    "yig_mgo": 4
+  }
+}

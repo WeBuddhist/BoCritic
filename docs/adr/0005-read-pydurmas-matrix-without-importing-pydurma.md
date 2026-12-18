@@ -1,0 +1,3 @@
+# Read Pydurma's token matrix without importing Pydurma
+
+BoCritic's input is the post-processed token matrix of buda-base Pydurma (one row per aligned position, one `(start, end, position_increment, normalized_string)` cell or `None` per witness, consecutive differing rows already merged) together with each witness's original text and siglum, the base witness in column 0. BoCritic reads that shape as plain lists and does not depend on the Pydurma package: Pydurma is narrowing to collation, so the KenLM scoring BoCritic needs is copied in and adapted from Pydurma's `KenlmTokenWeigher` rather than imported. Readings are cut from the original texts at `start:end`, because the normalized strings have already erased the differences BoCritic classifies.

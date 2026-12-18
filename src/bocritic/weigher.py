@@ -1,0 +1,131 @@
+"""Weigher: proposes the reading with the highest combined score (ADR 0008).
+
+The combined score is support (absolute: the reading's share of the votes, one per witness
+family, split among its members) times the mean of the relative weighers that did not abstain,
+over 100. Relative weighers are pluggable, each a ``RelativeWeigher``: syllable validity always,
+and KenLM fit when its model is given.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Protocol
+
+from .families import Families, tie_key
+from .reader import VariantLocation
+from .result import ReadingScore, ResolutionTag, WeigherScore, Weighing
+from .timing import stage
+
+MIN_CONFIDENCE = 60
+SUPPORT = "support"
+
+
+@dataclass(frozen=True)
+class InContext:
+    """A location's readings and the text around it in the critical edition being built."""
+
+    readings: tuple[str, ...]
+    left: str = ""
+    right: str = ""
+
+
+class RelativeWeigher(Protocol):
+    """Scores every reading at a variant location, relative to the others, 0-100 or None.
+
+    It is given a batch of locations at once, each with the text around it; weighers that judge
+    fluency read that text, the others ignore it.
+    """
+
+    name: str
+
+    def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]: ...
+
+
+def scaled_to_best(weigher: str, log10s: Sequence[float | None]) -> list[WeigherScore]:
+    """Each reading's log10 value (a fit) as a score: the best gets 100 and the others
+    fall off by a factor of 10 per unit of log10 behind; ``None`` abstains. The raw value is kept."""
+    best = max((v for v in log10s if v is not None), default=0.0)
+    return [WeigherScore(weigher, None if v is None else 100 * 10 ** (v - best), v) for v in log10s]
+
+
+@dataclass(frozen=True)
+class Weighed:
+    chosen: int
+    tag: ResolutionTag
+    weighing: Weighing
+    scores: tuple[ReadingScore, ...]
+
+
+def weigh(
+    locations: Sequence[VariantLocation],
+    contexts: Sequence[tuple[str, str]],
+    sigla: Sequence[str],
+    weighers: Sequence[RelativeWeigher],
+    families: Families,
+) -> list[Weighed]:
+    """Weigh a batch of locations, each in its ``(left, right)`` context."""
+    batch = [InContext(tuple(r.text for r in location.readings), *lr) for location, lr in zip(locations, contexts)]
+    relative = []
+    for weigher in weighers:
+        with stage(weigher.name):
+            relative.append(weigher.weigh(batch))
+    return [
+        _weigh(location, [scores[i] for scores in relative], sigla, weighers, families)
+        for i, location in enumerate(locations)
+    ]
+
+
+def _weigh(
+    location: VariantLocation,
+    relative: list[list[WeigherScore]],
+    sigla: Sequence[str],
+    weighers: Sequence[RelativeWeigher],
+    families: Families,
+) -> Weighed:
+    readings = location.readings
+    scores = []
+    for i, reading in enumerate(readings):
+        support = families.support(reading.witnesses)
+        weights = tuple(scores_of[i] for scores_of in relative)
+        voting = [w.score for w in weights if w.score is not None]
+        combined = support * sum(voting) / len(voting) / 100 if voting else support
+        scores.append(
+            ReadingScore(
+                support=support,
+                supporters=tuple(sigla[w] for w in reading.witnesses),
+                families=tuple(tuple(sigla[w] for w in f) for f in families.voting(reading.witnesses)),
+                weights=weights,
+                combined=combined,
+            )
+        )
+
+    # Exactly equal scores keep the base witness's reading (index 0), else the earliest.
+    key = [tie_key(s.combined) for s in scores]
+    chosen = max(range(len(scores)), key=lambda i: (key[i], -i))
+    total_score = sum(s.combined for s in scores)
+    confidence = 100 * scores[chosen].combined / total_score if total_score else 100.0
+    tag = _tag(scores, key, chosen, confidence)
+    weighing = Weighing(
+        confidence=confidence,
+        combination=f"{SUPPORT} × mean({', '.join(w.name for w in weighers)})",
+        weighers=(SUPPORT, *(w.name for w in weighers)),
+    )
+    return Weighed(chosen, tag, weighing, tuple(scores))
+
+
+def _tag(scores: list[ReadingScore], key: list[float], chosen: int, confidence: float) -> ResolutionTag:
+    if key.count(key[chosen]) > 1:
+        return ResolutionTag.WEIGHED_EXACT_TIE
+    # A clear lead is a lead in family support and in witnesses: any rival with as much of
+    # either makes it a tie in support.
+    lead = scores[chosen]
+    if any(
+        s.support >= lead.support or len(s.supporters) >= len(lead.supporters)
+        for i, s in enumerate(scores)
+        if i != chosen
+    ):
+        return ResolutionTag.WEIGHED_SUPPORT_TIE
+    if confidence < MIN_CONFIDENCE:
+        return ResolutionTag.WEIGHED_LOW_CONFIDENCE
+    return ResolutionTag.WEIGHED

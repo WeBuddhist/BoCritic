@@ -1,0 +1,3 @@
+# One standardised edition, and orthography rules outrank witness support
+
+BoCritic has no diplomatic mode: it always produces a standardised critical edition, choosing the written-out form over an abbreviation, the modern form over an archaic one and BoOrtho's target among variant spellings, whenever a witness has that form. The rule wins however few witnesses support it (a modern form in 1 witness beats an archaic form in 5); the note shows the support so the reviewer can overrule it. Only Sanskrit is decided by majority. pydurma-ui's design warns that this is standardisation a diplomatic edition must avoid; we accept that, because BoCritic's purpose is a readable critical edition, and the witnesses' own spellings stay visible in the notes.

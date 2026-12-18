@@ -1,0 +1,3 @@
+# BoCritic only proposes readings some witness has
+
+Every proposal, whether from a rule or from weighing, is one of the readings at the variant location. A rule chooses its preferred form (the modern form, the written-out form, BoOrtho's target spelling, the fitting particle) only when a witness has it; when none does, for example when every reading is archaic, the location goes to weighing instead. BoCritic therefore never proposes an editor's reading, and pydurma-ui's proposers (expanding a contraction no witness writes out, correcting a spelling with a look-alike letter) are not carried over. An edition that departs from all its witnesses is the reviewer's call, not the machine's.
