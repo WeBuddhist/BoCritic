@@ -2,10 +2,12 @@
 
 Supersedes ADR 0003.
 
-Every variant location that no rule resolves gets a proposal: the reading with the highest combined score of support, syllable validity, KenLM and ByT5. A tie in support is broken by the models, and a low confidence no longer leaves the location undecided. If the combined scores are exactly equal, the base witness's reading is kept. The note gives the full score breakdown, and the resolution tag says how sure the weighing was:
+Every variant location that no rule resolves gets a proposal: the reading with the highest combined score of support, syllable validity and KenLM. A tie in support is broken by syllable validity and KenLM, and a low confidence no longer leaves the location undecided. If the combined scores are exactly equal, the base witness's reading is kept. The note gives the full score breakdown, and the resolution tag says how sure the weighing was:
 - `weighed`: a clear lead in support and at least 60% of the scores;
-- `weighed/support_tie`: the models settled a tie in support;
+- `weighed/support_tie`: validity and KenLM settled a tie in support;
 - `weighed/low_confidence`: under 60%;
 - `weighed/exact_tie`: equal scores, base reading kept.
 
 We chose a complete machine edition over leaving locations open. pydurma-ui's expert review found that model tie-breaks were wrong 3 times out of 16, mostly on 3:3 splits between two traditions. So those cases are not hidden: they carry their own tags and a review flag, and the reviewer can go straight to them.
+
+Updated 2026-12-18: the ByT5 spell checker was dropped from the combined score.
