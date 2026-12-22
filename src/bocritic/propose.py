@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from .byt5_scorer import ByT5Weigher
 from .classify import classify
 from .edition import apply_proposals
 from .families import Families, group_families
@@ -53,6 +54,9 @@ def propose_edition(
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
     if "kenlm" in scorers:
         weighers.append(KenlmWeigher(scorers["kenlm"]))
+    if "byt5" in scorers:
+        endorses = models.byt5_endorse if models is not None else False
+        weighers.append(ByT5Weigher(scorers["byt5"], endorses=endorses))  # type: ignore[arg-type]
     with stage("reading"):
         locations = read_locations(matrix, texts)
         segments = Segments(texts[0])

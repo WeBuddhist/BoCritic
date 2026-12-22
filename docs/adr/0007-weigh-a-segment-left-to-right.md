@@ -2,4 +2,4 @@
 
 When several variant locations in one segment reach weighing, KenLM judges them in text order, not all against the base text. The first is scored with the segment's text from its start up to the next weighed location. Each later one is scored with its left context as already settled (the readings proposed for the locations before it) and its right context up to the next weighed location, or to the end of the segment for the last one. Rule resolutions are applied to the whole segment before weighing starts, so they count on both sides. Punctuation and formatting differences use the base witness's text. Scoring each location against its neighbours' base readings would judge it next to text the edition may not keep. Cutting the right context at the next unsettled location keeps a reading from being judged against a neighbour that may still change.
 
-Updated 2026-12-18: the ByT5 spell checker was dropped, so KenLM is the only model judging in context.
+Updated 2026-12-22: the ByT5 spell checker is back (dropped on 2026-12-18): when it is given, it judges each location in the same context as KenLM.
