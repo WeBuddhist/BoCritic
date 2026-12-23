@@ -3,14 +3,14 @@
 The combined score is support (absolute: the reading's share of the votes, one per witness
 family, split among its members) times the mean of the relative weighers that did not abstain,
 over 100. Relative weighers are pluggable, each a ``RelativeWeigher``: syllable validity always,
-and KenLM fit when its model is given.
+and KenLM fit and ByT5 fluency when their models are given.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from .families import Families, tie_key
 from .reader import VariantLocation
@@ -42,8 +42,17 @@ class RelativeWeigher(Protocol):
     def weigh(self, locations: Sequence[InContext]) -> list[list[WeigherScore]]: ...
 
 
+@runtime_checkable
+class Endorser(Protocol):
+    """A weigher that can also endorse: for each reading at each location, the other readings
+    it would correct into this one. Endorsements are shown in the note, not counted."""
+
+    def endorse(self, locations: Sequence[InContext]) -> list[list[tuple[str, ...]]]:
+        ...
+
+
 def scaled_to_best(weigher: str, log10s: Sequence[float | None]) -> list[WeigherScore]:
-    """Each reading's log10 value (a fit) as a score: the best gets 100 and the others
+    """Each reading's log10 value (a fit, a fluency) as a score: the best gets 100 and the others
     fall off by a factor of 10 per unit of log10 behind; ``None`` abstains. The raw value is kept."""
     best = max((v for v in log10s if v is not None), default=0.0)
     return [WeigherScore(weigher, None if v is None else 100 * 10 ** (v - best), v) for v in log10s]
@@ -66,12 +75,21 @@ def weigh(
 ) -> list[Weighed]:
     """Weigh a batch of locations, each in its ``(left, right)`` context."""
     batch = [InContext(tuple(r.text for r in location.readings), *lr) for location, lr in zip(locations, contexts)]
-    relative = []
+    relative, endorsed = [], []
     for weigher in weighers:
         with stage(weigher.name):
             relative.append(weigher.weigh(batch))
+            if isinstance(weigher, Endorser) and getattr(weigher, "endorses", True):
+                endorsed.append(weigher.endorse(batch))
     return [
-        _weigh(location, [scores[i] for scores in relative], sigla, weighers, families)
+        _weigh(
+            location,
+            [scores[i] for scores in relative],
+            [tuple(e for by in endorsed for e in by[i][r]) for r in range(len(location.readings))],
+            sigla,
+            weighers,
+            families,
+        )
         for i, location in enumerate(locations)
     ]
 
@@ -79,6 +97,7 @@ def weigh(
 def _weigh(
     location: VariantLocation,
     relative: list[list[WeigherScore]],
+    endorsements: list[tuple[str, ...]],
     sigla: Sequence[str],
     weighers: Sequence[RelativeWeigher],
     families: Families,
@@ -97,6 +116,7 @@ def _weigh(
                 families=tuple(tuple(sigla[w] for w in f) for f in families.voting(reading.witnesses)),
                 weights=weights,
                 combined=combined,
+                endorsements=endorsements[i],
             )
         )
 

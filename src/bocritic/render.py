@@ -19,6 +19,7 @@ def render_plain(edition: CriticalEdition) -> str:
         lines.append(f"[{number}] {_apparatus(note)} ({_status(note)})")
         if any(r.score for r in note.readings):
             lines.append("    " + "; ".join(_breakdown(r) for r in _lemma_first(note) if r.score))
+            lines.extend(f"    {_endorsed(r)}" for r in _lemma_first(note) if r.score and r.score.endorsements)
         if note.rules_used:
             support = ", ".join(f"{_text(r)} {r.support:.0f}" for r in _lemma_first(note) if r.support is not None)
             lines.append(f"    {'; '.join(_used(u) for u in note.rules_used)}; support {support}")
@@ -50,6 +51,12 @@ def _breakdown(reading: NoteReading) -> str:
     factors = [f"support {score.support:.0f}"]
     factors += [f"{w.weigher} {ABSTAINED if w.score is None else f'{w.score:.0f}'}" for w in score.weights]
     return f"{_text(reading)} {' × '.join(factors)} = {score.combined:.0f}"
+
+
+def _endorsed(reading: NoteReading) -> str:
+    score: ReadingScore = reading.score  # type: ignore[assignment]
+    sources = ", ".join(e or OMISSION for e in score.endorsements)
+    return f"byt5 corrects {sources} → {_text(reading)}"
 
 
 def _used(use: RuleUse) -> str:

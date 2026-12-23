@@ -87,8 +87,12 @@ Choosing, among the readings at a variant location, the one the orthography rule
 _Avoid_: Rule-based fix, normalization
 
 **Weighed proposal**:
-Choosing the edition's text at a variant location no rule resolves: the reading with the highest combined score for support, syllable validity and fluency in context. It always chooses, even on a tie, and its resolution tag says how sure it was.
+Choosing the edition's text at a variant location no rule resolves: the reading with the highest combined score for support, fluency in context and spelling. It always chooses, even on a tie, and its resolution tag says how sure it was.
 _Avoid_: Model fallback, vote
+
+**Endorsement**:
+The ByT5 spell checker's correction of a reading's segment turning it into the segment with another reading in place: it endorses that other reading. Shown in the note's score breakdown; it does not count in the combined score.
+_Avoid_: Spell-checker vote, correction
 
 **Proposal**:
 BoCritic's suggested text for a variant location, with its reason and confidence. A proposal is never a decision.

@@ -1,5 +1,5 @@
-"""What the KenLM weighing tests share: how the fake model reads a text, and a reading's raw
-model value."""
+"""What the KenLM and ByT5 weighing tests share: how their fake models read a text, and a
+reading's raw model value."""
 
 
 def syllables(text):
@@ -8,5 +8,5 @@ def syllables(text):
 
 
 def raw(score, weigher):
-    """A reading's raw value from ``weigher`` (a fit, log10), before scaling."""
+    """A reading's raw value from ``weigher`` (a fit or a fluency, log10), before scaling."""
     return next(w.raw for w in score.weights if w.weigher == weigher)

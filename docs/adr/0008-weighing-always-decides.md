@@ -10,4 +10,4 @@ Every variant location that no rule resolves gets a proposal: the reading with t
 
 We chose a complete machine edition over leaving locations open. pydurma-ui's expert review found that model tie-breaks were wrong 3 times out of 16, mostly on 3:3 splits between two traditions. So those cases are not hidden: they carry their own tags and a review flag, and the reviewer can go straight to them.
 
-Updated 2026-12-18: the ByT5 spell checker was dropped from the combined score.
+Updated 2026-12-22: the ByT5 spell checker is back in the combined score (dropped on 2026-12-18), counted like KenLM when its model or service is given; it only scores unless endorsements are asked for. On the three demos it changed 21 proposals: 11 more right, 4 more wrong and 6 right ones lost.
