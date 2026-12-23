@@ -47,8 +47,7 @@ class Endorser(Protocol):
     """A weigher that can also endorse: for each reading at each location, the other readings
     it would correct into this one. Endorsements are shown in the note, not counted."""
 
-    def endorse(self, locations: Sequence[InContext]) -> list[list[tuple[str, ...]]]:
-        ...
+    def endorse(self, locations: Sequence[InContext]) -> list[list[tuple[str, ...]]]: ...
 
 
 def scaled_to_best(weigher: str, log10s: Sequence[float | None]) -> list[WeigherScore]:

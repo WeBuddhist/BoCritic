@@ -27,8 +27,7 @@ class SpellChecker(Scorer, Protocol):
     correct it, or ``None`` for a text it cannot read. ``score`` is the log10 probability that
     the model leaves the text unchanged."""
 
-    def correct(self, texts: Sequence[str]) -> list[str | None]:
-        ...
+    def correct(self, texts: Sequence[str]) -> list[str | None]: ...
 
 
 # A scorer, or the path to a model file to load one from.
