@@ -17,13 +17,13 @@
   ],
   "locations": 661,
   "by_tag": {
-    "rule/particle": 1,
-    "rule/sanskrit_majority": 21,
-    "rule/typography": 357,
-    "weighed": 180,
-    "weighed/exact_tie": 23,
+    "rule/correct_particle": 1,
+    "rule/punctuation_or_spacing_only": 357,
+    "rule/sanskrit_most_votes": 21,
+    "weighed/clear_winner": 180,
+    "weighed/equal_scores": 23,
     "weighed/low_confidence": 61,
-    "weighed/support_tie": 18
+    "weighed/support_disputed": 18
   },
   "by_class": {
     "abbreviation": 3,

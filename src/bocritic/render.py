@@ -9,8 +9,8 @@ ABSTAINED = "–"
 
 
 def render_plain(edition: CriticalEdition) -> str:
-    """The apparatus leaves out punctuation and formatting differences (``rule/typography``)."""
-    shown = [note for note in edition.notes if note.tag != ResolutionTag.RULE_TYPOGRAPHY]
+    """The apparatus leaves out punctuation and formatting differences (``rule/punctuation_or_spacing_only``)."""
+    shown = [note for note in edition.notes if note.tag != ResolutionTag.RULE_PUNCTUATION_OR_SPACING_ONLY]
     text = edition.text
     for number, note in reversed(list(enumerate(shown, 1))):
         text = f"{text[: note.end]}[{number}]{text[note.end :]}"

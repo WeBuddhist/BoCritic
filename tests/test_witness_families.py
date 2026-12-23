@@ -37,7 +37,7 @@ def test_a_family_majority_against_more_witnesses_is_flagged_as_a_support_tie():
     [note] = propose_edition(matrix, texts, SIGLA).notes
 
     assert [(r.text, r.chosen) for r in note.readings] == [("ཁ་", True), ("ཅ་", False)]
-    assert note.tag == "weighed/support_tie"  # it leads in families, not in witnesses
+    assert note.tag == "weighed/support_disputed"  # it leads in families, not in witnesses
     assert note.review
 
 

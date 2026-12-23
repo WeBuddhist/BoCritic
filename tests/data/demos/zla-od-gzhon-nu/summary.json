@@ -15,12 +15,12 @@
   ],
   "locations": 312,
   "by_tag": {
-    "rule/sanskrit_majority": 1,
-    "rule/typography": 223,
-    "weighed": 24,
-    "weighed/exact_tie": 9,
+    "rule/punctuation_or_spacing_only": 223,
+    "rule/sanskrit_most_votes": 1,
+    "weighed/clear_winner": 24,
+    "weighed/equal_scores": 9,
     "weighed/low_confidence": 35,
-    "weighed/support_tie": 20
+    "weighed/support_disputed": 20
   },
   "by_class": {
     "abbreviation": 5,

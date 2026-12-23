@@ -40,7 +40,7 @@ def test_the_modern_form_in_one_witness_beats_the_archaic_form_in_five():
 
     assert edition.text == "ཁ་མེད་པ་ཡིན།"
     [note] = edition.notes
-    assert note.tag == "rule/archaic"
+    assert note.tag == "rule/modern_spelling"
     assert not note.review
     assert [(r.text, r.sigla, r.chosen) for r in note.readings] == [
         ("མྱེད་", ("A", "B", "C", "D", "E"), False),
@@ -63,7 +63,7 @@ def test_the_written_out_form_is_chosen_over_an_abbreviation_inside_a_longer_rea
 
     assert edition.text == "ཆོས་ཐམས་ཅད་ནི་བདེན།"
     [note] = edition.notes
-    assert note.tag == "rule/abbreviation"
+    assert note.tag == "rule/shorthand_written_out"
     assert classes(note) == [("ཐཾད་ནི་", ()), ("ཐམས་ཅད་ནི་", ("abbreviation",))]
     assert note.rules_used == (RuleUse("abbreviation", "boortho/lexicons/abbreviation.tsv:91", "ཐཾད", "ཐམས་ཅད"),)
 
@@ -75,7 +75,7 @@ def test_boortho_s_target_spelling_is_chosen_where_the_reading_is_one_syllable_o
 
     assert edition.text == "ཀ་ཅ་ཡིན།"
     [note] = edition.notes
-    assert note.tag == "rule/variant_spelling"
+    assert note.tag == "rule/preferred_spelling"
     assert [r.chosen for r in note.readings] == [True, False]
     assert note.rules_used == (RuleUse("variant_spelling", "boortho/lexicons/variant_spelling.tsv:3", "ཀ་ཆ", "ཀ་ཅ"),)
 
@@ -179,9 +179,9 @@ def test_rule_notes_read_back_from_json_and_render_with_the_entry_and_the_suppor
     assert edition.render() == (
         "ཁ་མེད་[1]པ།སྨྱིག་[2]མ།\n"
         "\n"
-        "[1] མེད་] C; མྱེད་ A B (rule/archaic)\n"
+        "[1] མེད་] C; མྱེད་ A B (rule/modern_spelling)\n"
         "    archaic boortho/lexicons/archaic.tsv:6 ཁ་མྱེད → ཁ་མེད; support མེད་ 33, མྱེད་ 67\n"
-        "[2] སྨྱིག་] B C; སྨིག་ A (weighed, 67%)\n"
+        "[2] སྨྱིག་] B C; སྨིག་ A (weighed/clear_winner, 67%)\n"
         "    སྨྱིག་ support 67 × validity 100 = 67; སྨིག་ support 33 × validity 100 = 33\n"
         "    archaic tried: no witness has the modern form"
         " (boortho/lexicons/archaic.tsv:139, boortho/lexicons/archaic.tsv:149)\n"

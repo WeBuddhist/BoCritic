@@ -15,16 +15,21 @@ from .taxonomy import most_substantive
 class ResolutionTag(str, Enum):
     """How the text at a variant location was settled: by which rule, or by weighing."""
 
-    RULE_ABBREVIATION = "rule/abbreviation"
-    RULE_ARCHAIC = "rule/archaic"
-    RULE_VARIANT_SPELLING = "rule/variant_spelling"
-    RULE_PARTICLE = "rule/particle"
-    RULE_SANSKRIT_MAJORITY = "rule/sanskrit_majority"
-    RULE_TYPOGRAPHY = "rule/typography"
-    WEIGHED = "weighed"
-    WEIGHED_SUPPORT_TIE = "weighed/support_tie"
+    RULE_SHORTHAND_WRITTEN_OUT = "rule/shorthand_written_out"
+    RULE_MODERN_SPELLING = "rule/modern_spelling"
+    RULE_PREFERRED_SPELLING = "rule/preferred_spelling"
+    RULE_CORRECT_PARTICLE = "rule/correct_particle"
+    RULE_SANSKRIT_MOST_VOTES = "rule/sanskrit_most_votes"
+    RULE_PUNCTUATION_OR_SPACING_ONLY = "rule/punctuation_or_spacing_only"
+    WEIGHED_CLEAR_WINNER = "weighed/clear_winner"
+    WEIGHED_SUPPORT_DISPUTED = "weighed/support_disputed"
     WEIGHED_LOW_CONFIDENCE = "weighed/low_confidence"
-    WEIGHED_EXACT_TIE = "weighed/exact_tie"
+    WEIGHED_EQUAL_SCORES = "weighed/equal_scores"
+
+    @classmethod
+    def _missing_(cls, value: object) -> ResolutionTag | None:
+        """Read a tag's name from before the rename, so that results saved with it still load."""
+        return _FORMER_NAMES.get(value) if isinstance(value, str) else None
 
     @property
     def review(self) -> bool:
@@ -37,9 +42,22 @@ class ResolutionTag(str, Enum):
 
 
 _REVIEW = {
-    ResolutionTag.WEIGHED_SUPPORT_TIE,
+    ResolutionTag.WEIGHED_SUPPORT_DISPUTED,
     ResolutionTag.WEIGHED_LOW_CONFIDENCE,
-    ResolutionTag.WEIGHED_EXACT_TIE,
+    ResolutionTag.WEIGHED_EQUAL_SCORES,
+}
+
+# The tags' names until 2026-12-23.
+_FORMER_NAMES = {
+    "rule/typography": ResolutionTag.RULE_PUNCTUATION_OR_SPACING_ONLY,
+    "rule/abbreviation": ResolutionTag.RULE_SHORTHAND_WRITTEN_OUT,
+    "rule/archaic": ResolutionTag.RULE_MODERN_SPELLING,
+    "rule/variant_spelling": ResolutionTag.RULE_PREFERRED_SPELLING,
+    "rule/particle": ResolutionTag.RULE_CORRECT_PARTICLE,
+    "rule/sanskrit_majority": ResolutionTag.RULE_SANSKRIT_MOST_VOTES,
+    "weighed/support_tie": ResolutionTag.WEIGHED_SUPPORT_DISPUTED,
+    "weighed/exact_tie": ResolutionTag.WEIGHED_EQUAL_SCORES,
+    "weighed": ResolutionTag.WEIGHED_CLEAR_WINNER,
 }
 
 

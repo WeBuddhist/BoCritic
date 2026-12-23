@@ -103,7 +103,7 @@ A reviewer's choice of the edition's text at a variant location; made in the rev
 _Avoid_: Resolution, verdict
 
 **Resolution tag**:
-The label on every variant location saying how its text in the critical edition was settled: by which rule, or by weighing and how sure the weighing was.
+The label on every variant location saying how its text in the critical edition was settled: by which rule, or by weighing and how sure the weighing was. A rule's tag names what was chosen, not the difference class: `rule/shorthand_written_out` is the written-out form chosen over an abbreviation (the one place "shorthand" is used for it).
 _Avoid_: Method, reason, provenance, source
 
 **Editor's reading**:

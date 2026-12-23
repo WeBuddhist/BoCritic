@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="2104" viewBox="0 0 800 2104" role="img" aria-label="Flow from Pydurma's token matrix through reading, classification, witness families, rules, weighing and edition building to a CriticalEdition with text, notes and a version stamp"><title>BoCritic pipeline: from collated matrix to critical edition</title><style>
+text{font:13.5px "IBM Plex Sans","Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1b1614}
+.b,.bi{font-weight:600;font-size:14.5px}
+.m,.mi,.m2{font-family:"IBM Plex Mono",Menlo,Consolas,monospace;font-size:12px}
+.m{fill:#645a55}.m2{font-weight:600}.l{font-size:12.5px;fill:#645a55}.r{fill:#a92a1c}.bi,.ti,.mi{fill:#fff}
+.box,.row,.pan,.ext{fill:#fff;stroke:#1b1614;stroke-width:1.2}.row{stroke:#d6cec8}.pan{stroke:none}
+.ext{stroke:#645a55;stroke-dasharray:4 3}.band,.band2{fill:#f0ebe5}rect.ink{fill:#1b1614}rect.red{fill:#a92a1c}
+.ln{fill:none;stroke:#1b1614;stroke-width:1.3}path.red{stroke:#a92a1c;stroke-width:1.7}.hk{fill:#1b1614}.hr{fill:#a92a1c}
+</style><defs><marker id="ak" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+<path d="M0 0L8 4L0 8z" class="hk"/></marker><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+<path d="M0 0L8 4L0 8z" class="hr"/></marker></defs>
+
+<rect width="800" height="2104" fill="#fff"/>
+<rect x="0" y="0" width="800" height="196" rx="3" class="band"/>
+<text x="20" y="30" class="b" text-anchor="start">Pydurma</text>
+<rect x="140" y="16" width="380" height="34" rx="3" class="box"/>
+<text x="154" y="39" class="b" text-anchor="start">Witness texts, base witness first</text>
+<path d="M330 50V76" class="ln" marker-end="url(#ak)"/>
+<rect x="140" y="78" width="380" height="76" rx="3" class="box"/>
+<text x="154" y="101" class="b" text-anchor="start">Collation</text>
+<text x="154" y="123" class="t" text-anchor="start">Tokenise, normalise and align the witnesses,</text>
+<text x="154" y="141" class="t" text-anchor="start">then merge neighbouring rows that differ</text>
+<text x="540" y="99" class="t" text-anchor="start">BoCritic never imports Pydurma.</text>
+<text x="540" y="117" class="t" text-anchor="start">It reads the matrix as plain lists</text>
+<text x="540" y="135" class="t" text-anchor="start">(ADR 0005).</text>
+<path d="M330 154V218" class="ln" marker-end="url(#ak)"/>
+<text x="340" y="186" class="l" text-anchor="start">post-processed token matrix</text>
+<path d="M140 34H112V240H138" class="ln" marker-end="url(#ak)"/>
+<text x="20" y="112" class="l" text-anchor="start">original</text>
+<text x="20" y="127" class="l" text-anchor="start">texts</text>
+<rect x="140" y="220" width="640" height="94" rx="3" class="ink"/>
+<text x="154" y="243" class="bi" text-anchor="start">propose_edition(matrix, texts, sigla, models=None)</text>
+<text x="768" y="243" class="mi" text-anchor="end">propose.py</text>
+<text x="154" y="265" class="ti" text-anchor="start">matrix: one row per aligned position, one cell per witness (base witness in column 0)</text>
+<text x="154" y="283" class="ti" text-anchor="start">cell: (start, end, position_increment, normalized_string), or None for a gap</text>
+<text x="154" y="301" class="ti" text-anchor="start">texts: the original strings that start:end points into</text>
+<path d="M330 314V346" class="ln" marker-end="url(#ak)"/>
+<rect x="140" y="348" width="380" height="130" rx="3" class="box"/>
+<text x="154" y="371" class="b" text-anchor="start">1  Reading</text>
+<text x="508" y="371" class="m" text-anchor="end">reader.py, segments.py</text>
+<text x="154" y="393" class="t" text-anchor="start">Check that matrix, texts and sigla match</text>
+<text x="154" y="411" class="t" text-anchor="start">Cut each reading from the original text, not</text>
+<text x="154" y="429" class="t" text-anchor="start">from the normalized string</text>
+<text x="154" y="447" class="t" text-anchor="start">A row whose readings differ is a variant location</text>
+<text x="154" y="465" class="t" text-anchor="start">Split the base text into segments, shad to shad</text>
+<rect x="590" y="366" width="190" height="52" rx="3" class="ext"/>
+<text x="604" y="388" class="b" text-anchor="start">ValueError</text>
+<text x="604" y="406" class="t" text-anchor="start">says what does not match</text>
+<path d="M520 392H588" class="ln" marker-end="url(#ak)"/>
+<text x="526" y="385" class="l" text-anchor="start">mismatch</text>
+<path d="M330 478V520" class="ln" marker-end="url(#ak)"/>
+<text x="340" y="503" class="l" text-anchor="start">variant locations, each with its grouped readings</text>
+<rect x="140" y="522" width="380" height="130" rx="3" class="box"/>
+<text x="154" y="545" class="b" text-anchor="start">2  Classification</text>
+<text x="508" y="545" class="m" text-anchor="end">classify.py</text>
+<text x="154" y="567" class="t" text-anchor="start">Compare each reading with the base reading:</text>
+<text x="154" y="585" class="t" text-anchor="start">surface marks, length, compounds, then letters</text>
+<text x="154" y="603" class="t" text-anchor="start">Add BoOrtho’s classes and Sanskrit, judged in</text>
+<text x="154" y="621" class="t" text-anchor="start">the base segment around the location</text>
+<text x="154" y="639" class="t" text-anchor="start">Rank the classes, least to most substantive</text>
+<rect x="576" y="522" width="204" height="130" rx="3" class="ext"/>
+<text x="590" y="545" class="b" text-anchor="start">Language resources</text>
+<text x="590" y="567" class="t" text-anchor="start">BoOrtho: abbreviation,</text>
+<text x="590" y="585" class="t" text-anchor="start">archaic, variant spelling</text>
+<text x="590" y="603" class="t" text-anchor="start">botok: words, Sanskrit</text>
+<text x="590" y="621" class="t" text-anchor="start">bophono: pronunciation</text>
+<text x="590" y="641" class="m" text-anchor="start">lexicons.py</text>
+<path d="M576 587H522" class="ln" marker-end="url(#ak)"/>
+<text x="548" y="580" class="l" text-anchor="middle">match</text>
+<path d="M330 652V694" class="ln" marker-end="url(#ak)"/>
+<text x="340" y="677" class="l" text-anchor="start">readings with ranked difference classes</text>
+<rect x="140" y="696" width="380" height="94" rx="3" class="box"/>
+<text x="154" y="719" class="b" text-anchor="start">3  Witness families</text>
+<text x="508" y="719" class="m" text-anchor="end">families.py</text>
+<text x="154" y="741" class="t" text-anchor="start">Witnesses that agree 90% of the time or more are</text>
+<text x="154" y="759" class="t" text-anchor="start">one family, while over three families remain</text>
+<text x="154" y="777" class="t" text-anchor="start">One family has one vote, split among its members</text>
+<path d="M330 790V832" class="ln" marker-end="url(#ak)"/>
+<text x="340" y="815" class="l" text-anchor="start">support: each reading’s share of the votes, 0–100</text>
+<rect x="140" y="834" width="380" height="318" rx="3" class="box"/>
+<text x="154" y="857" class="b" text-anchor="start">4  Rules</text>
+<text x="508" y="857" class="m" text-anchor="end">rules/</text>
+<text x="154" y="879" class="t" text-anchor="start">Tried in this order; the first that can choose wins</text>
+<rect x="154" y="894" width="352" height="46" rx="3" class="row"/>
+<text x="166" y="913" class="b" text-anchor="start">Typography</text>
+<text x="166" y="931" class="t" text-anchor="start">Only punctuation or formatting differs: keep base</text>
+<path d="M506 917H574" class="ln red"  marker-end="url(#ar)"/>
+<path d="M330 940V955" class="ln" marker-end="url(#ak)"/>
+<text x="340" y="952" class="l" text-anchor="start">otherwise</text>
+<rect x="154" y="957" width="352" height="46" rx="3" class="row"/>
+<text x="166" y="976" class="b" text-anchor="start">Orthography</text>
+<text x="166" y="994" class="t" text-anchor="start">BoOrtho maps every other reading onto one</text>
+<path d="M506 980H574" class="ln red"  marker-end="url(#ar)"/>
+<path d="M330 1003V1018" class="ln" marker-end="url(#ak)"/>
+<text x="340" y="1015" class="l" text-anchor="start">otherwise</text>
+<rect x="154" y="1020" width="352" height="46" rx="3" class="row"/>
+<text x="166" y="1039" class="b" text-anchor="start">Particle</text>
+<text x="166" y="1057" class="t" text-anchor="start">Only one reading’s particle fits BoOrtho’s rules</text>
+<path d="M506 1043H574" class="ln red"  marker-end="url(#ar)"/>
+<path d="M330 1066V1081" class="ln" marker-end="url(#ak)"/>
+<text x="340" y="1078" class="l" text-anchor="start">otherwise</text>
+<rect x="154" y="1083" width="352" height="46" rx="3" class="row"/>
+<text x="166" y="1102" class="b" text-anchor="start">Sanskrit majority</text>
+<text x="166" y="1120" class="t" text-anchor="start">Most family votes among the transliterations</text>
+<path d="M506 1106H574" class="ln red"  marker-end="url(#ar)"/>
+<text x="546" y="910" class="l r" text-anchor="middle">chooses</text>
+<rect x="576" y="894" width="204" height="235" rx="3" class="red"/>
+<text x="590" y="920" class="bi" text-anchor="start">Settled by rule</text>
+<text x="590" y="944" class="ti" text-anchor="start">Always a reading that some</text>
+<text x="590" y="963" class="ti" text-anchor="start">witness has (ADR 0004)</text>
+<text x="590" y="982" class="ti" text-anchor="start"></text>
+<text x="590" y="1001" class="ti" text-anchor="start">Outranks support: one</text>
+<text x="590" y="1020" class="ti" text-anchor="start">witness can beat five</text>
+<text x="590" y="1039" class="ti" text-anchor="start">(ADR 0006)</text>
+<text x="590" y="1058" class="ti" text-anchor="start"></text>
+<text x="590" y="1077" class="ti" text-anchor="start">Records the rule/… tag</text>
+<text x="590" y="1096" class="ti" text-anchor="start">and rules_used</text>
+<path d="M330 1152V1194" class="ln" marker-end="url(#ak)"/>
+<text x="154" y="1177" class="l" text-anchor="start">no rule could choose</text>
+<text x="340" y="1177" class="l" text-anchor="start">rules_tried keeps the reasons</text>
+<rect x="140" y="1196" width="380" height="330" rx="3" class="box"/>
+<text x="154" y="1219" class="b" text-anchor="start">5  Weighing</text>
+<text x="508" y="1219" class="m" text-anchor="end">scheduler.py, weigher.py</text>
+<text x="154" y="1241" class="t" text-anchor="start">Within a segment, go left to right (ADR 0007). Each</text>
+<text x="154" y="1259" class="t" text-anchor="start">reading is judged with the proposals to its left, and</text>
+<text x="154" y="1277" class="t" text-anchor="start">the text to its right up to the next open location</text>
+<rect x="154" y="1294" width="92" height="66" rx="3" class="row"/>
+<text x="200" y="1322" class="b" text-anchor="middle">Support</text>
+<text x="200" y="1341" class="t" text-anchor="middle">0–100</text>
+<text x="259" y="1332" class="b" text-anchor="middle">×</text>
+<text x="271" y="1308" class="l" text-anchor="start">mean of those that can score</text>
+<rect x="271" y="1316" width="75" height="44" rx="3" class="row"/>
+<text x="308" y="1335" class="b" text-anchor="middle">Validity</text>
+<text x="308" y="1352" class="t" text-anchor="middle">always</text>
+<rect x="350" y="1316" width="75" height="44" rx="3" class="ext"/>
+<text x="387" y="1335" class="b" text-anchor="middle">KenLM</text>
+<text x="387" y="1352" class="t" text-anchor="middle">if given</text>
+<rect x="429" y="1316" width="75" height="44" rx="3" class="ext"/>
+<text x="466" y="1335" class="b" text-anchor="middle">ByT5</text>
+<text x="466" y="1352" class="t" text-anchor="middle">if given</text>
+<path d="M330 1360V1378" class="ln" marker-end="url(#ak)"/>
+<rect x="154" y="1380" width="352" height="46" rx="3" class="row"/>
+<text x="166" y="1399" class="b" text-anchor="start">Propose the highest combined score</text>
+<text x="166" y="1417" class="t" text-anchor="start">Exactly equal scores keep the earliest, base first</text>
+<path d="M330 1426V1444" class="ln" marker-end="url(#ak)"/>
+<rect x="154" y="1446" width="352" height="64" rx="3" class="row"/>
+<text x="166" y="1465" class="b" text-anchor="start">Tag how sure it was</text>
+<text x="166" y="1483" class="t" text-anchor="start">weighed/clear_winner, or for review:</text>
+<text x="166" y="1500" class="t" text-anchor="start">support_disputed, low_confidence, equal_scores</text>
+<path d="M154 1403H122V1256H138" class="ln" marker-end="url(#ak)"/>
+<text x="112" y="1346" class="l" text-anchor="end">next</text>
+<text x="112" y="1361" class="l" text-anchor="end">location</text>
+<path d="M610 1129V1248H522" class="ln red" marker-end="url(#ar)"/>
+<text x="618" y="1216" class="l r" text-anchor="start">already in place</text>
+<text x="618" y="1231" class="l r" text-anchor="start">as context</text>
+<rect x="560" y="1286" width="190" height="110" rx="3" class="ext"/>
+<text x="574" y="1309" class="b" text-anchor="start">models (optional)</text>
+<text x="574" y="1331" class="t" text-anchor="start">KenLM: file or scorer</text>
+<text x="574" y="1349" class="t" text-anchor="start">ByT5: model, or the</text>
+<text x="574" y="1367" class="t" text-anchor="start">URL of its service</text>
+<text x="574" y="1388" class="m" text-anchor="start">scoring.py</text>
+<path d="M560 1338H522" class="ln" marker-end="url(#ak)"/>
+<path d="M330 1526V1568" class="ln red" marker-end="url(#ar)"/>
+<text x="340" y="1551" class="l r" text-anchor="start">proposal, score breakdown, rules_tried</text>
+<path d="M765 1129V1568" class="ln red" marker-end="url(#ar)"/>
+<text x="757" y="1551" class="l r" text-anchor="end">proposal, rule</text>
+<rect x="140" y="1570" width="640" height="94" rx="3" class="box"/>
+<text x="154" y="1593" class="b" text-anchor="start">6  Edition</text>
+<text x="768" y="1593" class="m" text-anchor="end">edition.py, typographic_conventions.py</text>
+<text x="154" y="1615" class="t" text-anchor="start">Put every proposal into the base text</text>
+<text x="154" y="1633" class="t" text-anchor="start">Set tsheg, shad and spacing by the typographic conventions, across the whole text</text>
+<text x="154" y="1651" class="t" text-anchor="start">Write one note per variant location, and stamp the versions that produced it</text>
+<path d="M140 418H40V1615H138" class="ln" marker-end="url(#ak)"/>
+<text x="48" y="440" class="l" text-anchor="start">rows that</text>
+<text x="48" y="455" class="l" text-anchor="start">agree: base</text>
+<text x="48" y="470" class="l" text-anchor="start">text as it is</text>
+<path d="M460 1664V1694" class="ln red" marker-end="url(#ar)"/>
+<rect x="140" y="1696" width="640" height="166" rx="3" class="red"/>
+<text x="154" y="1720" class="bi" text-anchor="start">CriticalEdition</text>
+<text x="768" y="1720" class="mi" text-anchor="end">result.py</text>
+<rect x="154" y="1734" width="156" height="114" rx="3" class="pan"/>
+<text x="166" y="1757" class="m2" text-anchor="start">text</text>
+<text x="166" y="1778" class="t" text-anchor="start">The critical edition</text>
+<text x="166" y="1796" class="t" text-anchor="start">draft</text>
+<rect x="324" y="1734" width="178" height="114" rx="3" class="pan"/>
+<text x="336" y="1757" class="m2" text-anchor="start">notes</text>
+<text x="336" y="1778" class="t" text-anchor="start">One per location: all</text>
+<text x="336" y="1796" class="t" text-anchor="start">readings, witnesses,</text>
+<text x="336" y="1814" class="t" text-anchor="start">classes, support, tag,</text>
+<text x="336" y="1832" class="t" text-anchor="start">rule or scores, review</text>
+<rect x="516" y="1734" width="250" height="114" rx="3" class="pan"/>
+<text x="528" y="1757" class="m2" text-anchor="start">families, sigla, base, stamp</text>
+<text x="528" y="1778" class="t" text-anchor="start">Witness families, and the</text>
+<text x="528" y="1796" class="t" text-anchor="start">BoCritic, BoOrtho, taxonomy</text>
+<text x="528" y="1814" class="t" text-anchor="start">and model versions</text>
+<path d="M290 1862V1904" class="ln" marker-end="url(#ak)"/>
+<text x="300" y="1888" class="m" text-anchor="start">render()</text>
+<path d="M630 1862V1904" class="ln" marker-end="url(#ak)"/>
+<text x="640" y="1888" class="m" text-anchor="start">to_json()</text>
+<rect x="140" y="1906" width="310" height="76" rx="3" class="box"/>
+<text x="154" y="1929" class="b" text-anchor="start">Text with [n] markers and apparatus</text>
+<text x="154" y="1951" class="t" text-anchor="start">The apparatus leaves out places where only</text>
+<text x="154" y="1969" class="t" text-anchor="start">punctuation or spacing differs</text>
+<rect x="470" y="1906" width="310" height="76" rx="3" class="box"/>
+<text x="484" y="1929" class="b" text-anchor="start">The whole result as data</text>
+<text x="484" y="1951" class="t" text-anchor="start">Every note, punctuation included;</text>
+<text x="484" y="1969" class="t" text-anchor="start">from_json() reads it back</text>
+<path d="M290 1982V2020" class="ln" marker-end="url(#ak)"/>
+<path d="M630 1982V2020" class="ln" marker-end="url(#ak)"/>
+<rect x="140" y="2022" width="640" height="62" rx="3" class="band2"/>
+<text x="154" y="2047" class="b" text-anchor="start">Human review, outside BoCritic (pydurma-ui)</text>
+<text x="154" y="2067" class="t" text-anchor="start">Accepts or changes each proposal, starting with the notes whose review flag is true</text>
+</svg>

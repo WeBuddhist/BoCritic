@@ -15,14 +15,14 @@
   ],
   "locations": 3165,
   "by_tag": {
-    "rule/particle": 6,
-    "rule/sanskrit_majority": 10,
-    "rule/typography": 2539,
-    "rule/variant_spelling": 5,
-    "weighed": 297,
-    "weighed/exact_tie": 48,
+    "rule/correct_particle": 6,
+    "rule/preferred_spelling": 5,
+    "rule/punctuation_or_spacing_only": 2539,
+    "rule/sanskrit_most_votes": 10,
+    "weighed/clear_winner": 297,
+    "weighed/equal_scores": 48,
     "weighed/low_confidence": 252,
-    "weighed/support_tie": 8
+    "weighed/support_disputed": 8
   },
   "by_class": {
     "case_marker/allomorph": 98,

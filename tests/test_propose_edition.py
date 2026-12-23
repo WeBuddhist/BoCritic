@@ -169,7 +169,7 @@ def test_a_clear_lead_in_support_with_60_percent_of_the_scores_is_weighed():
 
     [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
 
-    assert note.tag == "weighed"
+    assert note.tag == "weighed/clear_winner"
     assert not note.review
     assert round(note.weighing.confidence, 2) == 66.67
     assert note.weighing.weighers == ("support", "validity")
@@ -183,7 +183,7 @@ def test_equal_scores_keep_the_base_reading_and_are_flagged():
     assert edition.text == "ཀ་ཁ་ག།"
     [note] = edition.notes
     assert [r.chosen for r in note.readings] == [True, False]
-    assert note.tag == "weighed/exact_tie"
+    assert note.tag == "weighed/equal_scores"
     assert note.review
 
 
@@ -194,7 +194,7 @@ def test_a_tie_in_support_is_settled_by_the_other_weighers_and_flagged():
 
     assert edition.text == "ཀ་ཅ་ག།"
     [note] = edition.notes
-    assert note.tag == "weighed/support_tie"
+    assert note.tag == "weighed/support_disputed"
     assert note.review
 
 
@@ -239,9 +239,42 @@ def test_the_result_serializes_to_json_and_back():
 
     data = json.loads(encoded)
     assert data["text"] == edition.text
-    assert data["notes"][0]["tag"] == "weighed/exact_tie"
+    assert data["notes"][0]["tag"] == "weighed/equal_scores"
     assert data["notes"][0]["review"] is True
     assert CriticalEdition.from_json(encoded) == edition
+
+
+@pytest.mark.parametrize(
+    "former, tag",
+    [
+        ("rule/typography", "rule/punctuation_or_spacing_only"),
+        ("rule/abbreviation", "rule/shorthand_written_out"),
+        ("rule/archaic", "rule/modern_spelling"),
+        ("rule/variant_spelling", "rule/preferred_spelling"),
+        ("rule/particle", "rule/correct_particle"),
+        ("rule/sanskrit_majority", "rule/sanskrit_most_votes"),
+        ("weighed", "weighed/clear_winner"),
+        ("weighed/support_tie", "weighed/support_disputed"),
+        ("weighed/exact_tie", "weighed/equal_scores"),
+    ],
+)
+def test_a_result_saved_with_a_former_tag_name_still_loads(former, tag):
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"))
+    data = propose_edition(matrix, texts, ["A", "B"]).to_dict()
+    data["notes"][0]["tag"] = former
+
+    [note] = CriticalEdition.from_dict(data).notes
+
+    assert note.tag == tag
+
+
+def test_an_unknown_tag_is_refused():
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"))
+    data = propose_edition(matrix, texts, ["A", "B"]).to_dict()
+    data["notes"][0]["tag"] = "rule/unknown"
+
+    with pytest.raises(ValueError):
+        CriticalEdition.from_dict(data)
 
 
 def test_the_plain_rendering_gives_the_text_with_numbered_markers_then_the_notes():
@@ -258,9 +291,9 @@ def test_the_plain_rendering_gives_the_text_with_numbered_markers_then_the_notes
     assert edition.render() == (
         "ཀ་ཅ་[1]ག་ཇ་[2]ང་།\n"
         "\n"
-        "[1] ཅ་] B C; ཁ་ A (weighed, 67%)\n"
+        "[1] ཅ་] B C; ཁ་ A (weighed/clear_winner, 67%)\n"
         "    ཅ་ support 67 × validity 100 = 67; ཁ་ support 33 × validity 100 = 33\n"
-        "[2] ཇ་] A C; om. B (weighed, 67%)\n"
+        "[2] ཇ་] A C; om. B (weighed/clear_winner, 67%)\n"
         "    ཇ་ support 67 × validity 100 = 67; om. support 33 × validity – = 33\n"
     )
 
@@ -270,7 +303,7 @@ def test_the_plain_rendering_marks_notes_for_review():
 
     rendered = propose_edition(matrix, texts, ["A", "B"]).render()
 
-    assert "[1] ཁ་] A; ཅ་ B (weighed/exact_tie, 50%, review)\n" in rendered
+    assert "[1] ཁ་] A; ཅ་ B (weighed/equal_scores, 50%, review)\n" in rendered
 
 
 def test_readings_are_cut_from_the_original_texts_not_the_normalized_strings():

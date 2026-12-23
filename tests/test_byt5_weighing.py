@@ -62,7 +62,7 @@ def test_byt5_counts_as_much_as_kenlm_so_when_they_disagree_equally_the_scores_t
 
     assert note.weighing.weighers == ("support", "validity", "kenlm", "byt5")
     assert [r.score.combined for r in note.readings] == [approx(50 * (100 + 100 + 10) / 3 / 100)] * 2
-    assert note.tag == "weighed/exact_tie"
+    assert note.tag == "weighed/equal_scores"
     assert [r.chosen for r in note.readings] == [True, False]
 
 
@@ -139,7 +139,7 @@ def test_the_endorsement_is_in_the_json_and_the_plain_rendering():
     assert edition.render() == (
         "ཀ་ཅ་[1]ག།\n"
         "\n"
-        "[1] ཅ་] B C; ཁ་ A (weighed, 67%)\n"
+        "[1] ཅ་] B C; ཁ་ A (weighed/clear_winner, 67%)\n"
         "    ཅ་ support 67 × validity 100 × byt5 100 = 67; ཁ་ support 33 × validity 100 × byt5 100 = 33\n"
         "    byt5 corrects ཁ་ → ཅ་\n"
     )
