@@ -96,7 +96,8 @@ PYTHONPATH=src pytest
 ```
 
 - The tests run BoCritic on three demo collations from pydurma-ui (`tests/data/demos`) and compare the counts by resolution tag and difference class with golden summaries. After a deliberate change to the results, regenerate them with `BOCRITIC_UPDATE_GOLDEN=1 PYTHONPATH=src pytest tests/test_demos.py` and review the diff.
-- The volume benchmark (a 6-witness, 1M-character volume in under 10 minutes on CPU) is opt-in: `BOCRITIC_BENCHMARK=1 PYTHONPATH=src pytest tests/test_volume_benchmark.py`. Set `BOCRITIC_KENLM` to a KenLM model's path to include the run with the real model.
+- The tests need no network and no real model: KenLM, the ByT5 spell checker and its service are fakes, and botok's dictionary comes from a copy in `tests/data/botok` (see `tests/conftest.py`).
+- The volume benchmark (a 6-witness, 1M-character volume in under 10 minutes on CPU) is opt-in: `BOCRITIC_BENCHMARK=1 PYTHONPATH=src pytest tests/test_volume_benchmark.py`.
 - The demo matrices are rebuilt with Pydurma, which only the script depends on: `uv run scripts/collate_demos.py`.
 - CI checks formatting with black and isort (120 columns), lints with flake8, type-checks with mypy, and runs the tests.
 - Changing the difference classes or their ranking means bumping `TAXONOMY_VERSION` in `src/bocritic/version.py`.
