@@ -21,16 +21,16 @@ SRC = Path(bocritic.__file__).parent
 CLOSED_TAGS = {
     ResolutionTag(tag)
     for tag in (
-        "rule/abbreviation",
-        "rule/archaic",
-        "rule/variant_spelling",
-        "rule/particle",
-        "rule/sanskrit_majority",
-        "rule/typography",
-        "weighed",
-        "weighed/support_tie",
+        "rule/shorthand_written_out",
+        "rule/modern_spelling",
+        "rule/preferred_spelling",
+        "rule/correct_particle",
+        "rule/sanskrit_most_votes",
+        "rule/punctuation_or_spacing_only",
+        "weighed/clear_winner",
+        "weighed/support_disputed",
         "weighed/low_confidence",
-        "weighed/exact_tie",
+        "weighed/equal_scores",
     )
 }
 

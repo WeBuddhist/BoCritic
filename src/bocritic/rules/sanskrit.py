@@ -1,6 +1,6 @@
 """The Sanskrit rule: Sanskrit transliteration follows the tradition, not Tibetan spelling, so where
 the readings are Sanskrit differences (stacking differences among them) the reading with the most
-votes, one per witness family, is chosen (``rule/sanskrit_majority``). Readings that differ only
+votes, one per witness family, is chosen (``rule/sanskrit_most_votes``). Readings that differ only
 in typography vote together. A tie is left to weighing.
 """
 
@@ -47,7 +47,7 @@ def sanskrit_majority(situation: Situation) -> Resolved | RuleTried | None:
         for group, v in zip(groups, votes)
         if group is not winner
     )
-    return Resolved(chosen, ResolutionTag.RULE_SANSKRIT_MAJORITY, used)
+    return Resolved(chosen, ResolutionTag.RULE_SANSKRIT_MOST_VOTES, used)
 
 
 def _groups(texts: list[str]) -> list[list[int]]:

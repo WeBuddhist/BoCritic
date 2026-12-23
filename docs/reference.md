@@ -1,6 +1,6 @@
 # Reference
 
-The package exports `propose_edition`, `CriticalEdition`, `Models` and `Scorer`. The terms used here are defined in the [glossary](https://github.com/WeBuddhist/BoCritic/blob/main/GLOSSARY.md).
+The package exports `propose_edition`, `CriticalEdition`, `Models`, `Scorer` and `SPELL_CHECKER`. The terms used here are defined in the [glossary](https://github.com/WeBuddhist/BoCritic/blob/main/GLOSSARY.md).
 
 ## `propose_edition(matrix, texts, sigla, models=None) -> CriticalEdition`
 
@@ -18,6 +18,14 @@ Raises `ValueError` when rows differ in width, when the numbers of texts, sigla 
 | Field | Meaning |
 | --- | --- |
 | `kenlm` | A `Scorer`, or the path to a KenLM binary model, loaded memory-mapped. Needs the `models` extra. |
+| `byt5` | The ByT5 spell checker: an object with the `Scorer` methods and `correct(texts)`, or where to load it from (below). |
+| `byt5_endorse` | Also correct every segment, to record endorsements. Much slower; `False` by default, so that ByT5 only scores. |
+
+`byt5` can be given as:
+
+- **A Hugging Face repository**, `repo` or `repo@revision`. `SPELL_CHECKER` is the pinned revision BoCritic was tested with. The token comes from `HF_TOKEN` or a stored login. Needs the `models` extra.
+- **A local copy** of the model repository, or its `ct2-int8` directory. Needs the `models` extra.
+- **The URL of the spell checker service**, with its token in `BOCRITIC_BYT5_TOKEN` if it needs one. Nothing is loaded locally, but the segments being weighed are sent to the service.
 
 ## `Scorer`
 
@@ -39,7 +47,7 @@ class Scorer(Protocol):
 | `base` | The base witness's column (always `0`). |
 | `families` | The witness families found for this run, each a tuple of sigla. |
 | `stamp` | A `VersionStamp`: the `bocritic` and `boortho` versions (with their Git commits when installed from Git), the `taxonomy` version and the `models` used. When it changes, a caller can offer a re-run. |
-| `render()` | The critical text with `[n]` note markers, then the apparatus. Punctuation and formatting differences (`rule/typography`) are left out. |
+| `render()` | The critical text with `[n]` note markers, then the apparatus. Punctuation and formatting differences (`rule/punctuation_or_spacing_only`) are left out. |
 | `to_dict()`, `to_json(**kwargs)` | The edition as plain data. Derived values (`review`, `difference_class`, `abstained`) are written out too. |
 | `from_dict(data)`, `from_json(text)` | Read it back. |
 
@@ -66,31 +74,32 @@ class Scorer(Protocol):
 | `classes` | Its difference classes against the base reading, least substantive first (`()` for the base reading). |
 | `chosen` | Whether it is the proposal. |
 | `support` | Its share of the votes, 0–100: one vote per witness family, split among the family's members. |
-| `score` | For a weighed location, a `ReadingScore`: `support`, `supporters`, `families`, each weigher's `WeigherScore(weigher, score, raw)` (`score` is `None` when the weigher abstained), and `combined`. |
+| `score` | For a weighed location, a `ReadingScore`: `support`, `supporters`, `families`, each weigher's `WeigherScore(weigher, score, raw)` (`score` is `None` when the weigher abstained), `combined`, and `endorsements` (the readings ByT5 corrects into this one, when asked for; shown, not counted). |
 | `difference_class` | Its most substantive class. |
 
 ## Resolution tags
 
 | Tag | How the location was settled | Review |
 | --- | --- | --- |
-| `rule/typography` | A punctuation or formatting difference: the base witness's text, with the typographic conventions applied. | |
-| `rule/abbreviation` | The written-out form over an abbreviation (BoOrtho). | |
-| `rule/archaic` | The modern form over an archaic one (BoOrtho). | |
-| `rule/variant_spelling` | BoOrtho's target among variant spellings. | |
-| `rule/particle` | The only particle BoOrtho's particle rules accept in context. | |
-| `rule/sanskrit_majority` | Among transliterations of the same Sanskrit, the reading with the most family votes. | |
-| `weighed` | A clear lead in support and at least 60% confidence. | |
-| `weighed/support_tie` | Syllable validity and KenLM settled a tie in support. | yes |
+| `rule/punctuation_or_spacing_only` | A punctuation or formatting difference: the base witness's text, with the typographic conventions applied. | |
+| `rule/shorthand_written_out` | The written-out form over an abbreviation (BoOrtho). | |
+| `rule/modern_spelling` | The modern form over an archaic one (BoOrtho). | |
+| `rule/preferred_spelling` | BoOrtho's target among variant spellings. | |
+| `rule/correct_particle` | The only particle BoOrtho's particle rules accept in context. | |
+| `rule/sanskrit_most_votes` | Among transliterations of the same Sanskrit, the reading with the most family votes. | |
+| `weighed/clear_winner` | A clear lead in support and at least 60% confidence. | |
+| `weighed/support_disputed` | The highest combined score, but another reading has at least as much support or at least as many witnesses. | yes |
 | `weighed/low_confidence` | Under 60% confidence. | yes |
-| `weighed/exact_tie` | Equal combined scores: the base witness's reading is kept. | yes |
+| `weighed/equal_scores` | Equal combined scores: the base witness's reading is kept. | yes |
 
 A rule chooses only a reading some witness has, and only when every other reading is explained by the rule pointing to it. A rule beats support: a modern form in 1 witness beats an archaic form in 5. The note shows the support, so the reviewer can overrule it.
 
-Weighing scores each reading as `support × mean(validity, kenlm) / 100`, leaving out a weigher that abstains:
+Weighing scores each reading as `support × mean(validity, kenlm, byt5) / 100`, leaving out a weigher that abstains or whose model is not given:
 
 - **support**: the reading's share of the family votes, 0–100.
 - **validity**: 100 for well-formed syllables, falling to 70 when all are invalid; it abstains on an omission.
-- **kenlm**: the reading's fluency in its segment. The best reading gets 100, and the others lose a factor of 10 per unit of log10 probability per syllable behind it.
+- **kenlm**: the reading's fluency in its segment. The best reading gets 100, and the others lose a factor of 10 per unit of log10 probability per syllable behind it. It abstains on an omission.
+- **byt5**: how likely the spell checker is to leave the segment unchanged with the reading in place, scaled like KenLM but not per syllable. It abstains on an omission and on a segment it cannot read (over 380 bytes in Wylie, or not the same after conversion to Wylie and back).
 
 Confidence is the chosen reading's share of the combined scores.
 
@@ -121,7 +130,7 @@ These are applied to the whole critical text:
 
 ## Timing
 
-`bocritic.timing.stopwatch()` times the stages of the runs inside it (`models`, `reading`, `classification`, `families`, `rules`, `weighing`, `validity`, `kenlm`, `edition`):
+`bocritic.timing.stopwatch()` times the stages of the runs inside it (`models`, `reading`, `classification`, `families`, `rules`, `weighing`, `validity`, `kenlm`, `byt5`, `edition`):
 
 ```python
 from bocritic.timing import stopwatch

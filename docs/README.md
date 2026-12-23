@@ -8,7 +8,7 @@ BoCritic turns a collated edition of a Tibetan text into a proposed critical edi
 - **Input**: [Pydurma](https://github.com/buda-base/pydurma)'s post-processed token matrix, with each witness's original text and siglum, base witness first.
 - **Output**: a `CriticalEdition`: the base text with every proposal applied, and a note at each variant location with all the readings, their witnesses and difference classes, the resolution tag, and the rule or score breakdown behind the proposal.
 
-Proposals come from orthography rules ([BoOrtho](https://github.com/WeBuddhist/BoOrtho)'s lexicons and particle rules, the Sanskrit family majority, the edition's typographic conventions) where a rule can choose, and from weighing everywhere else: family support × syllable validity, and KenLM fluency in context when a model is given. BoCritic only proposes readings some witness has, and every weighed proposal is tagged with how sure it was, so a reviewer can start with the doubtful ones.
+Proposals come from orthography rules ([BoOrtho](https://github.com/WeBuddhist/BoOrtho)'s lexicons and particle rules, the Sanskrit family majority, the edition's typographic conventions) where a rule can choose, and from weighing everywhere else: family support × syllable validity, and fluency in context (KenLM, the ByT5 spell checker or both) when a model is given. BoCritic only proposes readings some witness has, and every weighed proposal is tagged with how sure it was, so a reviewer can start with the doubtful ones.
 
 BoCritic does not collate (Pydurma does) and does not store or review decisions (pydurma-ui does).
 

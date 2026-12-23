@@ -20,7 +20,7 @@ print(edition.render())
 ```text
 ཀ་ཁ་[1]ག།
 
-[1] ཁ་] A C; ཅ་ B (weighed, 67%)
+[1] ཁ་] A C; ཅ་ B (weighed/clear_winner, 67%)
     ཁ་ support 67 × validity 100 = 67; ཅ་ support 33 × validity 100 = 33
 ```
 
@@ -42,14 +42,14 @@ What BoCritic makes of them, from the golden summaries (`summary.json`):
 | --- | ---: | ---: | ---: |
 | Variant locations | 661 | 312 | 3,165 |
 | Witness families | 4 | 3 | 3 |
-| `rule/typography` | 357 | 223 | 2,539 |
-| `rule/variant_spelling` | | | 5 |
-| `rule/particle` | 1 | | 6 |
-| `rule/sanskrit_majority` | 21 | 1 | 10 |
-| `weighed` | 180 | 24 | 297 |
-| `weighed/support_tie` (review) | 18 | 20 | 8 |
+| `rule/punctuation_or_spacing_only` | 357 | 223 | 2,539 |
+| `rule/preferred_spelling` | | | 5 |
+| `rule/correct_particle` | 1 | | 6 |
+| `rule/sanskrit_most_votes` | 21 | 1 | 10 |
+| `weighed/clear_winner` | 180 | 24 | 297 |
+| `weighed/support_disputed` (review) | 18 | 20 | 8 |
 | `weighed/low_confidence` (review) | 61 | 35 | 252 |
-| `weighed/exact_tie` (review) | 23 | 9 | 48 |
+| `weighed/equal_scores` (review) | 23 | 9 | 48 |
 
 Most variant locations are punctuation and formatting. Of the rest, a reviewer is pointed first to the tied and low-confidence weighings.
 

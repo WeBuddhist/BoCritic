@@ -21,7 +21,7 @@ def test_a_shad_in_one_witness_only_is_a_punctuation_difference_and_keeps_the_ba
 
     assert edition.text == "ཀ་ཁ ག།"
     [note] = edition.notes
-    assert note.tag == "rule/typography"
+    assert note.tag == "rule/punctuation_or_spacing_only"
     assert not note.review
     assert note.weighing is None
     assert readings(note) == [("", ("A",), (), True), ("།", ("B", "C"), ("punctuation",), False)]
@@ -39,7 +39,7 @@ def test_a_line_break_in_one_witness_only_is_a_formatting_difference_and_keeps_t
 
     assert edition.text == "ཀ་ཁ་ག།"
     [note] = edition.notes
-    assert note.tag == "rule/typography"
+    assert note.tag == "rule/punctuation_or_spacing_only"
     assert readings(note) == [("ཁ་", ("A",), (), True), ("ཁ་\n", ("B", "C"), ("whitespace_linebreak",), False)]
 
 
@@ -54,7 +54,7 @@ def test_a_shad_for_a_tsheg_in_one_witness_only_is_a_punctuation_difference():
 
     assert edition.text == "ཀ་ཁ་ག།"
     [note] = edition.notes
-    assert note.tag == "rule/typography"
+    assert note.tag == "rule/punctuation_or_spacing_only"
     assert readings(note) == [("ཁ་", ("A",), (), True), ("ཁ། ", ("B", "C"), ("tsheg_merge_split",), False)]
 
 
@@ -66,7 +66,7 @@ def test_a_head_mark_in_one_witness_only_is_a_punctuation_difference():
 
     [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
 
-    assert note.tag == "rule/typography"
+    assert note.tag == "rule/punctuation_or_spacing_only"
     assert readings(note) == [("༄༅། །", ("A", "C"), (), True), ("༄། །", ("B",), ("yig_mgo",), False)]
 
 
@@ -79,7 +79,7 @@ def test_a_verse_line_closed_by_abbreviation_mark_or_by_shad_is_a_punctuation_di
 
     [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
 
-    assert note.tag == "rule/typography"
+    assert note.tag == "rule/punctuation_or_spacing_only"
     assert readings(note) == [("༴ ", ("A",), (), True), ("། ", ("B", "C"), ("punctuation",), False)]
 
 
@@ -94,7 +94,7 @@ def test_a_non_breaking_tsheg_for_a_tsheg_is_a_punctuation_difference():
 
     assert edition.text == "ཀ་ཁ་ག།"
     [note] = edition.notes
-    assert note.tag == "rule/typography"
+    assert note.tag == "rule/punctuation_or_spacing_only"
     assert readings(note) == [("ཁ་", ("A",), (), True), ("ཁ༌", ("B", "C"), ("graphical_unicode",), False)]
 
 
@@ -107,7 +107,7 @@ def test_a_double_shad_with_and_without_a_space_is_a_formatting_difference():
 
     [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
 
-    assert note.tag == "rule/typography"
+    assert note.tag == "rule/punctuation_or_spacing_only"
     assert readings(note) == [("ཁ། །", ("A",), (), True), ("ཁ།།", ("B", "C"), ("whitespace_linebreak",), False)]
 
 
@@ -183,7 +183,7 @@ def test_one_tsheg_and_one_shad_form_are_set_and_notes_after_them_still_point_at
     edition = propose_edition(matrix, texts, ["A", "B", "C"])
 
     assert edition.text == "ཀ་ཁ་ག། །ཆ་ཇ།"
-    assert [n.tag for n in edition.notes] == ["rule/typography", "weighed"]
+    assert [n.tag for n in edition.notes] == ["rule/punctuation_or_spacing_only", "weighed/clear_winner"]
     assert spans(edition) == ["ཁ་", "ཆ་"]
     assert edition.notes[0].readings[0].text == "ཁ༌"  # the readings stay as the witnesses write them
 
@@ -202,9 +202,13 @@ def test_the_plain_rendering_leaves_typography_notes_out_and_the_json_keeps_them
     assert edition.render() == (
         "ཀ་ཁ་ག་ཆ་[1]ཇ།\n"
         "\n"
-        "[1] ཆ་] B C; ཅ་ A (weighed, 67%)\n"
+        "[1] ཆ་] B C; ཅ་ A (weighed/clear_winner, 67%)\n"
         "    ཆ་ support 67 × validity 100 = 67; ཅ་ support 33 × validity 100 = 33\n"
     )
     notes = json.loads(edition.to_json())["notes"]
-    assert [n["tag"] for n in notes] == ["rule/typography", "weighed", "rule/typography"]
+    assert [n["tag"] for n in notes] == [
+        "rule/punctuation_or_spacing_only",
+        "weighed/clear_winner",
+        "rule/punctuation_or_spacing_only",
+    ]
     assert [r["classes"] for r in notes[0]["readings"]] == [[], ["tsheg_merge_split"]]

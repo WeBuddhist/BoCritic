@@ -135,7 +135,7 @@ def _weigh(
 
 def _tag(scores: list[ReadingScore], key: list[float], chosen: int, confidence: float) -> ResolutionTag:
     if key.count(key[chosen]) > 1:
-        return ResolutionTag.WEIGHED_EXACT_TIE
+        return ResolutionTag.WEIGHED_EQUAL_SCORES
     # A clear lead is a lead in family support and in witnesses: any rival with as much of
     # either makes it a tie in support.
     lead = scores[chosen]
@@ -144,7 +144,7 @@ def _tag(scores: list[ReadingScore], key: list[float], chosen: int, confidence: 
         for i, s in enumerate(scores)
         if i != chosen
     ):
-        return ResolutionTag.WEIGHED_SUPPORT_TIE
+        return ResolutionTag.WEIGHED_SUPPORT_DISPUTED
     if confidence < MIN_CONFIDENCE:
         return ResolutionTag.WEIGHED_LOW_CONFIDENCE
-    return ResolutionTag.WEIGHED
+    return ResolutionTag.WEIGHED_CLEAR_WINNER

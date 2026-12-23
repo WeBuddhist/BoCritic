@@ -21,7 +21,7 @@ def test_the_sanskrit_reading_of_the_majority_is_chosen_and_classed_as_sanskrit(
 
     assert edition.text == "སློབ་དཔོན་པདྨ་འབྱུང་གནས།"
     [note] = edition.notes
-    assert note.tag == "rule/sanskrit_majority"
+    assert note.tag == "rule/sanskrit_most_votes"
     assert not note.review
     assert note.difference_class == "sanskrit"
     assert [(r.text, r.chosen) for r in note.readings] == [("པད་མ་", False), ("པདྨ་", True)]
@@ -46,7 +46,7 @@ def test_three_copies_of_one_print_are_one_vote_against_two_independent_manuscri
     assert edition.families == (("M1",), ("P1", "P2", "P3"), ("M2",))
     note = edition.notes[-1]
     # three witnesses against two, but one family against two: not a support tie
-    assert note.tag == "rule/sanskrit_majority"
+    assert note.tag == "rule/sanskrit_most_votes"
     assert not note.review
     assert [(r.text, r.sigla, round(r.support, 2), r.chosen) for r in note.readings] == [
         ("པདྨ་", ("M1", "M2"), 66.67, True),
@@ -93,7 +93,7 @@ def test_a_stacking_difference_botok_does_not_mark_is_settled_by_the_same_rule()
 
     [note] = edition.notes
     assert classes(note) == [("བཛ་ར་", ()), ("བཛྲ་", ("stacking",))]
-    assert note.tag == "rule/sanskrit_majority"
+    assert note.tag == "rule/sanskrit_most_votes"
     assert edition.text == "རྡོ་རྗེ་བཛྲ་ཡིན།"
 
 
@@ -106,7 +106,7 @@ def test_readings_that_differ_only_in_punctuation_vote_together():
 
     [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
 
-    assert note.tag == "rule/sanskrit_majority"
+    assert note.tag == "rule/sanskrit_most_votes"
     assert [(r.text, r.chosen) for r in note.readings] == [("པདྨ་", True), ("པད་མ་", False), ("པདྨ།", False)]
     assert note.rules_used == (RuleUse("sanskrit_majority", "family votes 2 to 1", "པད་མ", "པདྨ"),)
 
@@ -122,7 +122,7 @@ def test_a_contraction_botok_marks_as_sanskrit_for_its_anusvara_is_not_a_sanskri
 
     [note] = edition.notes
     assert classes(note) == [("ཐཾད་", ()), ("ཐམས་ཅད་", ("abbreviation",))]
-    assert note.tag == "rule/abbreviation"
+    assert note.tag == "rule/shorthand_written_out"
     assert edition.text == "ཆོས་ཐམས་ཅད་བདེན།"
 
 

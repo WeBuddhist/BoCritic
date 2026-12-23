@@ -60,7 +60,7 @@ def particle(situation: Situation) -> Resolved | RuleTried | None:
     if any(_keys(_swapped(placed[q], edits[q])) != target for q in range(len(placed)) if q != chosen):
         return _tried(UNATTESTED, edits)
     used = dict.fromkeys(RuleUse("particle", e.group, e.found, e.expected) for es in edits for e in es)
-    return Resolved(chosen, ResolutionTag.RULE_PARTICLE, tuple(used))
+    return Resolved(chosen, ResolutionTag.RULE_CORRECT_PARTICLE, tuple(used))
 
 
 def _tried(reason: str, edits: list[tuple[_Edit, ...]]) -> RuleTried:

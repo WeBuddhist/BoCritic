@@ -146,10 +146,10 @@ def test_rule_resolutions_count_on_both_sides_and_punctuation_differences_keep_t
     edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=lm))
 
     assert [n.tag for n in edition.notes] == [
-        "weighed/support_tie",
-        "rule/archaic",
-        "weighed/support_tie",
-        "rule/typography",
+        "weighed/support_disputed",
+        "rule/modern_spelling",
+        "weighed/support_disputed",
+        "rule/punctuation_or_spacing_only",
     ]
     assert lm.contexts == [
         "ཀ་ཏ་ཁ་མེད་པ་",

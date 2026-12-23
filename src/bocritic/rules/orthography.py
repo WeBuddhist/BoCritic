@@ -17,9 +17,9 @@ from ..taxonomy import most_substantive
 from .core import MIXED, Resolved, Situation
 
 TAGS = {
-    "abbreviation": ResolutionTag.RULE_ABBREVIATION,
-    "archaic": ResolutionTag.RULE_ARCHAIC,
-    "variant_spelling": ResolutionTag.RULE_VARIANT_SPELLING,
+    "abbreviation": ResolutionTag.RULE_SHORTHAND_WRITTEN_OUT,
+    "archaic": ResolutionTag.RULE_MODERN_SPELLING,
+    "variant_spelling": ResolutionTag.RULE_PREFERRED_SPELLING,
 }
 # What each rule prefers, for a note saying no witness has it.
 PREFERRED = {"abbreviation": "written-out form", "archaic": "modern form", "variant_spelling": "target spelling"}

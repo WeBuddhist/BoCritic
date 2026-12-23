@@ -28,7 +28,7 @@ Given Pydurma's aligned token matrix and the witnesses' original texts, base wit
 2. **Classifies each reading** against the base witness's reading, from one closed, ranked taxonomy: punctuation and formatting, OCR and scribal errors, abbreviations, archaic forms, variant spellings, homophones, particle allomorphs, case marker changes, Sanskrit transliterations, insertions, deletions and more. The orthography lexicons come from [BoOrtho](https://github.com/WeBuddhist/BoOrtho), and Sanskrit is spotted with [botok](https://github.com/OpenPecha/botok).
 3. **Groups the witnesses into families**: witnesses that agree so often that they are copies of one exemplar, and so count as one vote.
 4. **Resolves by rule** where an orthography rule prefers one of the readings some witness has: the written-out form over an abbreviation, the modern form over an archaic one, BoOrtho's spelling among variant spellings, the only particle that BoOrtho's particle rules accept in context, and the family majority among Sanskrit transliterations. Punctuation and formatting follow the edition's typographic conventions.
-5. **Weighs every other location**: the reading with the highest combined score of family support × syllable validity (and KenLM fluency in context, when a model is given) is proposed. Weighing always decides, and its tag says how sure it was, so the doubtful cases can be reviewed first.
+5. **Weighs every other location**: the reading with the highest combined score of family support × syllable validity (and fluency in context, by KenLM, the ByT5 spell checker or both, when they are given) is proposed. Weighing always decides, and its tag says how sure it was, so the doubtful cases can be reviewed first.
 6. **Returns a `CriticalEdition`**: the base text with every proposal applied, and a note at each variant location with all the readings, their witnesses and classes, the resolution tag, the rule or score breakdown behind it, and a version stamp. It renders as plain text with an apparatus, or round-trips through JSON.
 
 BoCritic only ever proposes a reading that some witness has; an editor's own reading is the reviewer's call. Collation is Pydurma's job, and storing and reviewing decisions is pydurma-ui's.
@@ -45,18 +45,21 @@ BoCritic needs Python 3.12 or later. It installs BoOrtho and bophono from pinned
 pip install "bocritic @ git+https://github.com/WeBuddhist/BoCritic.git"
 ```
 
-To weigh with a KenLM language model too, install the `models` extra:
+To weigh with language models too (KenLM, the ByT5 spell checker or both), install the `models` extra:
 
 ```bash
 pip install "bocritic[models] @ git+https://github.com/WeBuddhist/BoCritic.git"
 ```
 
-You also need a KenLM binary model of Tibetan syllables, such as pydurma-ui's `BoKenlm-syl-wholeskt.q8.binary`. Without one, weighing runs on support and syllable validity alone.
+Each model is optional; without any, weighing runs on support and syllable validity alone.
+
+- **KenLM** needs a binary model of Tibetan syllables, such as pydurma-ui's `BoKenlm-syl-wholeskt.q8.binary`.
+- **ByT5** is BDRC's spell checker, `BDRC/Bo-Spell-Checker` on Hugging Face. BoCritic downloads it, loads a local copy, or calls it as a service by URL (which needs no `models` extra, but sends the segments being weighed to that service).
 
 ## Use
 
 ```python
-from bocritic import Models, propose_edition
+from bocritic import SPELL_CHECKER, Models, propose_edition
 
 # matrix: Pydurma's post-processed token matrix, one row per aligned position and one
 #         (start, end, position_increment, normalized_string) cell, or None, per witness
@@ -64,8 +67,8 @@ from bocritic import Models, propose_edition
 # sigla:  each witness's siglum, in the same order
 edition = propose_edition(matrix, texts, sigla)
 
-# or, with a language model:
-edition = propose_edition(matrix, texts, sigla, Models(kenlm="BoKenlm-syl-wholeskt.q8.binary"))
+# or, with language models (either or both):
+edition = propose_edition(matrix, texts, sigla, Models(kenlm="BoKenlm-syl-wholeskt.q8.binary", byt5=SPELL_CHECKER))
 
 print(edition.render())             # the critical text with note markers, then the apparatus
 for note in edition.notes:
@@ -80,7 +83,7 @@ For three witnesses where B alone has ཅ་ for ཁ་, `edition.render()` give
 ```text
 ཀ་ཁ་[1]ག།
 
-[1] ཁ་] A C; ཅ་ B (weighed, 67%)
+[1] ཁ་] A C; ཅ་ B (weighed/clear_winner, 67%)
     ཁ་ support 67 × validity 100 = 67; ཅ་ support 33 × validity 100 = 33
 ```
 

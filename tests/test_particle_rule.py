@@ -15,7 +15,7 @@ def test_the_genitive_that_fits_the_suffix_before_it_beats_the_wrong_allomorph_i
 
     assert edition.text == "ཆོས་ཀྱི་རྒྱལ་པོ།"
     [note] = edition.notes
-    assert note.tag == "rule/particle"
+    assert note.tag == "rule/correct_particle"
     assert [(r.text, r.classes, r.chosen) for r in note.readings] == [
         ("གྱི་", (), False),
         ("ཀྱི་", ("case_marker/allomorph",), True),
@@ -83,7 +83,7 @@ def test_the_particle_is_judged_after_the_base_witness_s_word_before_it():
 
     assert edition.text == "གསེར་གྱི་རི་བོ།"
     [note] = edition.notes
-    assert note.tag == "rule/particle"
+    assert note.tag == "rule/correct_particle"
     assert note.rules_used == (RuleUse("particle", "genitive", "ཀྱི", "གྱི"),)
 
 
@@ -94,7 +94,7 @@ def test_every_other_reading_swapped_to_the_one_that_fits_is_named_in_the_note()
 
     assert edition.text == "ཆོས་ཀྱི་རྒྱལ་པོ།"
     [note] = edition.notes
-    assert note.tag == "rule/particle"
+    assert note.tag == "rule/correct_particle"
     assert note.rules_used == (
         RuleUse("particle", "genitive", "གི", "ཀྱི"),
         RuleUse("particle", "genitive", "གྱི", "ཀྱི"),
