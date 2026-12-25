@@ -6,11 +6,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .byt5_scorer import ByT5Weigher
-from .classify import classify
+from .classification import classify_all
 from .edition import apply_proposals
 from .families import Families, group_families
 from .kenlm_scorer import KenlmWeigher
-from .lexicons import Lexicons
 from .reader import Cell, VariantLocation, read_locations, validate
 from .result import (
     CriticalEdition,
@@ -24,11 +23,9 @@ from .result import (
     Weighing,
 )
 from .rules import Resolved, Situation, resolve
-from .sanskrit_detection import sanskrit_classes
 from .scheduler import InSegment, weigh_left_to_right
 from .scoring import Models, Scorer, load
 from .segments import Segments
-from .taxonomy import ranked, typography_only
 from .timing import stage
 from .validity import ValidityWeigher
 from .version import TAXONOMY_VERSION, package_version
@@ -60,16 +57,11 @@ def propose_edition(
     with stage("reading"):
         locations = read_locations(matrix, texts)
         segments = Segments(texts[0])
-        around = [_around(location, segments) for location in locations]
+        around = [segments.context(*location.base_span) for location in locations]
     with stage("classification"):
-        surface = [_surface_classes(location) for location in locations]
-        lexicons = Lexicons(
-            (left, reading.text, right)
-            for location, (left, right), cs in zip(locations, around, surface)
-            if not typography_only(cs)
-            for reading in location.readings
+        classes, lexicons = classify_all(
+            [(left, [r.text for r in location.readings], right) for location, (left, right) in zip(locations, around)]
         )
-        classes = [_classes(location, cs, lexicons, *lr) for location, cs, lr in zip(locations, surface, around)]
     with stage("families"):
         families = group_families(locations, classes, len(sigla))
     situations = [
@@ -140,40 +132,6 @@ class _Settled:
     scores: tuple[ReadingScore, ...] = ()
     used: tuple[RuleUse, ...] = ()
     tried: tuple[RuleTried, ...] = ()
-
-
-def _around(location: VariantLocation, segments: Segments) -> tuple[str, str]:
-    """The base witness's segment around a location: the text before it and after it."""
-    start, end = location.base_span
-    segment_start, segment_end = segments.around(start, end)
-    return segments.text[segment_start:start], segments.text[end:segment_end]
-
-
-def _surface_classes(location: VariantLocation) -> list[tuple[str, ...]]:
-    """Each reading's classes against the base witness's reading, by the classifier alone."""
-    base = location.readings[0].text
-    return [classify(base, reading.text) for reading in location.readings]
-
-
-def _classes(
-    location: VariantLocation, classes: list[tuple[str, ...]], lexicons: Lexicons, left: str, right: str
-) -> list[tuple[str, ...]]:
-    """The classifier's classes, with BoOrtho's where it maps one reading's word onto the base's or
-    the base's onto the reading's: BoOrtho's alone (and typography) when that explains the whole
-    difference, added to the classifier's when something else differs too; and ``sanskrit`` for
-    different transliterations of the same Sanskrit."""
-    if typography_only(classes):
-        return classes
-    base = location.readings[0].text
-    out = [classes[0]]
-    for reading, cs in zip(location.readings[1:], classes[1:]):
-        relation = lexicons.relation(left, base, reading.text, right)
-        if relation.kinds and relation.explained:
-            cs = ranked(relation.kinds | set(relation.typography))
-        elif relation.kinds:
-            cs = ranked({*cs, *relation.kinds})
-        out.append(sanskrit_classes(left, base, reading.text, right, cs))
-    return out
 
 
 def _settle(

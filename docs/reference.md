@@ -1,6 +1,6 @@
 # Reference
 
-The package exports `propose_edition`, `CriticalEdition`, `Models`, `Scorer` and `SPELL_CHECKER`. The terms used here are defined in the [glossary](https://github.com/WeBuddhist/BoCritic/blob/main/GLOSSARY.md).
+The package exports `propose_edition`, `classify_readings`, `CriticalEdition`, `Models`, `Scorer`, `SPELL_CHECKER`, `SpellCheckerUnavailable`, `CLASSES` (every difference class with its group, least substantive first) and `TAXONOMY_VERSION`. The terms used here are defined in the [glossary](https://github.com/WeBuddhist/BoCritic/blob/main/GLOSSARY.md).
 
 ## `propose_edition(matrix, texts, sigla, models=None) -> CriticalEdition`
 
@@ -12,6 +12,12 @@ The package exports `propose_edition`, `CriticalEdition`, `Models`, `Scorer` and
 | `models` | `Models \| None` | The language models to weigh with. Without them, weighing runs on support and syllable validity. |
 
 Raises `ValueError` when rows differ in width, when the numbers of texts, sigla and columns differ, or when a cell falls outside its witness's text.
+
+## `classify_readings(base_text, locations) -> list[list[tuple[str, ...]]]`
+
+The difference classes a run would give, without a run: for a caller that joins or splits locations, or rewrites readings, afterwards. Each location is `((start, end), readings)`: its span in the base witness's text and its readings, the base witness's first. The result has one list per location and one tuple of classes per reading, least substantive first (`()` for a reading that is the same as the base's).
+
+Pass every location in one call: BoOrtho's lexicons are read again on each. Raises `ValueError` for a span outside the text or a location without readings.
 
 ## `Models`
 
@@ -25,7 +31,7 @@ Raises `ValueError` when rows differ in width, when the numbers of texts, sigla 
 
 - **A Hugging Face repository**, `repo` or `repo@revision`. `SPELL_CHECKER` is the pinned revision BoCritic was tested with. The token comes from `HF_TOKEN` or a stored login. Needs the `models` extra.
 - **A local copy** of the model repository, or its `ct2-int8` directory. Needs the `models` extra.
-- **The URL of the spell checker service**, with its token in `BOCRITIC_BYT5_TOKEN` if it needs one. Nothing is loaded locally, but the segments being weighed are sent to the service.
+- **The URL of the spell checker service**, with its token in `BOCRITIC_BYT5_TOKEN` if it needs one. Nothing is loaded locally, but the segments being weighed are sent to the service. A request that fails is tried three times, up to 2 minutes each; then the run raises `SpellCheckerUnavailable`, and the caller can run again without `byt5`. A request the service refuses (a wrong token) is not tried again.
 
 ## `Scorer`
 

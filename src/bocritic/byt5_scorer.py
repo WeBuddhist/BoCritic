@@ -8,10 +8,15 @@ with another reading in place, it endorses that reading.
 
 from __future__ import annotations
 
+import http.client
+import json
 import math
 import os
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence, TypeVar
 
 from .result import WeigherScore
 from .scoring import SpellChecker
@@ -28,6 +33,7 @@ _CT2 = "ct2-int8"  # the CTranslate2 int8 conversion in the model repository
 _EOS = "</s>"
 _MARKS = "་། \t\r\n"  # set aside at either end of a segment, as the model card does
 _BATCH = 32
+_T = TypeVar("_T")
 
 
 class ByT5Scorer:
@@ -122,26 +128,48 @@ class ByT5Scorer:
         return out
 
 
+class SpellCheckerUnavailable(RuntimeError):
+    """The spell checker service did not answer, after every attempt."""
+
+
 class RemoteByT5Scorer:
     """The spell checker as a service (the ``/score`` route of the ``tispell-byt5`` app on Modal,
     from BoSpell-web): the same model's scores, computed elsewhere, so no model is loaded here.
 
     ``POST <url>/score`` (and ``<url>/correct``, for endorsements, where the service has it) with
     ``{"texts": [...]}``; the bearer token, if the service needs one, comes from ``BOCRITIC_BYT5_TOKEN``.
+
+    A request is tried ``attempts`` times, waiting up to ``timeout`` seconds each time, before
+    ``SpellCheckerUnavailable`` is raised. A request the service refuses (a wrong token, an unknown
+    route) is not tried again.
     """
 
     _PER_REQUEST = 256
+    _PAUSE = 2.0  # seconds before the second attempt, doubled before each one after
 
-    def __init__(self, url: str, token: str | None = None, timeout: float = 300.0) -> None:
+    def __init__(self, url: str, token: str | None = None, timeout: float = 120.0, attempts: int = 3) -> None:
         self.url = url.rstrip("/")
         self.token = os.environ.get("BOCRITIC_BYT5_TOKEN", "") if token is None else token
         self.timeout = timeout
-        self.model = self._post("health", None)["model"]
+        self.attempts = attempts
+        self.model = self._request("health", None, lambda body: str(body["model"]))
 
-    def _post(self, route: str, texts: Sequence[str] | None) -> dict:
-        import json
-        import urllib.request
+    def _request(self, route: str, texts: Sequence[str] | None, read: Callable[[Any], _T]) -> _T:
+        """What ``read`` takes from the answer; an answer it cannot read is a failed attempt."""
+        for attempt in range(1, self.attempts + 1):
+            try:
+                return read(self._send(route, texts))
+            except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as error:
+                refused = isinstance(error, urllib.error.HTTPError) and _is_refusal(error.code)
+                if refused or attempt == self.attempts:
+                    tried = f"{attempt} attempt{'s' if attempt > 1 else ''}"
+                    raise SpellCheckerUnavailable(
+                        f"the spell checker service failed at /{route} after {tried}: {error}"
+                    ) from error
+                time.sleep(self._PAUSE * 2 ** (attempt - 1))
+        raise ValueError("attempts must be at least 1")
 
+    def _send(self, route: str, texts: Sequence[str] | None) -> Any:
         headers = {"Content-Type": "application/json"}
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
@@ -153,7 +181,14 @@ class RemoteByT5Scorer:
     def _batched(self, route: str, key: str, texts: Sequence[str]) -> list:
         out: list = []
         for i in range(0, len(texts), self._PER_REQUEST):
-            out += self._post(route, texts[i : i + self._PER_REQUEST])[key]
+            batch = texts[i : i + self._PER_REQUEST]
+
+            def results(body: Any, expected: int = len(batch)) -> list:
+                if len(body[key]) != expected:
+                    raise ValueError(f"{len(body[key])} results for {expected} texts")
+                return body[key]
+
+            out += self._request(route, batch, results)
         return out
 
     def score(self, texts: Sequence[str]) -> list[float | None]:
@@ -161,6 +196,12 @@ class RemoteByT5Scorer:
 
     def correct(self, texts: Sequence[str]) -> list[str | None]:
         return self._batched("correct", "corrected", texts)
+
+
+def _is_refusal(status: int) -> bool:
+    """Whether the service will refuse the same request again: a client error other than a timeout
+    (408) or too many requests (429)."""
+    return 400 <= status < 500 and status not in (408, 429)
 
 
 def _local_name(path: Path) -> str:

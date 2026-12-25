@@ -46,5 +46,10 @@ class Segments:
         last = self._index(end - 1) if end > start else first
         return self.spans[first][0], self.spans[last][1]
 
+    def context(self, start: int, end: int) -> tuple[str, str]:
+        """The text of those segments before ``text[start:end]`` and after it."""
+        segment_start, segment_end = self.around(start, end)
+        return self.text[segment_start:start], self.text[end:segment_end]
+
     def _index(self, offset: int) -> int:
         return min(bisect_right(self._ends, offset), len(self.spans) - 1)

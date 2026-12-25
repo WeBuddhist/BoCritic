@@ -1,8 +1,21 @@
 """BoCritic: a proposed critical edition of a Tibetan text from a Pydurma collation."""
 
-from .byt5_scorer import SPELL_CHECKER
+from .byt5_scorer import SPELL_CHECKER, SpellCheckerUnavailable
+from .classification import classify_readings
 from .propose import propose_edition
 from .result import CriticalEdition
 from .scoring import Models, Scorer
+from .taxonomy import CLASSES
+from .version import TAXONOMY_VERSION
 
-__all__ = ["propose_edition", "CriticalEdition", "Models", "Scorer", "SPELL_CHECKER"]
+__all__ = [
+    "propose_edition",
+    "classify_readings",
+    "CriticalEdition",
+    "Models",
+    "Scorer",
+    "SPELL_CHECKER",
+    "SpellCheckerUnavailable",
+    "CLASSES",
+    "TAXONOMY_VERSION",
+]
