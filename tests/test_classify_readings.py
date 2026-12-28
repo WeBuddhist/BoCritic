@@ -1,8 +1,19 @@
 """Classification on its own gives the classes a run gives, on a collation or on any locations and readings."""
 
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
-from bocritic import Collation, Difference, WordLists, classify_collation, classify_readings, propose_edition
+from bocritic import (
+    Collation,
+    Difference,
+    WordLists,
+    classify_collation,
+    classify_readings,
+    lexicons,
+    propose_edition,
+    sanskrit_detection,
+)
 
 from .collation import collation
 from .demos import DEMOS, load_demo
@@ -107,3 +118,17 @@ def test_no_locations_have_no_classes():
 def test_a_location_that_cannot_be_right_is_refused(location):
     with pytest.raises(ValueError, match="location"):
         classify_readings("ཀ་", [location])
+
+
+def test_threads_can_classify_at_once():
+    words = ["པདྨ་", "ཨིནྡྲ་", "ཐཾད་", "ཤཱནྟིར་", "བྱེད་", "རྫུས་"]
+    texts = [f"ཀུན་{a}{b}ལ་" for a in words for b in words]
+
+    def one(text):
+        return classify_readings(text, [((4, len(text) - 2), [text[4:-2], "པད་མ་"])])
+
+    expected = [one(text) for text in texts]
+    for cached in (sanskrit_detection._words, lexicons._words_alone):
+        cached.cache_clear()
+    with ThreadPoolExecutor(8) as pool:
+        assert list(pool.map(one, texts)) == expected

@@ -20,8 +20,6 @@ caller can give its own (``WordLists``), and ``classification.py`` adds what BoO
 
 from __future__ import annotations
 
-import contextlib
-import io
 import re
 from collections import Counter
 from collections.abc import Callable, Iterable
@@ -39,6 +37,7 @@ from .tibetan import is_valid_syllable
 from .unicode import graphical
 from .verbs import same_verb, transitivity_pair
 from .word_lists import NO_LISTS, WordLists
+from .words import quietly
 
 # Longer readings (in characters) are not compared letter by letter: the time it takes is quadratic.
 MAX_LETTER_COMPARISON = 5000
@@ -159,13 +158,13 @@ def _unstack(s: str) -> str:
     return "".join(chr(ord(c) - 0x50) if "ྐ" <= c <= "ྼ" else c for c in s)
 
 
-def _stacking(a: list[str], b: list[str]) -> bool:
+def is_stacking(a: list[str], b: list[str]) -> bool:
     """Same letters, stacked in one syllable on one side and split (or unstacked) on the other,
     where a stacked syllable is not valid Tibetan (Sanskrit; a subjoined ྶ suffix is an abbreviation)."""
     ja, jb = "".join(a), "".join(b)
     if not a or not b or _unstack(ja) != _unstack(jb) or ja.replace("ྶ", "ས") == jb.replace("ྶ", "ས"):
         return False
-    return not all(_native(s) for s in a + b)
+    return not all(is_native(s) for s in a + b)
 
 
 _LONG_VOWEL = re.compile("ཱ")
@@ -176,7 +175,7 @@ _STRAY = re.compile("(?:^|[\\s་-༔])[ཱ-྇ྍ-ྼ]")
 def _vowel_length(a: list[str], b: list[str]) -> bool:
     """Sanskrit with a long vowel (ཱ) written short on one side: ཤཱནྟིར / ཤནྟིར."""
     ja, jb = "".join(a), "".join(b)
-    return ja != jb and _LONG_VOWEL.sub("", ja) == _LONG_VOWEL.sub("", jb) and not all(_native(s) for s in a + b)
+    return ja != jb and _LONG_VOWEL.sub("", ja) == _LONG_VOWEL.sub("", jb) and not all(is_native(s) for s in a + b)
 
 
 def _stacked_form(a: list[str], b: list[str]) -> str:
@@ -187,7 +186,7 @@ def _stacked_form(a: list[str], b: list[str]) -> str:
     return "stacked" if subjoined[1] > subjoined[0] else "split"
 
 
-def _native(s: str) -> bool:
+def is_native(s: str) -> bool:
     """Valid Tibetan, also once an attached particle is removed (པདྨར is valid, པདྨ is not)."""
     stems = attached_stems(s)
     return is_valid_syllable(s) and (not stems or any(is_valid_syllable(x) for x in stems))
@@ -220,7 +219,7 @@ def _abbreviation(a: list[str], b: list[str], how: _Settings) -> bool:
     if (
         len(shorter) < len(longer)
         and _collapse_junction(ja) == _collapse_junction(jb)
-        and not all(_native(s) for s in shorter)
+        and not all(is_native(s) for s in shorter)
     ):
         return True
     if ja.replace("ྶ", "ས") == jb.replace("ྶ", "ས"):
@@ -252,11 +251,16 @@ def _script_pairs() -> dict[tuple[str, str], frozenset[frozenset[str]]]:
     return {key: frozenset(found) for key, found in pairs.items()}
 
 
+def confusions(kind: str, scripts: Iterable[str]) -> frozenset[frozenset[str]]:
+    """The pairs of ``kind`` (``lookalike`` or ``contraction``) in any of ``scripts``."""
+    return frozenset().union(*(_script_pairs().get((kind, script), frozenset()) for script in scripts))
+
+
 @lru_cache(maxsize=65536)
 def _substitutes(x: str, y: str, kind: str, scripts: tuple[str, ...]) -> bool:
     """Whether ``y`` is ``x`` with some of its letters as others of ``kind`` (``lookalike`` or
     ``contraction``) in one of ``scripts``; look-alikes also cover a missing or extra top vowel."""
-    pairs = frozenset().union(*(_script_pairs().get((kind, script), frozenset()) for script in scripts))
+    pairs = confusions(kind, scripts)
     for tag, i1, i2, j1, j2 in SequenceMatcher(None, x, y, autojunk=False).get_opcodes():
         a, b = x[i1:i2], y[j1:j2]
         if tag == "equal" or frozenset((a, b)) in pairs:
@@ -288,7 +292,7 @@ def _phonetics(schema: str) -> Any:
 @lru_cache(maxsize=131072)
 def _sound(s: str, schema: str) -> str:
     try:
-        with contextlib.redirect_stdout(io.StringIO()):  # bophono prints the syllables it cannot read
+        with quietly():  # bophono prints the syllables it cannot read
             return str(_phonetics(schema).get_api(s)).replace(" ", "")
     except Exception:  # bophono can fail on non-standard syllables
         return ""
@@ -356,7 +360,7 @@ class _Found:
 
     def convention(self, a: list[str], b: list[str], how: _Settings) -> bool:
         """Record an abbreviation or a Sanskrit stacking between ``a`` and ``b``, if there is one."""
-        if _stacking(a, b):  # before abbreviations: a caller's list can have Sanskrit stackings
+        if is_stacking(a, b):  # before abbreviations: a caller's list can have Sanskrit stackings
             self.add("stacking", _stacked_form(a, b))
         elif _vowel_length(a, b):
             self.add("stacking")
