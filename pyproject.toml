@@ -10,9 +10,9 @@ authors = [
 ]
 description = "Proposes a critical edition of a Tibetan text from a Pydurma collation"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.11"
 dependencies = [
-    "boortho @ git+https://github.com/WeBuddhist/BoOrtho.git@3c9c8e6601803125aebf91c2690855067bc599b8",
+    "boortho @ git+https://github.com/WeBuddhist/BoOrtho.git@424d60ec7b6838a11ab7e7430cb5da08d6d082f6",
     "botok",
     "bophono @ git+https://github.com/buda-base/bophono.git@2d4f55ee8f1e217b0fbabda3e12d842658c89698",
 ]
@@ -45,4 +45,4 @@ bocritic = ["data/*"]
 
 [tool.black]
 line-length = 120
-target-version = ["py312"]
+target-version = ["py311"]

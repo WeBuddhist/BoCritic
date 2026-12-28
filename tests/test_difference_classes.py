@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from bocritic import CriticalEdition, propose_edition
+from bocritic import Collation, CriticalEdition, propose_edition
 
 from .collation import collation
 
@@ -17,7 +17,7 @@ def test_a_reading_carries_every_class_found_and_the_location_takes_its_most_sub
         ("ག།", "ག།", "ག།"),
     )
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
 
     assert [(r.text, r.classes, r.difference_class) for r in note.readings] == [
         ("སྦྱོར་", (), None),
@@ -34,7 +34,7 @@ def test_the_json_gives_each_reading_and_note_its_most_substantive_class_and_rea
         ("ག།", "ག།", "ག།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = json.loads(edition.to_json())["notes"]
     assert note["difference_class"] == "homophone"
@@ -54,7 +54,7 @@ def test_a_reading_over_eight_syllables_is_a_deletion_or_divergent_without_lette
     )
 
     started = time.perf_counter()
-    [note] = propose_edition(matrix, texts, ["A", "B", "C", "D"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C", "D"])).notes
 
     # About 0.4 s, and about 3 times that under coverage tracing: the bound catches a stall, not jitter.
     assert time.perf_counter() - started < 5
@@ -69,7 +69,7 @@ def test_a_reading_over_eight_syllables_missing_from_the_base_is_an_insertion():
         ("ག།", "ག།", "ག།"),
     )
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
 
     assert [r.classes for r in note.readings] == [(), ("insertion",), ("insertion",)]
 
@@ -81,7 +81,7 @@ def test_a_reading_of_eight_syllables_is_still_compared_letter_by_letter():
         ("ག།", "ག།", "ག།"),
     )
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
 
     assert [r.classes for r in note.readings] == [(), ("deletion",), ("divergent",)]
 
@@ -112,7 +112,7 @@ def _examples():
 def test_pydurma_ui_taxonomy_example(base, other, tags):
     matrix, texts = collation((base or None, other or None))
 
-    [note] = propose_edition(matrix, texts, ["A", "B"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"])).notes
 
     assert [r.classes for r in note.readings] == [(), tags]
     assert note.difference_class == tags[-1]

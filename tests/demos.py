@@ -1,6 +1,6 @@
 """Load pydurma-ui's demo collations from ``tests/data/demos`` (see the README there).
 
-The matrices were made once by ``scripts/collate_demos.py``; nothing here imports Pydurma.
+The matrices and alignments were made once by ``scripts/collate_demos.py``; nothing here imports Pydurma.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ DEMOS = tuple(d["key"] for d in json.loads((DEMOS_DIR / "demos.json").read_text(
 class Demo:
     key: str
     matrix: list
+    alignment: list
     texts: list[str]
     sigla: list[str]
 
@@ -35,12 +36,15 @@ def load_demo(key: str) -> Demo:
     folder = DEMOS_DIR / key
     witnesses = json.loads((folder / "demo.json").read_text(encoding="utf-8"))["witnesses"]
     texts = [(folder / w["file"]).read_bytes().decode("utf-8") for w in witnesses]
-    fixture = json.loads(gzip.decompress((folder / "matrix.json.gz").read_bytes()))
-    collated = [(w["siglum"], w["sha256"]) for w in fixture["witnesses"]]
+    matrix, alignment = (_fixture(folder / f"{name}.json.gz") for name in ("matrix", "alignment"))
     current = [(w["siglum"], hashlib.sha256(t.encode("utf-8")).hexdigest()) for w, t in zip(witnesses, texts)]
-    if collated != current:
+    if any([(w["siglum"], w["sha256"]) for w in f["witnesses"]] != current for f in (matrix, alignment)):
         raise AssertionError(f"{key}: the witnesses changed since collation; rerun scripts/collate_demos.py")
-    return Demo(key, fixture["matrix"], texts, [w["siglum"] for w in witnesses])
+    return Demo(key, matrix["matrix"], alignment["alignment"], texts, [w["siglum"] for w in witnesses])
+
+
+def _fixture(path: Path) -> dict:
+    return json.loads(gzip.decompress(path.read_bytes()))
 
 
 def summarize(edition: CriticalEdition) -> dict:

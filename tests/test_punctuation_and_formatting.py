@@ -1,6 +1,6 @@
 import json
 
-from bocritic import propose_edition
+from bocritic import Collation, propose_edition
 
 from .collation import collation
 
@@ -17,7 +17,7 @@ def test_a_shad_in_one_witness_only_is_a_punctuation_difference_and_keeps_the_ba
         (" ག།", " ག།", " ག།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཀ་ཁ ག།"
     [note] = edition.notes
@@ -35,7 +35,7 @@ def test_a_line_break_in_one_witness_only_is_a_formatting_difference_and_keeps_t
         ("ག།", "ག།", "ག།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཀ་ཁ་ག།"
     [note] = edition.notes
@@ -50,7 +50,7 @@ def test_a_shad_for_a_tsheg_in_one_witness_only_is_a_punctuation_difference():
         ("ག།", "ག།", "ག།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཀ་ཁ་ག།"
     [note] = edition.notes
@@ -64,7 +64,7 @@ def test_a_head_mark_in_one_witness_only_is_a_punctuation_difference():
         ("ཀ་ཁ།", "ཀ་ཁ།", "ཀ་ཁ།"),
     )
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
 
     assert note.tag == "rule/punctuation_or_spacing_only"
     assert readings(note) == [("༄༅། །", ("A", "C"), (), True), ("༄། །", ("B",), ("yig_mgo",), False)]
@@ -77,7 +77,7 @@ def test_a_verse_line_closed_by_abbreviation_mark_or_by_shad_is_a_punctuation_di
         ("ག་ང།", "ག་ང།", "ག་ང།"),
     )
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
 
     assert note.tag == "rule/punctuation_or_spacing_only"
     assert readings(note) == [("༴ ", ("A",), (), True), ("། ", ("B", "C"), ("punctuation",), False)]
@@ -90,7 +90,7 @@ def test_a_non_breaking_tsheg_for_a_tsheg_is_a_punctuation_difference():
         ("ག།", "ག།", "ག།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཀ་ཁ་ག།"
     [note] = edition.notes
@@ -105,7 +105,7 @@ def test_a_double_shad_with_and_without_a_space_is_a_formatting_difference():
         ("ག།", "ག།", "ག།"),
     )
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
 
     assert note.tag == "rule/punctuation_or_spacing_only"
     assert readings(note) == [("ཁ། །", ("A",), (), True), ("ཁ།།", ("B", "C"), ("whitespace_linebreak",), False)]
@@ -118,7 +118,7 @@ def test_readings_at_a_weighed_location_list_their_classes_too():
         ("ག།", "ག།", "ག།"),
     )
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
 
     assert note.tag.weighed
     assert [(r.text, r.classes) for r in note.readings] == [
@@ -139,7 +139,7 @@ def test_a_tsheg_is_set_between_nga_and_a_shad_across_locations():
         ("།", "།", "།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཀ་བྱུང་།"
     assert spans(edition) == ["བྱུང་"]
@@ -152,7 +152,7 @@ def test_no_other_tsheg_is_set_before_a_shad():
         ("།", "།", "།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཀ་ཡིན།"
     assert spans(edition) == ["ཡིན"]
@@ -165,7 +165,7 @@ def test_a_space_is_set_in_a_double_shad_across_locations():
         ("།", "།", "།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཀ་ཁ། །"
     assert spans(edition) == ["ཁ། "]
@@ -180,7 +180,7 @@ def test_one_tsheg_and_one_shad_form_are_set_and_notes_after_them_still_point_at
         ("ཇ།", "ཇ།", "ཇ།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཀ་ཁ་ག། །ཆ་ཇ།"
     assert [n.tag for n in edition.notes] == ["rule/punctuation_or_spacing_only", "weighed/clear_winner"]
@@ -197,7 +197,7 @@ def test_the_plain_rendering_leaves_typography_notes_out_and_the_json_keeps_them
         ("ཇ།", "ཇ།\n", "ཇ།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.render() == (
         "ཀ་ཁ་ག་ཆ་[1]ཇ།\n"

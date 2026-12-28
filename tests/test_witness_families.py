@@ -1,6 +1,6 @@
 """Witness families: copies of one exemplar share one vote in support."""
 
-from bocritic import propose_edition
+from bocritic import Collation, propose_edition
 
 from .collation import collation
 
@@ -16,7 +16,7 @@ def test_three_copies_of_one_print_count_once_against_two_independent_manuscript
         ("ག།", "ག།", "ག།", "ག།", "ག།"),
     )
 
-    edition = propose_edition(matrix, texts, SIGLA)
+    edition = propose_edition(Collation.from_matrix(matrix, texts, SIGLA))
 
     assert edition.families == (("M1",), ("P1", "P2", "P3"), ("M2",))
     assert edition.text == "ཀ་ཁ་ཉ་ག།"
@@ -34,7 +34,7 @@ def test_a_family_majority_against_more_witnesses_is_flagged_as_a_support_tie():
         ("ག།", "ག།", "ག།", "ག།", "ག།"),
     )
 
-    [note] = propose_edition(matrix, texts, SIGLA).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, SIGLA)).notes
 
     assert [(r.text, r.chosen) for r in note.readings] == [("ཁ་", True), ("ཅ་", False)]
     assert note.tag == "weighed/support_disputed"  # it leads in families, not in witnesses
@@ -44,7 +44,7 @@ def test_a_family_majority_against_more_witnesses_is_flagged_as_a_support_tie():
 def test_with_only_two_witnesses_nothing_merges():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཁཁཁ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]))
 
     assert edition.families == (("A",), ("B",))
     [note] = edition.notes
@@ -59,7 +59,7 @@ def test_with_three_witnesses_two_that_always_agree_still_count_twice():
         ("ག།", "ག།", "ག།"),
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.families == (("A",), ("B",), ("C",))
     assert [round(r.score.support, 2) for r in edition.notes[0].readings] == [33.33, 66.67]
@@ -77,6 +77,6 @@ def test_punctuation_and_formatting_differences_do_not_count_against_agreement()
         ("ག།", "ག།", "ག།", "ག།", "ག།"),
     )
 
-    edition = propose_edition(matrix, texts, SIGLA)
+    edition = propose_edition(Collation.from_matrix(matrix, texts, SIGLA))
 
     assert edition.families == (("M1",), ("P1", "P2", "P3"), ("M2",))

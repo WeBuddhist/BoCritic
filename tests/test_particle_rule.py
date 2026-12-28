@@ -1,7 +1,7 @@
 """The particle rule: the particle BoOrtho's particle rules accept in context, when exactly one
 reading fits (ADRs 0004, 0006)."""
 
-from bocritic import propose_edition
+from bocritic import Collation, propose_edition
 from bocritic.result import RuleTried, RuleUse
 
 from .collation import collation
@@ -11,7 +11,7 @@ def test_the_genitive_that_fits_the_suffix_before_it_beats_the_wrong_allomorph_i
     # ཆོས ends in ས, which takes ཀྱི, not གྱི
     matrix, texts = collation(("ཆོས་",) * 3, ("གྱི་", "གྱི་", "ཀྱི་"), ("རྒྱལ་པོ།",) * 3)
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཆོས་ཀྱི་རྒྱལ་པོ།"
     [note] = edition.notes
@@ -28,7 +28,7 @@ def test_a_case_marker_change_where_both_readings_fit_is_weighed_and_says_severa
     # the genitive ཀྱི and the agentive ཀྱིས both follow ས
     matrix, texts = collation(("ཆོས་",) * 3, ("ཀྱི་", "ཀྱིས་", "ཀྱིས་"), ("རྒྱལ་པོ།",) * 3)
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = edition.notes
     assert note.tag.weighed
@@ -41,7 +41,7 @@ def test_where_no_reading_fits_the_particle_boortho_expects_is_not_proposed_and_
     # after ས BoOrtho expects ཀྱི, which no witness has
     matrix, texts = collation(("ཆོས་",) * 3, ("གྱི་", "གི་", "གི་"), ("རྒྱལ་པོ།",) * 3)
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = edition.notes
     assert note.tag.weighed
@@ -53,7 +53,7 @@ def test_a_reading_that_fits_is_not_chosen_when_boortho_would_swap_the_other_to_
     # BoOrtho has no rule for ལ, so it fits; it would swap གྱི to ཀྱི, not to ལ
     matrix, texts = collation(("ཆོས་",) * 3, ("གྱི་", "ལ་", "ལ་"), ("རྒྱལ་པོ།",) * 3)
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = edition.notes
     assert note.tag.weighed
@@ -64,7 +64,7 @@ def test_a_reading_that_fits_is_not_chosen_when_boortho_would_swap_the_other_to_
 def test_a_particle_in_a_location_that_also_differs_in_another_word_is_weighed_and_says_so():
     matrix, texts = collation(("ཆོས་",) * 3, ("གྱི་རྒྱལ་", "གྱི་རྒྱལ་", "ཀྱི་རྒྱས་"), ("པོ།",) * 3)
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = edition.notes
     assert note.tag.weighed
@@ -79,7 +79,7 @@ def test_the_particle_is_judged_after_the_base_witness_s_word_before_it():
     # གསེར ends in ར, which takes གྱི
     matrix, texts = collation(("གསེར་",) * 3, ("ཀྱི་", "ཀྱི་", "གྱི་"), ("རི་བོ།",) * 3)
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "གསེར་གྱི་རི་བོ།"
     [note] = edition.notes
@@ -90,7 +90,7 @@ def test_the_particle_is_judged_after_the_base_witness_s_word_before_it():
 def test_every_other_reading_swapped_to_the_one_that_fits_is_named_in_the_note():
     matrix, texts = collation(("ཆོས་",) * 4, ("གི་", "གྱི་", "ཀྱི་", "གི་"), ("རྒྱལ་པོ།",) * 4)
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C", "D"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C", "D"]))
 
     assert edition.text == "ཆོས་ཀྱི་རྒྱལ་པོ།"
     [note] = edition.notes

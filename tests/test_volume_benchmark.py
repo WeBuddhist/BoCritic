@@ -16,7 +16,7 @@ from time import perf_counter
 
 import pytest
 
-from bocritic import propose_edition
+from bocritic import Collation, propose_edition
 from bocritic.timing import stopwatch
 
 from .volume import volume
@@ -54,7 +54,7 @@ def test_a_volume_without_models_runs_in_under_ten_minutes(big, capsys):
 def _run(big):
     started = perf_counter()
     with stopwatch() as seconds:
-        edition = propose_edition(big.matrix, big.texts, big.sigla)
+        edition = propose_edition(Collation.from_matrix(big.matrix, big.texts, big.sigla))
     return seconds, perf_counter() - started, len(edition.notes)
 
 

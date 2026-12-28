@@ -4,7 +4,7 @@ import types
 
 import pytest
 
-from bocritic import Models, propose_edition
+from bocritic import Collation, Models, propose_edition
 
 from .collation import collation
 
@@ -60,7 +60,9 @@ def test_the_spell_checker_is_downloaded_from_hugging_face_and_scores_the_identi
     calls = fake_runtime(monkeypatch, tmp_path, fluency={"ka ta ga": -2, "ka tha ga": -1})
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཏ་", "ཐ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(byt5="BDRC/Bo-Spell-Checker@c0f"))
+    edition = propose_edition(
+        Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(byt5="BDRC/Bo-Spell-Checker@c0f")
+    )
 
     assert calls.downloads == [("BDRC/Bo-Spell-Checker", "c0f", ["ct2-int8/*"])]
     assert calls.translators == [(str(tmp_path / "snapshots" / "c0ffee" / "ct2-int8"), "cpu", "int8")]
@@ -81,7 +83,7 @@ def test_the_spell_checker_abstains_on_a_segment_that_fails_the_round_trip_to_wy
     matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་", "ཀ་"), ("ཏ་", precomposed_gha, "ཏ་" * 126, "ཏ་" * 125), ("ག།",) * 4)
 
     models = Models(byt5="BDRC/Bo-Spell-Checker", byt5_endorse=True)
-    [note] = propose_edition(matrix, texts, ["A", "B", "C", "D"], models=models).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C", "D"]), models=models).notes
 
     # "ka " + "ta " * 126 + "ga" is 383 bytes, with 125 it is 380
     assert byt5(note) == [("ཏ་", 100), (precomposed_gha, None), ("ཏ་" * 126, None), ("ཏ་" * 125, 100)]
@@ -98,7 +100,7 @@ def test_the_spell_checker_corrects_with_beam_3_and_no_repetition_penalty_and_it
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཏ་", "ཐ་"), ("ག། །", "ག། །"))
 
     models = Models(byt5="BDRC/Bo-Spell-Checker", byt5_endorse=True)
-    [note] = propose_edition(matrix, texts, ["A", "B"], models=models).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=models).notes
 
     [(sources, options)] = calls.translated
     assert sources == [[*"ka ta ga", "</s>"], [*"ka tha ga", "</s>"]]
@@ -114,7 +116,7 @@ def test_the_spell_checker_loads_from_a_local_copy_of_the_model_repository_witho
     (snapshot / "ct2-int8").mkdir(parents=True)
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཏ་", "ཐ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(byt5=snapshot))
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(byt5=snapshot))
 
     assert calls.downloads == []
     assert calls.translators == [(str(snapshot / "ct2-int8"), "cpu", "int8")]
@@ -126,7 +128,7 @@ def test_without_ctranslate2_loading_the_spell_checker_says_to_install_the_model
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཏ་", "ཐ་"), ("ག།", "ག།"))
 
     with pytest.raises(ImportError, match=r"bocritic\[models\]"):
-        propose_edition(matrix, texts, ["A", "B"], models=Models(byt5="BDRC/Bo-Spell-Checker"))
+        propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(byt5="BDRC/Bo-Spell-Checker"))
 
 
 def test_the_spell_checker_bocritic_was_tested_with_is_pinned_to_a_full_commit_of_its_repository():

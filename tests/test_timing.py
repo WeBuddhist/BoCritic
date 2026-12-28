@@ -2,7 +2,7 @@ from time import perf_counter
 
 from pytest import approx
 
-from bocritic import Models, propose_edition
+from bocritic import Collation, Models, propose_edition
 from bocritic.timing import stopwatch
 
 from .collation import collation
@@ -12,7 +12,7 @@ from .test_kenlm_weighing import FakeLM
 
 def _run(models=None):
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"), ("ག", "ག"), ("།", "༎"))
-    return propose_edition(matrix, texts, ["A", "B"], models=models)
+    return propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=models)
 
 
 def test_a_run_inside_a_stopwatch_reports_seconds_for_each_stage_of_the_pipeline():

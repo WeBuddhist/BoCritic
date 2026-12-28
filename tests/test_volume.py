@@ -2,7 +2,7 @@
 
 import json
 
-from bocritic import propose_edition
+from bocritic import Collation, propose_edition
 
 from .demos import DEMOS_DIR, load_demo, summarize
 from .volume import volume
@@ -23,7 +23,7 @@ def test_a_volume_of_a_demo_gets_the_demos_golden_summary_once_per_copy():
     golden = json.loads((DEMOS_DIR / demo.key / "summary.json").read_text(encoding="utf-8"))
 
     big = volume(demo, characters=2 * len(demo.texts[0]))
-    summary = summarize(propose_edition(big.matrix, big.texts, big.sigla))
+    summary = summarize(propose_edition(Collation.from_matrix(big.matrix, big.texts, big.sigla)))
 
     assert summary == {
         "families": golden["families"],

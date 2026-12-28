@@ -1,6 +1,6 @@
 """Sanskrit transliteration follows the tradition: the reading of the most witness families."""
 
-from bocritic import propose_edition
+from bocritic import Collation, propose_edition
 from bocritic.result import RuleTried, RuleUse
 
 from .collation import collation
@@ -17,7 +17,7 @@ def test_the_sanskrit_reading_of_the_majority_is_chosen_and_classed_as_sanskrit(
         ("འབྱུང་གནས།",) * 3,
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "སློབ་དཔོན་པདྨ་འབྱུང་གནས།"
     [note] = edition.notes
@@ -41,7 +41,7 @@ def test_three_copies_of_one_print_are_one_vote_against_two_independent_manuscri
         ("འབྱུང་གནས།",) * 5,
     )
 
-    edition = propose_edition(matrix, texts, sigla)
+    edition = propose_edition(Collation.from_matrix(matrix, texts, sigla))
 
     assert edition.families == (("M1",), ("P1", "P2", "P3"), ("M2",))
     note = edition.notes[-1]
@@ -68,7 +68,7 @@ def test_a_tie_between_families_is_weighed_and_its_note_says_the_sanskrit_rule_t
         ("དེ་ཝས།",) * 5,
     )
 
-    edition = propose_edition(matrix, texts, sigla)
+    edition = propose_edition(Collation.from_matrix(matrix, texts, sigla))
 
     note = edition.notes[-1]
     assert [(r.text, r.classes) for r in note.readings] == [
@@ -89,7 +89,7 @@ def test_a_stacking_difference_botok_does_not_mark_is_settled_by_the_same_rule()
         ("ཡིན།",) * 3,
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = edition.notes
     assert classes(note) == [("བཛ་ར་", ()), ("བཛྲ་", ("stacking",))]
@@ -104,7 +104,7 @@ def test_readings_that_differ_only_in_punctuation_vote_together():
         ("འབྱུང་གནས།",) * 3,
     )
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
 
     assert note.tag == "rule/sanskrit_most_votes"
     assert [(r.text, r.chosen) for r in note.readings] == [("པདྨ་", True), ("པད་མ་", False), ("པདྨ།", False)]
@@ -118,7 +118,7 @@ def test_a_contraction_botok_marks_as_sanskrit_for_its_anusvara_is_not_a_sanskri
         ("བདེན།",) * 3,
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = edition.notes
     assert classes(note) == [("ཐཾད་", ()), ("ཐམས་ཅད་", ("abbreviation",))]
@@ -133,7 +133,7 @@ def test_a_sanskrit_difference_beside_another_difference_is_weighed():
         ("འབྱུང་གནས།",) * 3,
     )
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
 
     assert note.tag.weighed
     assert RuleTried("sanskrit_majority", "a reading differs for another reason") in note.rules_tried

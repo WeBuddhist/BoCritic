@@ -8,7 +8,7 @@ Red marks a proposal on its way into the edition. Dashed boxes are optional or o
 
 ## 1. Reading (`reading`)
 
-The matrix is read as plain lists. BoCritic does not import Pydurma (ADR 0005). Each row where the witnesses' texts differ becomes a **variant location**, and witnesses with identical text there are grouped into one **reading**, the base witness's first. Readings are cut from the original texts at each cell's `start:end`, because Pydurma's normalized strings have already erased the differences BoCritic classifies. The base text is also split into **segments**, from one shad to the next, which are the context each reading is judged in.
+This happens when the `Collation` is made, before `propose_edition`. The alignment or matrix is read as plain lists: BoCritic does not import Pydurma (ADR 0005). From an alignment, BoCritic cuts the differing rows into one **variant location** per change; in Pydurma's matrix, each row where the witnesses' texts differ is one (ADR 0009). Witnesses with identical text there are grouped into one **reading**, the base witness's first. Readings are cut from the original texts at each cell's `start:end`, because Pydurma's normalized strings have already erased the differences BoCritic classifies. The base text is also split into **segments**, from one shad to the next, which are the context each reading is judged in.
 
 ## 2. Classification (`classification`)
 
@@ -31,7 +31,7 @@ A rule only ever chooses a reading some witness has (ADR 0004). When the preferr
 
 ## 5. Weighing (`weighing`, `validity`, `kenlm`, `byt5`)
 
-Every location no rule settled is weighed. Each reading's combined score is its family support times the mean of the relative weighers, over 100:
+Every location no rule settled is weighed. Each reading's combined score is its family support times the mean of the relative weighers, over 100. The run's `Policy` can make any of them count for more or less, support included (ADR 0010):
 
 - **Syllable validity** always: 100 for well-formed syllables, down to 70 when all are invalid.
 - **KenLM** when a model is given: the reading's fluency in its segment, scaled so the best reading gets 100.
@@ -45,11 +45,11 @@ Weighing always proposes a reading (ADR 0008). Its tag says how sure it was: `we
 
 ## 6. Edition (`edition`)
 
-The proposals are applied to the base text, the typographic conventions are set, and each variant location gets its **note**: the readings, their witnesses, classes and support, the resolution tag, and either the rule and BoOrtho entry it went by or the score breakdown and the rules that could not choose. A version stamp records the BoCritic, BoOrtho, taxonomy and model versions that produced the result.
+The proposals are applied to the base text, the typographic conventions are set, and each variant location gets its **note**: the readings, their witnesses, classes and support, the resolution tag, and either the rule and BoOrtho entry it went by or the score breakdown and the rules that could not choose. A version stamp records the BoCritic, BoOrtho, taxonomy and model versions, and the policy, that produced the result.
 
 ## What BoCritic does not do
 
-- **Collate.** Pydurma aligns the witnesses.
+- **Collate.** Pydurma aligns the witnesses. Before that, `check_witnesses` can tell whether they are versions of the same text (ADR 0011).
 - **Propose an editor's reading.** Text no witness has is the reviewer's to write (ADR 0004).
 - **Make a diplomatic edition.** It always proposes one standardised edition. The witnesses' own spellings stay in the notes (ADR 0006).
 - **Store or review decisions.** pydurma-ui calls BoCritic and keeps storage, review and export (ADR 0001).

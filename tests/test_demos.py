@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 import bocritic
-from bocritic import propose_edition
+from bocritic import Collation, propose_edition
 from bocritic.result import ResolutionTag
 
 from .demos import DEMOS, DEMOS_DIR, load_demo, summarize
@@ -38,7 +38,7 @@ CLOSED_TAGS = {
 @pytest.fixture(scope="module", params=DEMOS)
 def run(request):
     demo = load_demo(request.param)
-    return demo, propose_edition(demo.matrix, demo.texts, demo.sigla)
+    return demo, propose_edition(Collation.from_matrix(demo.matrix, demo.texts, demo.sigla))
 
 
 def _set_aside_typography(text):

@@ -15,12 +15,20 @@ The witness whose text and layout the edition is shown in, and against whose rea
 _Avoid_: Exemplar, reference text
 
 **Collated edition**:
-The witnesses aligned with one another, with every variant location and its readings. BoCritic's input; producing it is collation, which BoCritic does not do.
-_Avoid_: Alignment, vulgate
+The witnesses aligned with one another, with every variant location and its readings. BoCritic's input; aligning the witnesses is collation, which BoCritic does not do.
+_Avoid_: Vulgate
 
 **Variant location**:
 A maximal stretch of the text where at least one witness differs from the others.
 _Avoid_: Disagreement, variance, diff, variant (alone), column
+
+**Alignment**:
+The witnesses' texts cut into tokens and set side by side, one row per position, before the differences are gathered into variant locations. One of the two inputs a collated edition is made from; the other is Pydurma's matrix, whose differing rows are already merged.
+_Avoid_: Collation (which includes the variant locations)
+
+**Different text**:
+A file among the witnesses that is not a version of the text the others have, usually added by mistake. A noisy witness, a fragment and a collection that contains the text are not different texts.
+_Avoid_: Outlier, bad witness, wrong edition
 
 **Reading**:
 What one witness has at a variant location, possibly nothing. Witnesses with identical readings are grouped.
@@ -89,6 +97,10 @@ _Avoid_: Rule-based fix, normalization
 **Weighed proposal**:
 Choosing the edition's text at a variant location no rule resolves: the reading with the highest combined score for support, fluency in context and spelling. It always chooses, even on a tie, and its resolution tag says how sure it was.
 _Avoid_: Model fallback, vote
+
+**Policy**:
+The editor's settings for a run: how much support, spelling and each language model count in a weighed proposal, and the confidence under which it is flagged for review.
+_Avoid_: Config, preset, mode
 
 **Endorsement**:
 The ByT5 spell checker's correction of a reading's segment turning it into the segment with another reading in place: it endorses that other reading. Shown in the note's score breakdown; it does not count in the combined score.
