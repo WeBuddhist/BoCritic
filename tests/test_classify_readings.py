@@ -2,7 +2,7 @@
 
 import pytest
 
-from bocritic import classify_readings, propose_edition
+from bocritic import Collation, classify_readings, propose_edition
 from bocritic.reader import read_locations
 
 from .demos import DEMOS, load_demo
@@ -12,7 +12,7 @@ from .demos import DEMOS, load_demo
 def test_the_classes_are_those_of_a_run(key):
     demo = load_demo(key)
     locations = read_locations(demo.matrix, demo.texts)
-    edition = propose_edition(demo.matrix, demo.texts, demo.sigla)
+    edition = propose_edition(Collation.from_matrix(demo.matrix, demo.texts, demo.sigla))
     classes = classify_readings(demo.texts[0], [(x.base_span, [r.text for r in x.readings]) for x in locations])
     assert classes == [[r.classes for r in note.readings] for note in edition.notes]
 

@@ -29,7 +29,7 @@ text{font:13.5px "IBM Plex Sans","Helvetica Neue",Helvetica,Arial,sans-serif;fil
 <text x="20" y="112" class="l" text-anchor="start">original</text>
 <text x="20" y="127" class="l" text-anchor="start">texts</text>
 <rect x="140" y="220" width="640" height="94" rx="3" class="ink"/>
-<text x="154" y="243" class="bi" text-anchor="start">propose_edition(matrix, texts, sigla, models=None)</text>
+<text x="154" y="243" class="bi" text-anchor="start">propose_edition(Collation.from_matrix(matrix, texts, sigla), models, policy)</text>
 <text x="768" y="243" class="mi" text-anchor="end">propose.py</text>
 <text x="154" y="265" class="ti" text-anchor="start">matrix: one row per aligned position, one cell per witness (base witness in column 0)</text>
 <text x="154" y="283" class="ti" text-anchor="start">cell: (start, end, position_increment, normalized_string), or None for a gap</text>

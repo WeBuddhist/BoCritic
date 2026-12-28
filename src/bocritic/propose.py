@@ -1,4 +1,4 @@
-"""The one public entry point: a collated edition in, a proposed critical edition out."""
+"""The main entry point: a collated edition in, a proposed critical edition out."""
 
 from __future__ import annotations
 
@@ -7,10 +7,12 @@ from dataclasses import dataclass
 
 from .byt5_scorer import ByT5Weigher
 from .classification import classify_all
+from .collation import Collation
 from .edition import apply_proposals
 from .families import Families, group_families
 from .kenlm_scorer import KenlmWeigher
-from .reader import Cell, VariantLocation, read_locations, validate
+from .policy import Policy
+from .reader import VariantLocation
 from .result import (
     CriticalEdition,
     Note,
@@ -32,21 +34,14 @@ from .version import TAXONOMY_VERSION, package_version
 from .weigher import RelativeWeigher, Weighed, weigh
 
 
-def propose_edition(
-    matrix: Sequence[Sequence[Cell]],
-    texts: Sequence[str],
-    sigla: Sequence[str],
-    models: Models | None = None,
-) -> CriticalEdition:
-    """Propose a critical edition from Pydurma's post-processed token matrix.
+def propose_edition(collation: Collation, models: Models | None = None, policy: Policy = Policy()) -> CriticalEdition:
+    """Propose a critical edition from a collated edition.
 
-    ``matrix`` rows hold one cell per witness, ``(start, end, position_increment,
-    normalized_string)`` or ``None``; ``texts`` and ``sigla`` are the witnesses' original
-    texts and sigla, base witness first (column 0). ``models`` gives the language models to
-    weigh with; without them, weighing runs on support and syllable validity.
+    ``models`` gives the language models to weigh with; without them, weighing runs on support
+    and syllable validity. ``policy`` says how much each weigher counts and when a proposal is
+    tagged for review.
     """
-    with stage("reading"):
-        validate(matrix, texts, sigla)
+    texts, sigla, locations = collation.texts, collation.sigla, collation.locations
     scorers = load(models)
     weighers: list[RelativeWeigher] = [ValidityWeigher()]
     if "kenlm" in scorers:
@@ -55,7 +50,6 @@ def propose_edition(
         endorses = models.byt5_endorse if models is not None else False
         weighers.append(ByT5Weigher(scorers["byt5"], endorses=endorses))  # type: ignore[arg-type]
     with stage("reading"):
-        locations = read_locations(matrix, texts)
         segments = Segments(texts[0])
         around = [segments.context(*location.base_span) for location in locations]
     with stage("classification"):
@@ -68,19 +62,20 @@ def propose_edition(
         Situation(location, cs, families, left, right, lexicons)
         for location, cs, (left, right) in zip(locations, classes, around)
     ]
-    settled = _settle(situations, segments, families, sigla, weighers)
+    settled = _settle(situations, segments, families, sigla, weighers, policy)
     with stage("edition"):
-        return _edition(texts, sigla, scorers, locations, classes, families, settled)
+        return _edition(texts, sigla, scorers, locations, classes, families, settled, policy)
 
 
 def _edition(
     texts: Sequence[str],
     sigla: Sequence[str],
     scorers: dict[str, Scorer],
-    locations: list[VariantLocation],
+    locations: Sequence[VariantLocation],
     classes: list[list[tuple[str, ...]]],
     families: Families,
     settled: list[_Settled],
+    policy: Policy,
 ) -> CriticalEdition:
     """The critical text with each location's proposal in place, its notes and version stamp."""
     proposals = [location.readings[s.chosen].text for location, s in zip(locations, settled)]
@@ -113,6 +108,7 @@ def _edition(
         boortho=package_version("boortho"),
         taxonomy=TAXONOMY_VERSION,
         models=tuple(f"{name}:{scorer.model}" for name, scorer in scorers.items()),
+        policy=policy,
     )
     return CriticalEdition(
         stamp=stamp,
@@ -140,6 +136,7 @@ def _settle(
     families: Families,
     sigla: Sequence[str],
     weighers: Sequence[RelativeWeigher],
+    policy: Policy,
 ) -> list[_Settled]:
     """Rules settle the locations they can choose at; the rest are weighed segment by segment,
     left to right, next to the rules' proposals and the earlier weighed ones (ADR 0007). A weighed
@@ -155,7 +152,7 @@ def _settle(
 
     def propose_wave(wave: Sequence[InSegment]) -> list[str]:
         contexts = [(s.left, s.right) for s in wave]
-        results = weigh([locations[s.index] for s in wave], contexts, sigla, weighers, families)
+        results = weigh([locations[s.index] for s in wave], contexts, sigla, weighers, families, policy)
         weighed.update((s.index, result) for s, result in zip(wave, results))
         return [locations[s.index].readings[result.chosen].text for s, result in zip(wave, results)]
 

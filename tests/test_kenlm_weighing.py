@@ -3,7 +3,7 @@ import types
 
 from pytest import approx
 
-from bocritic import Models, propose_edition
+from bocritic import Collation, Models, propose_edition
 
 from .collation import collation
 from .model_fakes import raw, syllables
@@ -38,7 +38,9 @@ def kenlm_of(note):
 def test_kenlm_fit_is_what_a_reading_adds_to_its_context_per_syllable_scaled_so_the_best_gets_100():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁཁཁ་ཁཁཁ་", "ཅ་ཅ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=FakeLM("ཀ", "ག", "ཅ")))
+    edition = propose_edition(
+        Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(kenlm=FakeLM("ཀ", "ག", "ཅ"))
+    )
 
     [note] = edition.notes
     assert kenlm(note) == [("ཁཁཁ་ཁཁཁ་", approx(10), -1), ("ཅ་ཅ་", 100, 0)]
@@ -48,7 +50,7 @@ def test_kenlm_fit_is_what_a_reading_adds_to_its_context_per_syllable_scaled_so_
 def test_without_a_model_weighing_runs_on_support_and_validity_and_the_result_says_kenlm_was_not_used():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁཁཁ་", "ཅ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]))
 
     [note] = edition.notes
     assert note.weighing.weighers == ("support", "validity")
@@ -60,7 +62,9 @@ def test_without_a_model_weighing_runs_on_support_and_validity_and_the_result_sa
 def test_kenlm_abstains_on_a_reading_with_no_syllable():
     matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་"), ("ཁ་", "།", None), ("ག།", "ག།", "ག།"))
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"], models=Models(kenlm=FakeLM("ཀ", "ག"))).notes
+    [note] = propose_edition(
+        Collation.from_matrix(matrix, texts, ["A", "B", "C"]), models=Models(kenlm=FakeLM("ཀ", "ག"))
+    ).notes
 
     assert kenlm(note) == [("ཁ་", 100, -1), ("།", None, None), ("", None, None)]
     assert [r.score.abstained for r in note.readings] == [(), ("validity", "kenlm"), ("validity", "kenlm")]
@@ -69,7 +73,7 @@ def test_kenlm_abstains_on_a_reading_with_no_syllable():
 def test_the_version_stamp_names_the_kenlm_model_used():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=FakeLM()))
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(kenlm=FakeLM()))
 
     assert edition.stamp.models == ("kenlm:fake-lm.binary",)
 
@@ -91,7 +95,7 @@ def test_kenlm_loads_a_binary_model_from_a_path_memory_mapped(monkeypatch, tmp_p
     path = tmp_path / "BoKenlm-syl-wholeskt.q8.binary"
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་ཅ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=str(path)))
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(kenlm=str(path)))
 
     assert loaded == [(str(path), "lazy")]
     assert edition.stamp.models == ("kenlm:BoKenlm-syl-wholeskt.q8.binary",)
@@ -111,7 +115,7 @@ def test_weighed_locations_in_a_segment_are_judged_left_to_right_each_next_to_th
     )
     lm = FakeLM("ཀ", "ག", "ང", "ཉ", "ཐ", "ན", "ཕ")
 
-    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=lm))
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(kenlm=lm))
 
     assert edition.text == "ཀ་ཐ་ག་ན་ང་ཕ་ཉ།"
     # each reading in its context, then the context without it; the right context stops at
@@ -143,7 +147,7 @@ def test_rule_resolutions_count_on_both_sides_and_punctuation_differences_keep_t
     )
     lm = FakeLM("ཐ", "ན")
 
-    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=lm))
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(kenlm=lm))
 
     assert [n.tag for n in edition.notes] == [
         "weighed/support_disputed",
@@ -171,6 +175,6 @@ def test_each_segment_is_its_own_context():
     )
     lm = FakeLM("ཐ", "ན")
 
-    propose_edition(matrix, texts, ["A", "B"], models=Models(kenlm=lm))
+    propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(kenlm=lm))
 
     assert lm.contexts == ["ཀ་ཏ་ག། །", "ཀ་ཐ་ག། །", "ཀ་ག། །", "ད་ང།", "ན་ང།", "ང།"]

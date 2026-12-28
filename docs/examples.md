@@ -5,7 +5,7 @@
 Three witnesses, where B alone has ཅ་ for ཁ་:
 
 ```python
-from bocritic import propose_edition
+from bocritic import Collation, propose_edition
 
 texts = ["ཀ་ཁ་ག།", "ཀ་ཅ་ག།", "ཀ་ཁ་ག།"]
 matrix = [
@@ -13,7 +13,7 @@ matrix = [
     [(2, 4, 1, "ཁ་"), (2, 4, 1, "ཅ་"), (2, 4, 1, "ཁ་")],
     [(4, 6, 1, "ག།"), (4, 6, 1, "ག།"), (4, 6, 1, "ག།")],
 ]
-edition = propose_edition(matrix, texts, ["A", "B", "C"])
+edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 print(edition.render())
 ```
 
@@ -58,13 +58,13 @@ To see one in full:
 ```python
 import gzip, json
 from pathlib import Path
-from bocritic import propose_edition
+from bocritic import Collation, propose_edition
 
 folder = Path("tests/data/demos/tilo-naro")
 witnesses = json.loads((folder / "demo.json").read_text())["witnesses"]
 texts = [(folder / w["file"]).read_bytes().decode("utf-8") for w in witnesses]  # keep line ends as collated
 matrix = json.loads(gzip.decompress((folder / "matrix.json.gz").read_bytes()))["matrix"]
 
-edition = propose_edition(matrix, texts, [w["siglum"] for w in witnesses])
+edition = propose_edition(Collation.from_matrix(matrix, texts, [w["siglum"] for w in witnesses]))
 print(edition.render())
 ```

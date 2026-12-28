@@ -3,7 +3,8 @@
 The combined score is support (absolute: the reading's share of the votes, one per witness
 family, split among its members) times the mean of the relative weighers that did not abstain,
 over 100. Relative weighers are pluggable, each a ``RelativeWeigher``: syllable validity always,
-and KenLM fit and ByT5 fluency when their models are given.
+and KenLM fit and ByT5 fluency when their models are given. How much each one counts, support
+included, is the policy's ``Weights`` (ADR 0010); all count alike by default.
 """
 
 from __future__ import annotations
@@ -13,11 +14,11 @@ from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from .families import Families, tie_key
+from .policy import Policy, Weights
 from .reader import VariantLocation
 from .result import ReadingScore, ResolutionTag, WeigherScore, Weighing
 from .timing import stage
 
-MIN_CONFIDENCE = 60
 SUPPORT = "support"
 
 
@@ -71,6 +72,7 @@ def weigh(
     sigla: Sequence[str],
     weighers: Sequence[RelativeWeigher],
     families: Families,
+    policy: Policy = Policy(),
 ) -> list[Weighed]:
     """Weigh a batch of locations, each in its ``(left, right)`` context."""
     batch = [InContext(tuple(r.text for r in location.readings), *lr) for location, lr in zip(locations, contexts)]
@@ -88,6 +90,7 @@ def weigh(
             sigla,
             weighers,
             families,
+            policy,
         )
         for i, location in enumerate(locations)
     ]
@@ -100,14 +103,20 @@ def _weigh(
     sigla: Sequence[str],
     weighers: Sequence[RelativeWeigher],
     families: Families,
+    policy: Policy,
 ) -> Weighed:
     readings = location.readings
+    weights_by = [policy.weights.of(w.name) for w in weighers]
+    judged = [_mean([scores_of[i].score for scores_of in relative], weights_by) for i in range(len(readings))]
+    # Support is all there is to go by for a reading nothing else judges, so it counts in full there.
+    power = policy.weights.support if None not in judged else max(1.0, policy.weights.support)
     scores = []
     for i, reading in enumerate(readings):
         support = families.support(reading.witnesses)
         weights = tuple(scores_of[i] for scores_of in relative)
-        voting = [w.score for w in weights if w.score is not None]
-        combined = support * sum(voting) / len(voting) / 100 if voting else support
+        votes = support if power == 1 else 100 * (support / 100) ** power
+        mean = judged[i]
+        combined = votes if mean is None else votes * mean / 100
         scores.append(
             ReadingScore(
                 support=support,
@@ -124,27 +133,50 @@ def _weigh(
     chosen = max(range(len(scores)), key=lambda i: (key[i], -i))
     total_score = sum(s.combined for s in scores)
     confidence = 100 * scores[chosen].combined / total_score if total_score else 100.0
-    tag = _tag(scores, key, chosen, confidence)
+    tag = _tag(scores, key, chosen, confidence, policy.min_confidence, by_support=power > 0)
     weighing = Weighing(
         confidence=confidence,
-        combination=f"{SUPPORT} × mean({', '.join(w.name for w in weighers)})",
+        combination=_combination([w.name for w in weighers], policy.weights, power),
         weighers=(SUPPORT, *(w.name for w in weighers)),
     )
     return Weighed(chosen, tag, weighing, tuple(scores))
 
 
-def _tag(scores: list[ReadingScore], key: list[float], chosen: int, confidence: float) -> ResolutionTag:
+def _mean(scores: Sequence[float | None], weights: Sequence[float]) -> float | None:
+    """The weighted mean of the scores that count, ``None`` when there are none."""
+    counted = [(s, w) for s, w in zip(scores, weights) if s is not None and w > 0]
+    if not counted:
+        return None
+    return sum(s * w for s, w in counted) / sum(w for _, w in counted)
+
+
+def _combination(names: Sequence[str], weights: Weights, power: float) -> str:
+    """How the scores were combined, for the note: ``support^0.5 × mean(validity, 2 kenlm)``."""
+    counted = [(n, weights.of(n)) for n in names if weights.of(n) > 0]
+    mean = f"mean({', '.join(n if w == 1 else f'{w:g} {n}' for n, w in counted)})" if counted else ""
+    support = "" if power == 0 else SUPPORT if power == 1 else f"{SUPPORT}^{power:g}"
+    return " × ".join(part for part in (support, mean) if part)
+
+
+def _tag(
+    scores: list[ReadingScore],
+    key: list[float],
+    chosen: int,
+    confidence: float,
+    min_confidence: float,
+    by_support: bool,
+) -> ResolutionTag:
     if key.count(key[chosen]) > 1:
         return ResolutionTag.WEIGHED_EQUAL_SCORES
     # A clear lead is a lead in family support and in witnesses: any rival with as much of
-    # either makes it a tie in support.
+    # either makes it a tie in support. An editor who left support out did not ask for it.
     lead = scores[chosen]
-    if any(
+    if by_support and any(
         s.support >= lead.support or len(s.supporters) >= len(lead.supporters)
         for i, s in enumerate(scores)
         if i != chosen
     ):
         return ResolutionTag.WEIGHED_SUPPORT_DISPUTED
-    if confidence < MIN_CONFIDENCE:
+    if confidence < min_confidence:
         return ResolutionTag.WEIGHED_LOW_CONFIDENCE
     return ResolutionTag.WEIGHED_CLEAR_WINNER

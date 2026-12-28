@@ -1,6 +1,6 @@
 from pytest import approx
 
-from bocritic import Models, propose_edition
+from bocritic import Collation, Models, propose_edition
 
 from .collation import collation
 from .model_fakes import raw, syllables
@@ -36,7 +36,9 @@ def byt5(note):
 def test_byt5_fluency_is_how_likely_the_spell_checker_leaves_the_segment_unchanged_scaled_so_the_best_gets_100():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁཁཁ་ཁཁཁ་", "ཅ་ཅ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(byt5=FakeSpellChecker("ཀ", "ག", "ཅ")))
+    edition = propose_edition(
+        Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(byt5=FakeSpellChecker("ཀ", "ག", "ཅ"))
+    )
 
     [note] = edition.notes
     assert byt5(note) == [("ཁཁཁ་ཁཁཁ་", approx(1), -2), ("ཅ་ཅ་", 100, 0)]
@@ -47,7 +49,7 @@ def test_the_spell_checker_only_scores_unless_endorsements_are_asked_for():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"), ("ག།", "ག།"))
     checker = FakeSpellChecker()
 
-    propose_edition(matrix, texts, ["A", "B"], models=Models(byt5=checker))
+    propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(byt5=checker))
 
     assert [call[0] for call in checker.calls] == ["score"]
 
@@ -58,7 +60,7 @@ def test_byt5_counts_as_much_as_kenlm_so_when_they_disagree_equally_the_scores_t
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"), ("ག།", "ག།"))
     models = Models(kenlm=FakeLM("ཀ", "ག", "ཁ"), byt5=FakeSpellChecker("ཀ", "ག", "ཅ"))
 
-    [note] = propose_edition(matrix, texts, ["A", "B"], models=models).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=models).notes
 
     assert note.weighing.weighers == ("support", "validity", "kenlm", "byt5")
     assert [r.score.combined for r in note.readings] == [approx(50 * (100 + 100 + 10) / 3 / 100)] * 2
@@ -69,7 +71,7 @@ def test_byt5_counts_as_much_as_kenlm_so_when_they_disagree_equally_the_scores_t
 def test_without_the_spell_checker_the_result_says_byt5_was_not_used():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]))
 
     [note] = edition.notes
     assert "byt5" not in note.weighing.weighers
@@ -80,7 +82,7 @@ def test_without_the_spell_checker_the_result_says_byt5_was_not_used():
 def test_the_version_stamp_names_the_spell_checker_and_its_revision():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཁ་", "ཅ་"), ("ག།", "ག།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"], models=Models(byt5=FakeSpellChecker()))
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(byt5=FakeSpellChecker()))
 
     assert edition.stamp.models == ("byt5:BDRC/Bo-Spell-Checker@fake",)
 
@@ -89,7 +91,9 @@ def test_byt5_abstains_on_a_reading_with_no_syllable_and_on_a_segment_it_cannot_
     matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་", "ཀ་"), ("ཁ་", "ཅ་", "།", None), ("ག།", "ག།", "ག།", "ག།"))
     checker = FakeSpellChecker("ཀ", "ག", unreadable={"ཀ་ཅ་ག།"})
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C", "D"], models=Models(byt5=checker)).notes
+    [note] = propose_edition(
+        Collation.from_matrix(matrix, texts, ["A", "B", "C", "D"]), models=Models(byt5=checker)
+    ).notes
 
     assert byt5(note) == [("ཁ་", 100, -1), ("ཅ་", None, None), ("།", None, None), ("", None, None)]
     assert [r.score.abstained for r in note.readings] == [(), ("byt5",), ("validity", "byt5"), ("validity", "byt5")]
@@ -99,7 +103,7 @@ def test_segments_are_scored_in_one_batch():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཏ་", "ཐ་"), ("ག། །", "ག། །"), ("ད་", "ན་"), ("ང།", "ང།"))
     checker = FakeSpellChecker()
 
-    propose_edition(matrix, texts, ["A", "B"], models=Models(byt5=checker))
+    propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(byt5=checker))
 
     assert [call for call in checker.calls if call[0] == "score"] == [
         ("score", ["ཀ་ཏ་ག། །", "ཀ་ཐ་ག། །", "ད་ང།", "ན་ང།"])
@@ -111,7 +115,9 @@ def test_when_the_spell_checker_corrects_one_readings_segment_into_anothers_the_
     # ཁ is corrected into ཅ, ཆ into a reading no witness has: only ཅ is endorsed
     checker = FakeSpellChecker(corrections={"ཀ་ཁ་ག།": "ཀ་ཅ་ག།", "ཀ་ཆ་ག།": "ཀ་ཇ་ག།"})
 
-    [note] = propose_edition(matrix, texts, ["A", "B", "C"], models=Models(byt5=checker, byt5_endorse=True)).notes
+    [note] = propose_edition(
+        Collation.from_matrix(matrix, texts, ["A", "B", "C"]), models=Models(byt5=checker, byt5_endorse=True)
+    ).notes
 
     assert [(r.text, r.score.endorsements) for r in note.readings] == [("ཁ་", ()), ("ཅ་", ("ཁ་",)), ("ཆ་", ())]
 
@@ -120,7 +126,7 @@ def test_the_spell_checker_corrects_every_segment_of_a_wave_in_one_pass():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("ཏ་", "ཐ་"), ("ག། །", "ག། །"), ("ད་", "ན་"), ("ང།", "ང།"))
     checker = FakeSpellChecker()
 
-    propose_edition(matrix, texts, ["A", "B"], models=Models(byt5=checker, byt5_endorse=True))
+    propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(byt5=checker, byt5_endorse=True))
 
     assert [call for call in checker.calls if call[0] == "correct"] == [
         ("correct", ["ཀ་ཏ་ག། །", "ཀ་ཐ་ག། །", "ད་ང།", "ན་ང།"])
@@ -133,7 +139,9 @@ def test_the_endorsement_is_in_the_json_and_the_plain_rendering():
     matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་"), ("ཁ་", "ཅ་", "ཅ་"), ("ག།", "ག།", "ག།"))
     checker = FakeSpellChecker(corrections={"ཀ་ཁ་ག།": "ཀ་ཅ་ག།"})
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"], models=Models(byt5=checker, byt5_endorse=True))
+    edition = propose_edition(
+        Collation.from_matrix(matrix, texts, ["A", "B", "C"]), models=Models(byt5=checker, byt5_endorse=True)
+    )
 
     assert CriticalEdition.from_json(edition.to_json()) == edition
     assert edition.render() == (

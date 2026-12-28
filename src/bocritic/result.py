@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import types
 import typing
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import MISSING, dataclass, fields, is_dataclass
 from enum import Enum
 from typing import Any
 
+from .policy import Policy
 from .taxonomy import most_substantive
 
 
@@ -180,12 +181,14 @@ class Note:
 
 @dataclass(frozen=True)
 class VersionStamp:
-    """What produced the result: BoCritic, BoOrtho, the taxonomy and the models used."""
+    """What produced the result: BoCritic, BoOrtho, the taxonomy, the models used and the policy
+    (the default one for a result saved before there were any)."""
 
     bocritic: str
     boortho: str
     taxonomy: str
     models: tuple[str, ...]
+    policy: Policy = Policy()
 
 
 @dataclass(frozen=True)
@@ -206,14 +209,14 @@ class CriticalEdition:
         return render_plain(self)
 
     def to_dict(self) -> dict[str, Any]:
-        return _encode(self)
+        return encode(self)
 
     def to_json(self, **kwargs: Any) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, **kwargs)
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> CriticalEdition:
-        return _decode(cls, data)
+        return decode(cls, data)
 
     @classmethod
     def from_json(cls, encoded: str) -> CriticalEdition:
@@ -224,30 +227,32 @@ class CriticalEdition:
 _DERIVED = {Note: ("review", "difference_class"), NoteReading: ("difference_class",), ReadingScore: ("abstained",)}
 
 
-def _encode(value: Any) -> Any:
+def encode(value: Any) -> Any:
     if is_dataclass(value):
-        data = {f.name: _encode(getattr(value, f.name)) for f in fields(value)}
+        data = {f.name: encode(getattr(value, f.name)) for f in fields(value)}
         for name in _DERIVED.get(type(value), ()):
-            data[name] = _encode(getattr(value, name))
+            data[name] = encode(getattr(value, name))
         return data
     if isinstance(value, Enum):
         return value.value
     if isinstance(value, tuple):
-        return [_encode(v) for v in value]
+        return [encode(v) for v in value]
     return value
 
 
-def _decode(kind: Any, data: Any) -> Any:
+def decode(kind: Any, data: Any) -> Any:
     if data is None:
         return None
     origin = typing.get_origin(kind)
     if origin in (typing.Union, types.UnionType):
-        return _decode(next(k for k in typing.get_args(kind) if k is not type(None)), data)
+        return decode(next(k for k in typing.get_args(kind) if k is not type(None)), data)
     if origin is tuple:
-        return tuple(_decode(typing.get_args(kind)[0], v) for v in data)
+        return tuple(decode(typing.get_args(kind)[0], v) for v in data)
     if isinstance(kind, type) and is_dataclass(kind):
         hints = typing.get_type_hints(kind)
-        return kind(**{f.name: _decode(hints[f.name], data[f.name]) for f in fields(kind)})
+        # a field added since the result was saved takes its default
+        known = [f for f in fields(kind) if f.name in data or f.default is MISSING]
+        return kind(**{f.name: decode(hints[f.name], data[f.name]) for f in known})
     if isinstance(kind, type) and issubclass(kind, Enum):
         return kind(data)
     return data

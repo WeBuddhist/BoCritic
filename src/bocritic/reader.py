@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 Cell = Sequence | None
+Span = tuple[int, int]
 
 
 @dataclass(frozen=True)
@@ -24,9 +25,16 @@ class Reading:
 
 @dataclass(frozen=True)
 class VariantLocation:
+    """Where the witnesses differ. ``spans`` is where each witness's reading sits in its text; an
+    empty span ``(p, p)`` is where a witness without a reading would have it."""
+
     rows: tuple[int, ...]
     readings: tuple[Reading, ...]  # the base witness's reading first
-    base_span: tuple[int, int]  # where the base reading sits in the base text (empty at a gap)
+    spans: tuple[Span, ...]
+
+    @property
+    def base_span(self) -> Span:
+        return self.spans[0]
 
 
 def validate(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigla: Sequence[str]) -> None:
@@ -53,24 +61,18 @@ def validate(matrix: Sequence[Sequence[Cell]], texts: Sequence[str], sigla: Sequ
 
 def read_locations(matrix: Sequence[Sequence[Cell]], texts: Sequence[str]) -> list[VariantLocation]:
     locations = []
-    base_end = 0
+    ends = [0] * len(texts)
     for index, row in enumerate(matrix):
-        base_cell = row[0]
-        base_span = (base_end, base_end) if base_cell is None else (base_cell[0], base_cell[1])
-        base_end = base_span[1]
-        surfaces = [_surface(cell, text) for cell, text in zip(row, texts)]
+        spans = tuple((end, end) if cell is None else (cell[0], cell[1]) for cell, end in zip(row, ends))
+        ends = [end for _, end in spans]
+        surfaces = [text[start:end] for text, (start, end) in zip(texts, spans)]
         if len(set(surfaces)) > 1:
-            locations.append(VariantLocation((index,), _group(surfaces), base_span))
+            locations.append(VariantLocation((index,), group(surfaces), spans))
     return locations
 
 
-def _surface(cell: Cell, text: str) -> str:
-    if cell is None:
-        return ""
-    return text[cell[0] : cell[1]]
-
-
-def _group(surfaces: list[str]) -> tuple[Reading, ...]:
+def group(surfaces: Sequence[str]) -> tuple[Reading, ...]:
+    """The readings, witnesses with the same text together, the base witness's first."""
     witnesses: dict[str, list[int]] = {}
     for witness, surface in enumerate(surfaces):
         witnesses.setdefault(surface, []).append(witness)

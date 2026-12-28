@@ -6,7 +6,7 @@ from pathlib import Path
 import boortho
 
 import bocritic
-from bocritic import CriticalEdition, propose_edition
+from bocritic import Collation, CriticalEdition, propose_edition
 from bocritic.result import RuleTried, RuleUse
 
 from .collation import collation
@@ -19,7 +19,7 @@ def classes(note):
 def test_a_variant_spelling_from_boortho_is_its_own_class_and_not_a_homophone():
     matrix, texts = collation(("ཀ་", "ཀ་"), ("བེད་", "པེད་"), ("ཡིན།", "ཡིན།"))
 
-    [note] = propose_edition(matrix, texts, ["A", "B"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"])).notes
 
     assert classes(note) == [("བེད་", ()), ("པེད་", ("variant_spelling",))]
 
@@ -27,7 +27,7 @@ def test_a_variant_spelling_from_boortho_is_its_own_class_and_not_a_homophone():
 def test_an_archaic_form_from_boortho_is_its_own_class():
     matrix, texts = collation(("ཁ་", "ཁ་"), ("མེད་", "མྱེད་"), ("པ་ཡིན།", "པ་ཡིན།"))
 
-    [note] = propose_edition(matrix, texts, ["A", "B"]).notes
+    [note] = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"])).notes
 
     assert classes(note) == [("མེད་", ()), ("མྱེད་", ("archaic",))]
 
@@ -36,7 +36,7 @@ def test_the_modern_form_in_one_witness_beats_the_archaic_form_in_five():
     sigla = ["A", "B", "C", "D", "E", "F"]
     matrix, texts = collation(("ཁ་",) * 6, ("མྱེད་",) * 5 + ("མེད་",), ("པ་ཡིན།",) * 6)
 
-    edition = propose_edition(matrix, texts, sigla)
+    edition = propose_edition(Collation.from_matrix(matrix, texts, sigla))
 
     assert edition.text == "ཁ་མེད་པ་ཡིན།"
     [note] = edition.notes
@@ -59,7 +59,7 @@ def test_the_written_out_form_is_chosen_over_an_abbreviation_inside_a_longer_rea
         ("བདེན།",) * 3,
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཆོས་ཐམས་ཅད་ནི་བདེན།"
     [note] = edition.notes
@@ -71,7 +71,7 @@ def test_the_written_out_form_is_chosen_over_an_abbreviation_inside_a_longer_rea
 def test_boortho_s_target_spelling_is_chosen_where_the_reading_is_one_syllable_of_the_word():
     matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་"), ("པེད་", "བེད་", "བེད་"), ("ཡིན།", "ཡིན།", "ཡིན།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert edition.text == "ཀ་པེད་ཡིན།"
     [note] = edition.notes
@@ -85,7 +85,7 @@ def test_a_location_where_every_reading_is_archaic_is_weighed_and_says_no_witnes
     # སྨིག་མ and སྨྱིག་མ are both archaic forms of སྨྱུག་མ, which no witness has
     matrix, texts = collation(("སྨིག་", "སྨྱིག་", "སྨྱིག་"), ("མ་ཡིན།", "མ་ཡིན།", "མ་ཡིན།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = edition.notes
     assert note.tag.weighed
@@ -105,7 +105,7 @@ def test_an_ambiguous_boortho_entry_does_not_resolve():
     # སྦེ་ཁ is an archaic form of སྦེ་ཀ, or of སྦེ་ག
     matrix, texts = collation(("སྦེ་", "སྦེ་", "སྦེ་"), ("ཁ་", "ཀ་", "ཁ་"), ("ཡིན།", "ཡིན།", "ཡིན།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = edition.notes
     assert note.tag.weighed
@@ -119,7 +119,7 @@ def test_a_variant_spelling_whose_direction_boortho_has_not_decided_does_not_res
     # སག་རྡར -> སེག་རྡར: "direction undecided: form_a -> form_b chosen arbitrarily, needs review"
     matrix, texts = collation(("ཁ་", "ཁ་"), ("སག་", "སེག་"), ("རྡར་ཡིན།", "རྡར་ཡིན།"))
 
-    edition = propose_edition(matrix, texts, ["A", "B"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]))
 
     [note] = edition.notes
     assert note.tag.weighed
@@ -140,7 +140,7 @@ def test_a_location_mixing_an_archaic_difference_with_an_unrelated_one_is_weighe
         ("པ་ཡིན།",) * 3,
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     [note] = edition.notes
     assert note.tag.weighed
@@ -157,7 +157,7 @@ def test_a_reading_with_an_archaic_word_and_an_unrelated_difference_carries_both
         ("།",) * 2,
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]))
 
     [note] = edition.notes
     assert note.tag.weighed
@@ -174,7 +174,7 @@ def test_rule_notes_read_back_from_json_and_render_with_the_entry_and_the_suppor
         ("མ།",) * 3,
     )
 
-    edition = propose_edition(matrix, texts, ["A", "B", "C"])
+    edition = propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"]))
 
     assert CriticalEdition.from_json(edition.to_json()) == edition
     assert edition.render() == (
@@ -198,7 +198,9 @@ def test_a_locations_classes_do_not_depend_on_the_other_locations_of_the_run():
 
     def notes(*rows):
         matrix, texts = collation(*rows)
-        return [(n.tag, classes(n)) for n in propose_edition(matrix, texts, ["A", "B", "C"]).notes]
+        return [
+            (n.tag, classes(n)) for n in propose_edition(Collation.from_matrix(matrix, texts, ["A", "B", "C"])).notes
+        ]
 
     [alone] = notes(*location)
     _, in_the_run = notes(*earlier, *location)
