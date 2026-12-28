@@ -16,3 +16,19 @@ Measured on pydurma-ui's demos and local projects:
 Two witnesses sharing 6% or more in place, in either direction, have a text in common. The largest group is the text. A witness outside it is `different_text`, one that covers less than half of what the others cover is `part_of_text`, and the reverse is `contains_more`. When no group is the largest, as with two files that don't match, the witnesses are `unclear`: something is wrong, but not which file.
 
 The check never removes a witness; the application shows it and the user decides. A witness with over half its syllables wrong may be taken for a different text, which is worth a look too.
+
+## Examples
+
+`check_witnesses` on three witnesses of tilo-naro, with zla-od-gzhon-nu added by mistake and a fourth witness cut to its first quarter:
+
+| Witness | Its sequences the others have | Theirs that it has | Match |
+| --- | ---: | ---: | --- |
+| X1 | 90% | 91% | `same_text` |
+| Mod1 | 89% | 91% | `same_text` |
+| Wb1 | 88% | 89% | `same_text` |
+| the wrong file | 0.2% | 0.1% | `different_text` |
+| the cut file | 91% | 24% | `part_of_text` |
+
+With only X1 and the wrong file, both are `unclear`: nothing says which of the two is wrong.
+
+A witness with fewer than 20 different sequences, about 22 syllables, is `too_short` to tell.

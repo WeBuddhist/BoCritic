@@ -8,7 +8,7 @@ Red marks a proposal on its way into the edition. Dashed boxes are optional or o
 
 ## 1. Reading (`reading`)
 
-This happens when the `Collation` is made, before `propose_edition`. The alignment or matrix is read as plain lists: BoCritic does not import Pydurma (ADR 0005). From an alignment, BoCritic cuts the differing rows into one **variant location** per change; in Pydurma's matrix, each row where the witnesses' texts differ is one (ADR 0009). Witnesses with identical text there are grouped into one **reading**, the base witness's first. Readings are cut from the original texts at each cell's `start:end`, because Pydurma's normalized strings have already erased the differences BoCritic classifies. The base text is also split into **segments**, from one shad to the next, which are the context each reading is judged in.
+This happens when the `Collation` is made, before `propose_edition`. The alignment or matrix is read as plain lists: BoCritic does not import Pydurma (ADR 0005). From an alignment, BoCritic cuts the differing rows into one **variant location** per change; in Pydurma's matrix, each row where the witnesses' texts differ is one (ADR 0009). Witnesses with identical text there are grouped into one **reading**, the base witness's first. Readings are cut from the original texts at each cell's `start:end`, which keeps every character and each reading's place in its witness. The base text is also split into **segments**, from one shad to the next, which are the context each reading is judged in.
 
 ## 2. Classification (`classification`)
 
