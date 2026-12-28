@@ -24,7 +24,7 @@ from difflib import SequenceMatcher
 from functools import cached_property, lru_cache
 from typing import Any
 
-from .classify import MAX_SYLLABLES, classify
+from .classify import classify
 from .taxonomy import TYPOGRAPHY
 from .unicode import graphical
 from .words import quietly
@@ -141,7 +141,7 @@ class Lexicons:
         unexplained = sum(1 for h in hunks if h not in explained_x | explained_y)
         typography: tuple[str, ...] = ()
         if not unexplained:
-            surface = classify(_substitute(px.text, subs_x), _substitute(py.text, subs_y))
+            surface = classify(_substitute(px.text, subs_x), _substitute(py.text, subs_y)).classes
             typography = surface if set(surface) <= TYPOGRAPHY else ()
         return Relation(onto, back, stray_x + stray_y, unexplained, typography)
 
@@ -182,6 +182,7 @@ class Lexicons:
 
 
 WINDOW = 6  # syllables of the segment kept on each side of a reading
+MAX_SYLLABLES = 8  # of a reading: longer ones are passages, not a word's spelling
 
 
 def _window(left: str, right: str) -> tuple[str, str]:

@@ -1,22 +1,21 @@
-"""Classifier: the difference classes of a reading against the base witness's reading.
+"""Classifier: how a reading differs from the base witness's reading.
 
-Carried over from pydurma-ui's classifier (``pydurma_ui/collation/classify.py`` and
-``compounds.py``, core-13, MIT) in its layers:
+Carried over from pydurma-ui's classifier (``pydurma_ui/collation/classify.py``, core-13, MIT) in its
+layers:
 
 - surface: characters are set aside layer by layer, cumulatively (Unicode and graphical variants,
   whitespace, punctuation, tsheg, the mark ༵), and the first layer after which the readings are
   equal is the class;
-- length: a reading over ``MAX_SYLLABLES`` syllables (a missing or added passage) is an
+- length: a reading over ``MAX_LETTER_COMPARISON`` characters (a missing or added passage) is an
   insertion, a deletion or divergent, without letter-by-letter analysis;
-- compound: one reading writes out a compound of the other (རྣམ་ཐར / རྣམ་པར་ཐར་པ);
+- compound: one reading writes out a compound of the other (``compounds.py``);
 - letter: the syllables are aligned and each change is classified (abbreviations, Sanskrit
   stacking, look-alike letters, homophones, verb forms, case markers, structural, residual).
   A change can get several classes; a reading's classes are those of all its changes.
 
-What BoCritic does not carry over (ADR 0002): pydurma-ui's abbreviation, particle-word and compound
-lists (a word is what botok's dictionary has), its scripts (every witness is read as Uchen), and
-its allomorph check (particle rules come from BoOrtho). Its heuristics and their data
-(``data/confusions.tsv``, ``data/verb_forms.txt``, ``data/verb_pairs.txt``) are copied unchanged.
+Which letters look alike and which contractions are used depend on the witnesses' scripts
+(``data/confusions.tsv``). BoCritic has no abbreviation or compound list of its own (ADR 0002): the
+caller can give its own (``WordLists``), and ``classification.py`` adds what BoOrtho has.
 """
 
 from __future__ import annotations
@@ -25,39 +24,67 @@ import contextlib
 import io
 import re
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
-from functools import cache, lru_cache
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from .compounds import is_whole_compound
+from .particles import PA_BA_PARTICLES, PARTICLE_GROUP, attached_stems, fits, is_particle, particle_stems
 from .segments import HEAD_MARK_RE, PUNCTUATION_RE, TSHEG_RE
 from .taxonomy import ranked
 from .tibetan import is_valid_syllable
 from .unicode import graphical
-from .words import MAX_WORD, is_word
+from .verbs import same_verb, transitivity_pair
+from .word_lists import NO_LISTS, WordLists
 
-# Readings longer than this (in syllables) are not compared letter by letter.
-MAX_SYLLABLES = 8
+# Longer readings (in characters) are not compared letter by letter: the time it takes is quadratic.
+MAX_LETTER_COMPARISON = 5000
+
+# The scripts a witness can be in: which letters look alike differs between them.
+SCRIPTS = ("uchen", "ume")
+DEFAULT_SCRIPT = "uchen"
 
 _DATA = Path(__file__).parent / "data"
 
 
-def classify(base: str, other: str) -> tuple[str, ...]:
-    """The classes of ``other`` against ``base``, least to most substantive; ``()`` if they are the same."""
+@dataclass(frozen=True)
+class Difference:
+    """How a reading differs from the base witness's reading.
+
+    ``classes`` are its difference classes, least substantive first (``()`` if it is the same).
+    ``forms`` says which of the two forms the reading has, for the classes that oppose two:
+    ``abbreviation`` (``expanded`` or ``contracted``) and ``stacking`` (``stacked`` or ``split``);
+    a class is left out when the reading has both. ``validity_mismatch`` flags a syllable that is valid
+    Tibetan, or a particle that agrees with the syllable before it, in one of the two readings only.
+    """
+
+    classes: tuple[str, ...] = ()
+    forms: tuple[tuple[str, str], ...] = ()
+    validity_mismatch: bool = False
+
+
+def classify(
+    base: str, other: str, scripts: Iterable[str] = (DEFAULT_SCRIPT,), lists: WordLists = NO_LISTS
+) -> Difference:
+    """How ``other`` differs from ``base``. ``scripts`` are those of the witnesses that have either: a
+    misreading in any of them counts."""
     if base == other:
-        return ()
+        return Difference()
     surface = _surface(base, other)
     if surface is not None:
-        return (surface,)
-    if max(len(_syllables(base)), len(_syllables(other))) > MAX_SYLLABLES:
+        return Difference((surface,))
+    if max(len(base), len(other)) > MAX_LETTER_COMPARISON:
         if not other.strip():
-            return ("deletion",)
-        return ("insertion",) if not base.strip() else ("divergent",)
-    if _whole_compound(_syllables(base), _syllables(other)):
-        return ("compound",)
-    return ranked(_letter(base, other).tags)
+            return Difference(("deletion",))
+        return Difference(("insertion" if not base.strip() else "divergent",))
+    if is_whole_compound(_syllables(base), _syllables(other), lists):
+        return Difference(("compound",))
+    found = _letter(base, other, _Settings(tuple(sorted(set(scripts))), lists))
+    forms = tuple((c, next(iter(f))) for c, f in sorted(found.forms.items()) if len(f) == 1)
+    return Difference(ranked(found.tags), forms, found.mismatch)
 
 
 # --- surface layer ---------------------------------------------------------------
@@ -92,28 +119,6 @@ ABBREVIATION_MARK = "༴"  # bsdus rtags (U+0F34), kept as a syllable of its own
 _NON_TIBETAN = re.compile(r"[^ༀ-࿿\s​-‍]")
 _DIGITS = re.compile(r"[༠-༳]")
 
-_CASE_GROUPS = {
-    "genitive": ["གི", "ཀྱི", "གྱི", "འི", "ཡི"],
-    "agentive": ["གིས", "ཀྱིས", "གྱིས", "ཡིས"],
-    "la_don": ["སུ", "ར", "རུ", "དུ", "ཏུ"],
-    "la": ["ལ"],
-    "na": ["ན"],
-    "nas": ["ནས"],
-    "las": ["ལས"],
-    "topic": ["ནི"],
-    "concessive": ["ཀྱང", "ཡང", "འང"],
-    "continuative": ["སྟེ", "ཏེ", "དེ"],
-    "conjunctive": ["ཅིང", "ཞིང", "ཤིང"],
-    "quotative": ["ཅེས", "ཞེས", "ཤེས"],
-    "indefinite": ["ཅིག", "ཞིག", "ཤིག"],
-    "disjunctive": ["གམ", "ངམ", "དམ", "ནམ", "བམ", "མམ", "འམ", "རམ", "ལམ", "སམ", "ཏམ"],
-    "final": ["གོ", "ངོ", "དོ", "ནོ", "བོ", "མོ", "འོ", "རོ", "ལོ", "སོ", "ཏོ"],
-    "comitative": ["དང"],
-}
-_PARTICLE_GROUP = {p: group for group, forms in _CASE_GROUPS.items() for p in forms}
-# Nominalizer པ/བ (and its case-marked forms): the choice depends on the preceding syllable.
-_PA_BA_PARTICLES = {f"{c}{s}" for c in "པབ" for s in ("", "ར", "ས", "འི", "འོ", "འམ", "འང", "ོ", "ོར", "ོས", "ོའི")}
-_ATTACHED = ("འིའོ", "འིའམ", "འིའང", "འོའམ", "འོའང", "འི", "འོ", "འམ", "འང", "ས", "ར")
 _TOP_VOWELS = set("ིེོྀ")
 _PREFIXES = "གདབམའ"
 
@@ -129,25 +134,24 @@ def _syllables(s: str) -> list[str]:
     return list(_split(s))
 
 
-def _is_particle(s: str) -> bool:
-    return s in _PARTICLE_GROUP or s in _PA_BA_PARTICLES
-
-
 def _abbreviates(a: list[str], b: list[str]) -> bool:
     """Whether ``a`` and ``b`` are the same once each ༴ stands for any run of the other side's
     syllables (several runs; a ༴ on both sides matches)."""
 
-    @cache
-    def match(i: int, j: int) -> bool:
+    seen, todo = set(), [(0, 0)]
+    while todo:
+        i, j = todo.pop()
+        if (i, j) in seen:
+            continue
+        seen.add((i, j))
         if i == len(a) or j == len(b):
-            return all(x == ABBREVIATION_MARK for x in a[i:]) and all(y == ABBREVIATION_MARK for y in b[j:])
-        if a[i] == ABBREVIATION_MARK:
-            return match(i + 1, j) or match(i, j + 1)
-        if b[j] == ABBREVIATION_MARK:
-            return match(i, j + 1) or match(i + 1, j)
-        return a[i] == b[j] and match(i + 1, j + 1)
-
-    return match(0, 0)
+            if all(s == ABBREVIATION_MARK for s in a[i:] + b[j:]):
+                return True
+        elif ABBREVIATION_MARK in (a[i], b[j]):
+            todo += [(i + 1, j), (i, j + 1)]
+        elif a[i] == b[j]:
+            todo.append((i + 1, j + 1))
+    return False
 
 
 def _unstack(s: str) -> str:
@@ -175,14 +179,23 @@ def _vowel_length(a: list[str], b: list[str]) -> bool:
     return ja != jb and _LONG_VOWEL.sub("", ja) == _LONG_VOWEL.sub("", jb) and not all(_native(s) for s in a + b)
 
 
+def _stacked_form(a: list[str], b: list[str]) -> str:
+    """Whether ``b`` is the ``stacked`` or the ``split`` form of the same letters as ``a``."""
+    if len(a) != len(b):
+        return "stacked" if len(b) < len(a) else "split"
+    subjoined = [sum("ྐ" <= c <= "ྼ" for c in "".join(side)) for side in (a, b)]
+    return "stacked" if subjoined[1] > subjoined[0] else "split"
+
+
 def _native(s: str) -> bool:
     """Valid Tibetan, also once an attached particle is removed (པདྨར is valid, པདྨ is not)."""
-    stems = _attached_stems(s)
+    stems = attached_stems(s)
     return is_valid_syllable(s) and (not stems or any(is_valid_syllable(x) for x in stems))
 
 
 # --- abbreviations (bsdus yig) ---
 
+_ABBREVIATION_MARKS = re.compile("[༴༹ཾཌཊྶ]")
 _JUNCTION = re.compile(r"([ཀ-ཬ])\1([ཱ-྄])")  # a letter doubled across a syllable boundary
 
 
@@ -194,13 +207,15 @@ def _collapse_junction(s: str) -> str:
     return s
 
 
-def _merged_abbreviation(a: list[str], b: list[str]) -> bool:
-    """Whether one side is a scribal abbreviation of the other: two syllables merged into one that is
-    not valid Tibetan (ལུགས་སུ / ལུགསུ, འཚལ་ལོ / འཚལོ), or ྶ for a final ས. (pydurma-ui also looks
-    the pair up in its abbreviation list; BoCritic leaves that to BoOrtho's lexicon.)"""
+def _abbreviation(a: list[str], b: list[str], how: _Settings) -> bool:
+    """Whether one side is a scribal abbreviation of the other: a pair the caller lists, two syllables
+    merged into one that is not valid Tibetan (ལུགས་སུ / ལུགསུ, འཚལ་ལོ / འཚལོ), ྶ for a final ས, or a
+    script's contractions (Ume ཾ for མ)."""
     ja, jb = "".join(a), "".join(b)
     if not ja or not jb or ja == jb:
         return False
+    if how.lists.abbreviates(ja, jb):
+        return True
     shorter, longer = sorted((a, b), key=len)
     if (
         len(shorter) < len(longer)
@@ -208,57 +223,40 @@ def _merged_abbreviation(a: list[str], b: list[str]) -> bool:
         and not all(_native(s) for s in shorter)
     ):
         return True
-    return ja.replace("ྶ", "ས") == jb.replace("ྶ", "ས")
+    if ja.replace("ྶ", "ས") == jb.replace("ྶ", "ས"):
+        return True
+    return len(a) == len(b) and all(x == y or _substitutes(x, y, "contraction", how.scripts) for x, y in zip(a, b))
 
 
-def _attached_stems(s: str) -> set[str]:
-    stems: set[str] = set()
-    for suffix in _ATTACHED:
-        if s.endswith(suffix) and len(s) > len(suffix):
-            stem = s[: -len(suffix)]
-            stems.update((stem, stem + "འ"))
-    return stems
+def _abbreviation_form(a: list[str], b: list[str]) -> str:
+    """Whether ``b`` is the ``expanded`` or the ``contracted`` form of ``a``: more syllables, fewer
+    abbreviation marks, more letters."""
 
+    def size(syllables: list[str]) -> tuple[int, int, int]:
+        text = "".join(syllables)
+        return sum(s != ABBREVIATION_MARK for s in syllables), -len(_ABBREVIATION_MARKS.findall(text)), len(text)
 
-def _particle_stems(s: str) -> set[str]:
-    """The stems ``s`` can be with an attached case marker (བོས, བོར -> བོ). The markers only attach
-    to a syllable without a suffix: in བཞགས or བབས the ས is a second suffix."""
-    stems = set()
-    for suffix in _ATTACHED:
-        if s.endswith(suffix) and len(s) > len(suffix):
-            stem = s[: -len(suffix)]
-            if is_valid_syllable(stem + "འ"):  # དགའ + ར is written དགར
-                stems.add(stem + "འ")
-            if _open(stem):
-                stems.add(stem)
-    return stems
-
-
-def _open(stem: str) -> bool:
-    """Whether a syllable has no suffix: it ends with a vowel sign or a subjoined letter, or it is
-    a single letter."""
-    last = stem[-1]
-    return "ཱ" <= last <= "྄" or "ྐ" <= last <= "ྼ" or len(stem) == 1
+    return "expanded" if size(b) > size(a) else "contracted"
 
 
 @lru_cache(maxsize=1)
-def _lookalike_pairs() -> frozenset[frozenset[str]]:
-    """Pairs of letters read for one another in Uchen, from data/confusions.tsv."""
-    pairs = set()
+def _script_pairs() -> dict[tuple[str, str], frozenset[frozenset[str]]]:
+    """(kind, script) -> the pairs of strings read or written for one another, from data/confusions.tsv."""
+    pairs: dict[tuple[str, str], set[frozenset[str]]] = {}
     for line in (_DATA / "confusions.tsv").read_text(encoding="utf-8").splitlines():
         if line.startswith("#") or not line.strip():
             continue
         kind, a, b, scripts, *_ = line.split("\t")
-        if kind == "lookalike" and "uchen" in scripts.split(","):
-            pairs.add(frozenset((a, b)))
-    return frozenset(pairs)
+        for script in scripts.split(","):
+            pairs.setdefault((kind, script), set()).add(frozenset((a, b)))
+    return {key: frozenset(found) for key, found in pairs.items()}
 
 
 @lru_cache(maxsize=65536)
-def _lookalike(x: str, y: str) -> bool:
-    """Whether ``y`` is ``x`` with some of its letters read as others that look alike, or with a
-    missing or extra top vowel."""
-    pairs = _lookalike_pairs()
+def _substitutes(x: str, y: str, kind: str, scripts: tuple[str, ...]) -> bool:
+    """Whether ``y`` is ``x`` with some of its letters as others of ``kind`` (``lookalike`` or
+    ``contraction``) in one of ``scripts``; look-alikes also cover a missing or extra top vowel."""
+    pairs = frozenset().union(*(_script_pairs().get((kind, script), frozenset()) for script in scripts))
     for tag, i1, i2, j1, j2 in SequenceMatcher(None, x, y, autojunk=False).get_opcodes():
         a, b = x[i1:i2], y[j1:j2]
         if tag == "equal" or frozenset((a, b)) in pairs:
@@ -266,7 +264,7 @@ def _lookalike(x: str, y: str) -> bool:
         if tag == "replace" and len(a) == len(b):
             if not all(frozenset((ca, cb)) in pairs for ca, cb in zip(a, b)):
                 return False
-        elif tag == "replace" or not set(a + b) <= _TOP_VOWELS:
+        elif kind != "lookalike" or tag == "replace" or not set(a + b) <= _TOP_VOWELS:
             return False
     return True
 
@@ -275,64 +273,6 @@ def _prefixed(x: str, y: str) -> bool:
     """Whether one syllable is the other with a prefix letter (བྱེར / དབྱེར)."""
     short, long = sorted((x, y), key=len)
     return len(long) == len(short) + 1 and long[0] in _PREFIXES and long[1:] == short and is_valid_syllable(long)
-
-
-# --- verbs ---
-
-
-def _verb_lines(name: str) -> list[tuple[int, str]]:
-    text = (_DATA / name).read_text(encoding="utf-8")
-    return [(n, line) for n, line in enumerate(text.splitlines()) if not line.startswith("#")]
-
-
-@lru_cache(maxsize=1)
-def _verb_forms() -> dict[str, int]:
-    """Syllable -> verb id, from one paradigm per line (forms separated by "," or "=>")."""
-    forms: dict[str, int] = {}
-    for n, line in _verb_lines("verb_forms.txt"):
-        for form in re.split(r",|=>", line):
-            form = TSHEG_RE.sub("", form.strip())
-            if form:
-                forms.setdefault(form, n)
-    return forms
-
-
-@lru_cache(maxsize=1)
-def _verb_pairs() -> dict[str, frozenset[tuple[int, bool | None]]]:
-    """Form -> the pairs of intransitive and transitive verbs it is a form of (line in data/verb_pairs.txt,
-    whether of the transitive one, None for a form of both), with the forms of verb_forms.txt."""
-    paradigms: dict[int, set[str]] = {}
-    for form, verb in _verb_forms().items():
-        paradigms.setdefault(verb, set()).add(form)
-    out: dict[str, set[tuple[int, bool | None]]] = {}
-    for n, line in _verb_lines("verb_pairs.txt"):
-        if not line.strip():
-            continue
-        sides = []
-        for side in line.split("\t"):
-            forms = {TSHEG_RE.sub("", f.strip()) for f in side.split(",")} - {""}
-            verb = _verb_forms().get(TSHEG_RE.sub("", side.split(",")[0].strip()), -1)
-            sides.append(forms | paradigms.get(verb, set()))
-        both = sides[0] & sides[1]
-        for transitive, forms in enumerate(sides):
-            for form in forms:
-                out.setdefault(form, set()).add((n, None if form in both else bool(transitive)))
-    return {form: frozenset(pairs) for form, pairs in out.items()}
-
-
-def _same_verb(x: str, y: str) -> bool:
-    """Forms of one verb, or of a pair where one is a form of both verbs (སྟིམ's imperative ཐིམ)."""
-    forms, pairs = _verb_forms(), _verb_pairs()
-    if x in forms and forms.get(x) == forms.get(y):
-        return True
-    lines = {n for n, _ in pairs.get(y, ())}
-    return any(n in lines and (t is None or (n, None) in pairs[y]) for n, t in pairs.get(x, ()))
-
-
-def _transitivity_pair(x: str, y: str) -> bool:
-    """Whether ``x`` and ``y`` are forms of the intransitive and transitive verbs of a pair (གྱུར / བསྒྱུར)."""
-    pairs = _verb_pairs()
-    return any(t is not None and (n, not t) in pairs.get(y, ()) for n, t in pairs.get(x, ()))
 
 
 # --- homophones ---
@@ -365,16 +305,16 @@ def _homophones(x: str, y: str, *, strict: bool = False) -> bool:
 # --- one change ---
 
 
-def _classify_pair(x: str, y: str) -> list[str]:
+def _classify_pair(x: str, y: str, scripts: tuple[str, ...]) -> list[str]:
     """The classes of one aligned syllable pair that differs."""
-    lookalike = _lookalike(x, y)
-    gx, gy = _PARTICLE_GROUP.get(x), _PARTICLE_GROUP.get(y)
-    if gx and gy:  # a misreading can also turn a particle into another
+    lookalike = _substitutes(x, y, "lookalike", scripts)
+    gx, gy = PARTICLE_GROUP.get(x), PARTICLE_GROUP.get(y)
+    if gx and gy:  # a misreading can also turn a particle into another (Ume སོ / པོ)
         return ["visual_ocr_confusion"] * lookalike + ["case_marker/allomorph" if gx == gy else "case_marker/change"]
     if x.replace("པ", "བ") == y.replace("པ", "བ"):
-        return ["case_marker/allomorph" if x in _PA_BA_PARTICLES or y in _PA_BA_PARTICLES else "pa_ba"]
-    tags = ["verb_transitivity"] if _transitivity_pair(x, y) else ["verb_form"] if _same_verb(x, y) else []
-    sx, sy = _particle_stems(x), _particle_stems(y)
+        return ["case_marker/allomorph" if x in PA_BA_PARTICLES or y in PA_BA_PARTICLES else "pa_ba"]
+    tags = ["verb_transitivity"] if transitivity_pair(x, y) else ["verb_form"] if same_verb(x, y) else []
+    sx, sy = particle_stems(x), particle_stems(y)
     # a marker added, removed or changed (བོ / བོས / བོར); not the ས of a verb's past (གཡོ / གཡོས)
     if not tags and (y in sx or x in sy or sx & sy):
         return ["case_marker/change"]
@@ -390,30 +330,44 @@ def _classify_pair(x: str, y: str) -> list[str]:
 
 
 def _classify_indel(syls: list[str], inserted: bool) -> str:
-    if all(_is_particle(s) for s in syls):
+    if all(is_particle(s) for s in syls):
         return "case_marker/change"
     return "insertion" if inserted else "deletion"
+
+
+@dataclass(frozen=True)
+class _Settings:
+    """What the comparison goes by: the witnesses' scripts and the caller's lists."""
+
+    scripts: tuple[str, ...]
+    lists: WordLists
 
 
 @dataclass
 class _Found:
     tags: set[str] = field(default_factory=set)
+    forms: dict[str, set[str]] = field(default_factory=dict)
+    mismatch: bool = False
 
-    def add(self, tag: str) -> None:
+    def add(self, tag: str, form: str | None = None) -> None:
         self.tags.add(tag)
+        if form is not None:
+            self.forms.setdefault(tag, set()).add(form)
 
-    def convention(self, a: list[str], b: list[str]) -> bool:
+    def convention(self, a: list[str], b: list[str], how: _Settings) -> bool:
         """Record an abbreviation or a Sanskrit stacking between ``a`` and ``b``, if there is one."""
-        if _stacking(a, b) or _vowel_length(a, b):
+        if _stacking(a, b):  # before abbreviations: a caller's list can have Sanskrit stackings
+            self.add("stacking", _stacked_form(a, b))
+        elif _vowel_length(a, b):
             self.add("stacking")
-        elif _merged_abbreviation(a, b):
-            self.add("abbreviation")
+        elif _abbreviation(a, b, how):
+            self.add("abbreviation", _abbreviation_form(a, b))
         else:
             return False
         return True
 
 
-def _letter(a: str, b: str) -> _Found:
+def _letter(a: str, b: str, how: _Settings) -> _Found:
     found = _Found()
     if bool(_NON_TIBETAN.search(a)) != bool(_NON_TIBETAN.search(b)):
         # stray characters (a page header's number) do not hide what else differs
@@ -438,11 +392,12 @@ def _letter(a: str, b: str) -> _Found:
         after = int(i2 < len(sa) and sa[i2] == ABBREVIATION_MARK)
         ea, eb = sa[i1 - before : i2 + after], sb[j1 - before : j2 + after]
         if (before or after or ABBREVIATION_MARK in ea + eb) and _abbreviates(ea, eb):
-            found.add("abbreviation")
+            found.add("abbreviation", _abbreviation_form(ea, eb))
             continue
         _block(
             [x for x in sa[i1:i2] if x != ABBREVIATION_MARK],
             [y for y in sb[j1:j2] if y != ABBREVIATION_MARK],
+            how,
             found,
             (sa[i1 - 1] if i1 else "", sb[j1 - 1] if j1 else ""),
         )
@@ -452,7 +407,7 @@ def _letter(a: str, b: str) -> _Found:
 
 
 def _with_particles(
-    a: list[str], b: list[str]
+    a: list[str], b: list[str], scripts: tuple[str, ...]
 ) -> tuple[tuple[list[str], list[str]], tuple[list[str], list[str]]] | None:
     """When the longer of ``a`` and ``b`` is the other, syllable for syllable the same word (verb forms,
     homophones, look-alikes...), plus particles at its start or end (འདེབས / དེབས་སོ): the syllables to
@@ -462,15 +417,15 @@ def _with_particles(
         return None
     longer = a if len(a) > len(b) else b
     for extra, rest in ((longer[-n:], longer[:-n]), (longer[:n], longer[n:])):
-        if not all(_is_particle(s) for s in extra):
+        if not all(is_particle(s) for s in extra):
             continue
         pair = (rest, b) if longer is a else (a, rest)
-        if all(x == y or _classify_pair(x, y) != ["unfolded_1to1"] for x, y in zip(*pair)):
+        if all(x == y or _classify_pair(x, y, scripts) != ["unfolded_1to1"] for x, y in zip(*pair)):
             return pair, ((extra, []) if longer is a else ([], extra))
     return None
 
 
-def _block(a: list[str], b: list[str], found: _Found, before: tuple[str, str] = ("", "")) -> None:
+def _block(a: list[str], b: list[str], how: _Settings, found: _Found, before: tuple[str, str] = ("", "")) -> None:
     """Record the classes of one changed run of syllables (``a`` in the base, ``b`` in the other
     reading, after the syllables ``before``)."""
     if not a and not b:
@@ -479,106 +434,26 @@ def _block(a: list[str], b: list[str], found: _Found, before: tuple[str, str] = 
         found.add(_classify_indel(b, inserted=True))
     elif not b:
         found.add(_classify_indel(a, inserted=False))
-    elif found.convention(a, b):
+    elif found.convention(a, b, how):
         return
     elif len(a) == len(b):
         for k, (x, y) in enumerate(zip(a, b)):
             px, py = (a[k - 1], b[k - 1]) if k else before
-            if x == y or found.convention([x], [y]):
+            if x == y or found.convention([x], [y], how):
                 continue
             if {x, y} == {"གྱིས", "གྱི"} and px == py and px in ("པར", "བར"):
                 found.add("homophone")  # V-པར་གྱིས: the imperative of བྱེད, its ས dropped
                 continue
-            for tag in _classify_pair(x, y):
+            for tag in _classify_pair(x, y, how.scripts):
                 found.add(tag)
-    elif (split := _with_particles(a, b)) is not None:
+            fx, fy = fits(px, x), fits(py, y)
+            found.mismatch |= is_valid_syllable(x) != is_valid_syllable(y)
+            found.mismatch |= fx is not None and fy is not None and fx != fy
+    elif (split := _with_particles(a, b, how.scripts)) is not None:
         (pa, pb), (xa, xb) = split
-        _block(pa, pb, found, before)
-        _block(xa, xb, found)
+        _block(pa, pb, how, found, before)
+        _block(xa, xb, how, found)
     elif _homophones("་".join(a), "་".join(b)):
         found.add("homophone")
     else:
         found.add("divergent")
-
-
-# --- compounds written out / contracted (bsdus tshig) ---
-
-# syllables a compound drops inside a word, and after it
-_INSIDE = frozenset(
-    {
-        "པ",
-        "བ",
-        "པོ",
-        "བོ",
-        "མ",
-        "མོ",
-        "པར",
-        "བར",
-        "པའི",
-        "བའི",
-        "ཏུ",
-        "དུ",
-        "སུ",
-        "རུ",
-        "གི",
-        "ཀྱི",
-        "གྱི",
-        "ཡི",
-    }
-)
-_AFTER = frozenset({"པ", "བ", "པོ", "བོ", "མ", "མོ"})
-
-
-def _compound_verb(x: str, y: str) -> bool:
-    """Two spellings a written-out compound may have for its verb: forms of one verb, or with and
-    without the prefix འ (གསོལ་འདེབས / གསོལ་བ་དེབས)."""
-    verbs = _verb_forms()
-    return x.removeprefix("འ") == y.removeprefix("འ") or (x in verbs and verbs.get(x) == verbs.get(y))
-
-
-def _is_word(keys: tuple[str, ...]) -> bool:
-    """Whether the syllables are a word, its last syllable possibly with an attached particle (པའི)."""
-    return is_word(keys) or any(is_word((*keys[:-1], stem)) for stem in _particle_stems(keys[-1]))
-
-
-def _expansion(short: list[str], long: list[str]) -> set[int]:
-    """The indices of the syllables of ``long`` that write out a compound of ``short`` (none if ``long``
-    is not ``short`` with compounds written out): a nominalizer, a genitive or a la don particle inside
-    one of its words, and possibly a nominalizer right after that word (རྣམ་ཐར / རྣམ་པར་ཐར་པ)."""
-    if len(long) <= len(short):
-        return set()
-    inserted: dict[int, list[int]] = {}  # position in short -> the syllables of long added there
-    keys = [s.removeprefix("འ") for s in short], [s.removeprefix("འ") for s in long]
-    for op, i1, i2, j1, j2 in SequenceMatcher(None, *keys, autojunk=False).get_opcodes():
-        if op == "insert":
-            inserted[i1] = list(range(j1, j2))
-        elif op == "delete" or (
-            op == "replace" and not (i2 - i1 == j2 - j1 and all(map(_compound_verb, short[i1:i2], long[j1:j2])))
-        ):
-            return set()
-
-    def repeated(j: int) -> bool:
-        """Whether the syllable added at ``j`` repeats the start of one next to it, as a scribe or the OCR
-        does (གཉིད་དུ་དུས, བར་བ་མ)."""
-        return any(0 <= k < len(long) and k != j and long[k].startswith(long[j]) for k in (j - 1, j + 1))
-
-    inserted = {i: js for i, js in inserted.items() if not any(map(repeated, js))}
-    explained: set[int] = set()
-    ends: set[int] = set()  # where a written-out word of short ends
-    for a in range(len(short)):
-        for b in range(a + 2, min(len(short), a + MAX_WORD) + 1):
-            inside = [j for i in range(a + 1, b) for j in inserted.get(i, [])]
-            if inside and all(long[j] in _INSIDE for j in inside) and _is_word(tuple(short[a:b])):
-                explained.update(inside)
-                ends.add(b)
-    for b in ends:
-        first = inserted.get(b, [])[:1]
-        if first and long[first[0]] in _AFTER:
-            explained.add(first[0])
-    return explained
-
-
-def _whole_compound(a: list[str], b: list[str]) -> bool:
-    """Whether one of ``a`` and ``b`` is the other with compounds written out, and nothing else."""
-    short, long = sorted((a, b), key=len)
-    return len(short) < len(long) and len(_expansion(short, long)) == len(long) - len(short)

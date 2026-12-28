@@ -1,6 +1,6 @@
 # Reference
 
-The package exports `check_witnesses`, `WitnessCheck`, `WitnessMatch`, `Collation`, `propose_edition`, `Policy`, `Weights`, `classify_readings`, `CriticalEdition`, `Models`, `Scorer`, `SPELL_CHECKER`, `SpellCheckerUnavailable`, `CLASSES` (every difference class with its group, least substantive first) and `TAXONOMY_VERSION`. The terms used here are defined in the [glossary](https://github.com/WeBuddhist/BoCritic/blob/main/GLOSSARY.md).
+The package exports `check_witnesses`, `WitnessCheck`, `WitnessMatch`, `Collation`, `propose_edition`, `Policy`, `Weights`, `classify_collation`, `classify_readings`, `Difference`, `WordLists`, `SCRIPTS`, `CriticalEdition`, `Models`, `Scorer`, `SPELL_CHECKER`, `SpellCheckerUnavailable`, `CLASSES` (every difference class with its group, least substantive first) and `TAXONOMY_VERSION`. The terms used here are defined in the [glossary](https://github.com/WeBuddhist/BoCritic/blob/main/GLOSSARY.md).
 
 ## `check_witnesses(texts, sigla) -> WitnessCheck`
 
@@ -26,12 +26,12 @@ Whether the witnesses are versions of the same text, from the texts alone: run i
 
 ## `Collation`
 
-The collated edition: `texts`, `sigla` and `locations`, base witness first.
+The collated edition: `texts`, `sigla`, `locations` and `scripts`, base witness first.
 
-- **`Collation.from_alignment(rows, texts, sigla)`** reads an alignment: one row per aligned position, one `(start, end)` span or `None` per witness, base witness in column 0. BoCritic cuts it into one variant location per change. Each witness's spans must cover its whole text in order.
-- **`Collation.from_matrix(matrix, texts, sigla)`** reads Pydurma's post-processed token matrix: `(start, end, position_increment, normalized_string)` or `None` per witness and row. Pydurma has already merged consecutive differing rows, so the locations are coarser.
+- **`Collation.from_alignment(rows, texts, sigla, scripts=())`** reads an alignment: one row per aligned position, one `(start, end)` span or `None` per witness, base witness in column 0. BoCritic cuts it into one variant location per change. Each witness's spans must cover its whole text in order.
+- **`Collation.from_matrix(matrix, texts, sigla, scripts=())`** reads Pydurma's post-processed token matrix: `(start, end, position_increment, normalized_string)` or `None` per witness and row. Pydurma has already merged consecutive differing rows, so the locations are coarser.
 
-`texts` are the witnesses' original texts, which readings are cut from. Both raise `ValueError` when the rows, texts and sigla don't match.
+`texts` are the witnesses' original texts, which readings are cut from. `scripts` is each witness's script, `uchen` or `ume` (`SCRIPTS`), which says what letters look alike; without it, every witness is read as Uchen. Both raise `ValueError` when the rows, texts, sigla and scripts don't match.
 
 ## `propose_edition(collation, models=None, policy=Policy()) -> CriticalEdition`
 
@@ -50,11 +50,23 @@ The collated edition: `texts`, `sigla` and `locations`, base witness first.
 - `validity`, `kenlm` and `byt5` weigh the mean of those three scores; only their proportions matter. A weigher at 0 is shown but not counted; to skip a model, leave it out of `Models`.
 - `support` is the power the reading's share of the votes is raised to. At 1 it counts in full, at 0.5 a majority and a minority come closer together, at 0 only the other weighers count. At a location where a reading is an omission, which no other weigher can judge, it counts in full at least.
 
-## `classify_readings(base_text, locations) -> list[list[tuple[str, ...]]]`
+## `classify_collation(collation, lists=WordLists()) -> list[list[Difference]]`
 
-The difference classes a run would give, without a run: for a caller that joins or splits locations, or rewrites readings, afterwards. Each location is `((start, end), readings)`: its span in the base witness's text and its readings, the base witness's first. The result has one list per location and one tuple of classes per reading, least substantive first (`()` for a reading that is the same as the base's).
+How every reading differs from the base witness's, without a run: one list per location, one `Difference` per reading.
 
-Pass every location in one call: BoOrtho's lexicons are read again on each. Raises `ValueError` for a span outside the text or a location without readings.
+| `Difference` | Meaning |
+| --- | --- |
+| `classes` | The difference classes, least substantive first (`()` for a reading that is the same as the base's). |
+| `forms` | Which form the reading has, for the classes that oppose two: `("abbreviation", "expanded")` or `"contracted"`, `("stacking", "stacked")` or `"split"`. Left out when it has both. |
+| `validity_mismatch` | Whether a syllable is valid Tibetan, or a particle agrees with the syllable before it, in only one of the two readings. |
+
+`WordLists(abbreviations, compounds)` gives the classifier words BoOrtho doesn't have, as `(written out, contracted)` pairs: `("ཐམས་ཅད", "ཐཾད")`, `("རྣམ་པར་ཐར་པ", "རྣམ་ཐར")`. They never settle a location: the rules go by BoOrtho alone.
+
+## `classify_readings(base_text, locations, scripts=None, lists=WordLists()) -> list[list[Difference]]`
+
+The same for locations given one by one: for a caller that joins or splits locations, or rewrites readings, afterwards. Each location is `((start, end), readings)`: its span in the base witness's text and its readings, the base witness's first. `scripts` gives, for each reading of each location, the scripts of the witnesses that have it. Compounds are found within a location only, not across neighbouring ones.
+
+Pass every location in one call: BoOrtho's lexicons are read again on each. Raises `ValueError` for a span outside the text, a location without readings, or scripts that don't match the readings.
 
 ## `Models`
 
@@ -196,3 +208,4 @@ print(seconds)
 - [0009](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0009-one-collation-type-and-read-alignments-too.md) One collation type, and read alignments as well as Pydurma's matrix
 - [0010](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0010-the-editor-sets-how-much-each-weigher-counts.md) The editor sets how much each weigher counts
 - [0011](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0011-check-the-witnesses-before-collating.md) Check the witnesses before collating
+- [0012](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0012-one-classifier-with-the-callers-scripts-and-lists.md) One classifier, with the caller's scripts and lists

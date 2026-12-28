@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from .byt5_scorer import ByT5Weigher
-from .classification import classify_all
+from .classification import classify_all, place
 from .collation import Collation
 from .edition import apply_proposals
 from .families import Families, group_families
@@ -32,6 +32,7 @@ from .timing import stage
 from .validity import ValidityWeigher
 from .version import TAXONOMY_VERSION, package_version
 from .weigher import RelativeWeigher, Weighed, weigh
+from .word_lists import NO_LISTS
 
 
 def propose_edition(collation: Collation, models: Models | None = None, policy: Policy = Policy()) -> CriticalEdition:
@@ -53,9 +54,8 @@ def propose_edition(collation: Collation, models: Models | None = None, policy: 
         segments = Segments(texts[0])
         around = [segments.context(*location.base_span) for location in locations]
     with stage("classification"):
-        classes, lexicons = classify_all(
-            [(left, [r.text for r in location.readings], right) for location, (left, right) in zip(locations, around)]
-        )
+        differences, lexicons = classify_all(place(collation, NO_LISTS))
+        classes = [[d.classes for d in ds] for ds in differences]
     with stage("families"):
         families = group_families(locations, classes, len(sigla))
     situations = [

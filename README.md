@@ -93,13 +93,13 @@ For three witnesses where B alone has ཅ་ for ཁ་, `edition.render()` give
     ཁ་ support 67 × validity 100 = 67; ཅ་ support 33 × validity 100 = 33
 ```
 
-To classify readings without a new run, for example after a reviewer joins two locations, use `classify_readings` with the base witness's text and every location's span and readings, the base witness's first:
+To classify the readings without proposing an edition, use `classify_collation(collation)`. For locations changed after a run, for example when a reviewer joins two, use `classify_readings` with the base witness's text and every location's span and readings, the base witness's first:
 
 ```python
 from bocritic import classify_readings
 
 classify_readings("ཀ་ཁ་ག།", [((2, 4), ["ཁ་", "ཅ་"])])
-# [[(), ('unfolded_1to1',)]]: each reading's classes, () for the base's
+# [[Difference(classes=()), Difference(classes=('unfolded_1to1',))]], shortened: each reading's, empty for the base's
 ```
 
 See [Getting started](docs/getting-started.md) for producing the matrix with Pydurma, and the [Reference](docs/reference.md) for every field of the result.

@@ -12,7 +12,7 @@ This happens when the `Collation` is made, before `propose_edition`. The alignme
 
 ## 2. Classification (`classification`)
 
-Every reading gets its **difference classes** against the base reading, from one closed taxonomy ranked from least to most substantive (see the [Reference](reference.md#difference-classes)). The classifier is carried over from pydurma-ui. BoOrtho's lexicons add `abbreviation`, `archaic` and `variant_spelling` where they map one reading's word onto the other's (ADR 0002). botok's Sanskrit marking adds `sanskrit` for different transliterations of the same Sanskrit.
+Every reading gets its **difference classes** against the base reading, from one closed taxonomy ranked from least to most substantive (see the [Reference](reference.md#difference-classes)). The classifier is carried over from pydurma-ui; which letters look alike depends on the witnesses' scripts, and compounds are also looked for across neighbouring locations (ADR 0012). BoOrtho's lexicons add `abbreviation`, `archaic` and `variant_spelling` where they map one reading's word onto the other's (ADR 0002). botok's Sanskrit marking adds `sanskrit` for different transliterations of the same Sanskrit.
 
 ## 3. Witness families (`families`)
 

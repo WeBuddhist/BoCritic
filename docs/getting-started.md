@@ -1,6 +1,6 @@
 # Getting started
 
-BoCritic is a Python library. Its main entry point is `propose_edition`: you give it a Pydurma collation of your witnesses and get back a proposed critical edition. A second function, `classify_readings`, gives the difference classes alone, without a run (see the [Reference](reference.md)).
+BoCritic is a Python library. Its main entry point is `propose_edition`: you give it a Pydurma collation of your witnesses and get back a proposed critical edition. `classify_collation` gives the difference classes alone, without a run (see the [Reference](reference.md)).
 
 ## 1. Prerequisites
 
