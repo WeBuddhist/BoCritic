@@ -59,16 +59,22 @@ Each model is optional; without any, weighing runs on support and syllable valid
 ## Use
 
 ```python
-from bocritic import SPELL_CHECKER, Models, propose_edition
+from bocritic import SPELL_CHECKER, Collation, Models, Policy, Weights, check_witnesses, propose_edition
 
-# matrix: Pydurma's post-processed token matrix, one row per aligned position and one
-#         (start, end, position_increment, normalized_string) cell, or None, per witness
 # texts:  each witness's original text, base witness first
 # sigla:  each witness's siglum, in the same order
-edition = propose_edition(matrix, texts, sigla)
+check_witnesses(texts, sigla).suspects   # before collating: files that look like a different text
 
-# or, with language models (either or both):
-edition = propose_edition(matrix, texts, sigla, Models(kenlm="BoKenlm-syl-wholeskt.q8.binary", byt5=SPELL_CHECKER))
+# rows:   the alignment, one row per aligned position and one (start, end) cell, or None, per witness
+collation = Collation.from_alignment(rows, texts, sigla)
+# or, from Pydurma's post-processed matrix, with coarser variant locations:
+collation = Collation.from_matrix(matrix, texts, sigla)
+
+edition = propose_edition(collation)
+
+# or, with language models (either or both), counting the witnesses' votes for less:
+models = Models(kenlm="BoKenlm-syl-wholeskt.q8.binary", byt5=SPELL_CHECKER)
+edition = propose_edition(collation, models, Policy(Weights(support=0.5)))
 
 print(edition.render())             # the critical text with note markers, then the apparatus
 for note in edition.notes:
@@ -110,7 +116,7 @@ PYTHONPATH=src pytest
 - The tests run BoCritic on three demo collations from pydurma-ui (`tests/data/demos`) and compare the counts by resolution tag and difference class with golden summaries. After a deliberate change to the results, regenerate them with `BOCRITIC_UPDATE_GOLDEN=1 PYTHONPATH=src pytest tests/test_demos.py` and review the diff.
 - The tests need no network and no real model: KenLM, the ByT5 spell checker and its service are fakes, and botok's dictionary comes from a copy in `tests/data/botok` (see `tests/conftest.py`).
 - The volume benchmark (a 6-witness, 1M-character volume in under 10 minutes on CPU) is opt-in: `BOCRITIC_BENCHMARK=1 PYTHONPATH=src pytest tests/test_volume_benchmark.py`.
-- The demo matrices are rebuilt with Pydurma, which only the script depends on: `uv run scripts/collate_demos.py`.
+- The demo matrices and alignments are rebuilt with Pydurma, which only the script depends on: `uv run scripts/collate_demos.py`.
 - CI checks formatting with black and isort (120 columns), lints with flake8, type-checks with mypy, and runs the tests.
 - Changing the difference classes or their ranking means bumping `TAXONOMY_VERSION` in `src/bocritic/version.py`.
 

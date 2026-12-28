@@ -9,9 +9,13 @@ from .result import CriticalEdition
 from .scoring import Models, Scorer
 from .taxonomy import CLASSES
 from .version import TAXONOMY_VERSION
+from .witness_check import WitnessCheck, WitnessMatch, check_witnesses
 
 __all__ = [
     "Collation",
+    "check_witnesses",
+    "WitnessCheck",
+    "WitnessMatch",
     "propose_edition",
     "classify_readings",
     "CriticalEdition",
