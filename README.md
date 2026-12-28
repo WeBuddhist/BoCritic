@@ -39,7 +39,7 @@ Editors and developers producing critical editions of Tibetan texts from several
 
 ## Install
 
-BoCritic needs Python 3.12 or later. It installs BoOrtho and bophono from pinned Git commits, so Git must be available.
+BoCritic needs Python 3.12 or later. It installs BoOrtho and bophono from pinned Git commits, so Git must be available. The first run needs a network connection: botok downloads its dictionary from GitHub, once.
 
 ```bash
 pip install "bocritic @ git+https://github.com/WeBuddhist/BoCritic.git"
@@ -54,7 +54,7 @@ pip install "bocritic[models] @ git+https://github.com/WeBuddhist/BoCritic.git"
 Each model is optional; without any, weighing runs on support and syllable validity alone.
 
 - **KenLM** needs a binary model of Tibetan syllables, such as pydurma-ui's `BoKenlm-syl-wholeskt.q8.binary`.
-- **ByT5** is BDRC's spell checker, `BDRC/Bo-Spell-Checker` on Hugging Face. BoCritic downloads it, loads a local copy, or calls it as a service by URL (which needs no `models` extra, but sends the segments being weighed to that service).
+- **ByT5** is BDRC's spell checker, `BDRC/Bo-Spell-Checker` on Hugging Face. BoCritic downloads it, loads a local copy, or calls it as a service by URL (which needs no `models` extra, but sends the segments being weighed to that service). The service's token, if it needs one, goes in `BOCRITIC_BYT5_TOKEN`. If the service cannot be reached after three tries, or refuses a request (a wrong token), the run raises `SpellCheckerUnavailable`, and you can run again without ByT5.
 
 ## Use
 
@@ -85,6 +85,15 @@ For three witnesses where B alone has ཅ་ for ཁ་, `edition.render()` give
 
 [1] ཁ་] A C; ཅ་ B (weighed/clear_winner, 67%)
     ཁ་ support 67 × validity 100 = 67; ཅ་ support 33 × validity 100 = 33
+```
+
+To classify readings without a new run, for example after a reviewer joins two locations, use `classify_readings` with the base witness's text and every location's span and readings, the base witness's first:
+
+```python
+from bocritic import classify_readings
+
+classify_readings("ཀ་ཁ་ག།", [((2, 4), ["ཁ་", "ཅ་"])])
+# [[(), ('unfolded_1to1',)]]: each reading's classes, () for the base's
 ```
 
 See [Getting started](docs/getting-started.md) for producing the matrix with Pydurma, and the [Reference](docs/reference.md) for every field of the result.
