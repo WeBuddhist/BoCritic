@@ -8,11 +8,11 @@ Red marks a proposal on its way into the edition. Dashed boxes are optional or o
 
 ## 1. Reading (`reading`)
 
-This happens when the `Collation` is made, before `propose_edition`. The alignment or matrix is read as plain lists: BoCritic does not import Pydurma (ADR 0005). From an alignment, BoCritic cuts the differing rows into one **variant location** per change; in Pydurma's matrix, each row where the witnesses' texts differ is one (ADR 0009). Witnesses with identical text there are grouped into one **reading**, the base witness's first. Readings are cut from the original texts at each cell's `start:end`, because Pydurma's normalized strings have already erased the differences BoCritic classifies. The base text is also split into **segments**, from one shad to the next, which are the context each reading is judged in.
+This happens when the `Collation` is made, before `propose_edition`. The alignment or matrix is read as plain lists: BoCritic does not import Pydurma (ADR 0005). From an alignment, BoCritic cuts the differing rows into one **variant location** per change; in Pydurma's matrix, each row where the witnesses' texts differ is one (ADR 0009). Witnesses with identical text there are grouped into one **reading**, the base witness's first. Readings are cut from the original texts at each cell's `start:end`, which keeps every character and each reading's place in its witness. The base text is also split into **segments**, from one shad to the next, which are the context each reading is judged in.
 
 ## 2. Classification (`classification`)
 
-Every reading gets its **difference classes** against the base reading, from one closed taxonomy ranked from least to most substantive (see the [Reference](reference.md#difference-classes)). The classifier is carried over from pydurma-ui. BoOrtho's lexicons add `abbreviation`, `archaic` and `variant_spelling` where they map one reading's word onto the other's (ADR 0002). botok's Sanskrit marking adds `sanskrit` for different transliterations of the same Sanskrit.
+Every reading gets its **difference classes** against the base reading, from one closed taxonomy ranked from least to most substantive (see the [Reference](reference.md#difference-classes)). The classifier is carried over from pydurma-ui; which letters look alike depends on the witnesses' scripts, and compounds are also looked for across neighbouring locations (ADR 0012). BoOrtho's lexicons add `abbreviation`, `archaic` and `variant_spelling` where they map one reading's word onto the other's (ADR 0002). botok's Sanskrit marking adds `sanskrit` for different transliterations of the same Sanskrit.
 
 ## 3. Witness families (`families`)
 

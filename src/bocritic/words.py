@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import threading
 import warnings
 from collections.abc import Iterator
 from functools import lru_cache
@@ -16,11 +17,14 @@ from typing import Any
 
 MAX_WORD = 6  # syllables
 
+_ONE_AT_A_TIME = threading.RLock()
+
 
 @contextlib.contextmanager
 def quietly() -> Iterator[None]:
-    """Run botok, or BoOrtho (which runs botok), without its notices: warnings and prints."""
-    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
+    """Run botok, BoOrtho (which runs botok) or bophono without its notices, warnings and prints, and one
+    thread at a time: botok's tokenizer keeps the text it works on, and what is silenced is the process's."""
+    with _ONE_AT_A_TIME, warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
         warnings.simplefilter("ignore")
         yield
 

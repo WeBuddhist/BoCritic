@@ -54,7 +54,7 @@ def _groups(texts: list[str]) -> list[list[int]]:
     """The readings (indices), those that differ only in typography together, base's first."""
     groups: list[list[int]] = []
     for i, text in enumerate(texts):
-        group = next((g for g in groups if set(classify(texts[g[0]], text)) <= TYPOGRAPHY), None)
+        group = next((g for g in groups if set(classify(texts[g[0]], text).classes) <= TYPOGRAPHY), None)
         if group is None:
             groups.append([i])
         else:

@@ -1,9 +1,7 @@
 # Copied from pydurma-ui (tests/taxonomy_examples.tsv at 10cc519, MIT) and run through
 # bocritic.propose_edition as two-witness matrices by tests/test_difference_classes.py.
 # BoCritic's differences from pydurma-ui are recorded, not papered over: a row BoCritic classes
-# differently has two more columns, BoCritic's expected tags and the reason. The tags' forms
-# (":contracted", ":stacked"...) are pydurma-ui's and not part of BoCritic's result; the scripts
-# column is pydurma-ui's too (BoCritic reads every witness as Uchen).
+# differently has two more columns, BoCritic's expected tags and the reason.
 #
 # Variant classification examples, checked by tests/test_taxonomy.py.
 # Columns (tab-separated): base reading, other reading, expected tags, scripts, source / note.
@@ -66,31 +64,31 @@ abc	ཀ་	garbage_nontibetan		synthetic
 རྗེ་ཕྲེང་	རྗེ་འཕྲེང་	homophone_strict		zab-mo-nang-don
 #
 # --- OCR and scribal, by script (data/confusions.tsv)
-སངས་རྒྱས་	སངས་དྱས་	visual_ocr_confusion	ume	spelling: དྱ / རྒྱ look alike in Ume	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: དྱ / རྒྱ is an Ume look-alike only
+སངས་རྒྱས་	སངས་དྱས་	visual_ocr_confusion	ume	spelling: དྱ / རྒྱ look alike in Ume
 སངས་རྒྱས་	སངས་དྱས་	unfolded_1to1		synthetic: not in Uchen
-སངས་རྒྱས་	སངས་དྱས་	visual_ocr_confusion	uchen,ume	synthetic: Uchen base, Ume witness	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen, the Ume witness's look-alikes are not tried
-བརྒྱད་	བདྱད་	visual_ocr_confusion	ume	spelling	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
-རྒྱུད་	རྡུད་	visual_ocr_confusion	ume	spelling: ྒྱ / ྡ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
-སྤངས་	ཡངས་	visual_ocr_confusion	ume	spelling: སྤ / ཡ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+སངས་རྒྱས་	སངས་དྱས་	visual_ocr_confusion	uchen,ume	synthetic: Uchen base, Ume witness
+བརྒྱད་	བདྱད་	visual_ocr_confusion	ume	spelling
+རྒྱུད་	རྡུད་	visual_ocr_confusion	ume	spelling: ྒྱ / ྡ
+སྤངས་	ཡངས་	visual_ocr_confusion	ume	spelling: སྤ / ཡ
 སྤངས་	ཡངས་	unfolded_1to1		synthetic: not in Uchen
-རྫོགས་	སྗོགས་	visual_ocr_confusion	ume	spelling: རྫ / སྗ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
-གླུ་	གྲུ་	visual_ocr_confusion	ume	spelling: ླ / ྲ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
-པར་	སར་	visual_ocr_confusion	ume	spelling: པ / ས	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+རྫོགས་	སྗོགས་	visual_ocr_confusion	ume	spelling: རྫ / སྗ
+གླུ་	གྲུ་	visual_ocr_confusion	ume	spelling: ླ / ྲ
+པར་	སར་	visual_ocr_confusion	ume	spelling: པ / ས
 པར་	སར་	unfolded_1to1		synthetic: not in Uchen
-སྐོ་	སྐཾ་	visual_ocr_confusion	ume	spelling: ོ / ཾ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen: an Ume look-alike only
+སྐོ་	སྐཾ་	visual_ocr_confusion	ume	spelling: ོ / ཾ
 ཏུ་	རུ་	visual_ocr_confusion,case_marker/allomorph	ume	synthetic: a misreading that yields another particle
 སྦྱོར་	སྤྱོར་	visual_ocr_confusion,homophone		spelling: ྤ / ྦ look alike in Uchen
-སྦྱོར་	སྤྱོར་	homophone	ume	spelling: not in Ume	visual_ocr_confusion,homophone	BoCritic has no script input and reads every witness as Uchen: ྤ / ྦ look alike in Uchen
+སྦྱོར་	སྤྱོར་	homophone	ume	spelling: not in Ume
 བསྡུས་	བསྔུས་	visual_ocr_confusion		spelling: ྔ / ྡ look alike in Uchen
-བསྡུས་	བསྔུས་	unfolded_1to1	ume	synthetic: not in Ume	visual_ocr_confusion	BoCritic has no script input and reads every witness as Uchen: ྔ / ྡ look alike in Uchen
+བསྡུས་	བསྔུས་	unfolded_1to1	ume	synthetic: not in Ume
 ཚེ་	ཚོ་	visual_ocr_confusion	ume	spelling: ེ / ོ, very common in Ume
 ཚེ་	ཚོ་	visual_ocr_confusion		synthetic: also in Uchen
-གསུམ་	གསུཾ་	abbreviation	ume	spelling: ཾ for མ	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཾ for མ is an Ume contraction), and pydurma-ui's shorthand list is not carried over (ADR 0002); BoOrtho has no གསུཾ
+གསུམ་	གསུཾ་	abbreviation	ume	spelling: ཾ for མ
 རྣམས་	རྣཾས་	abbreviation	ume	spelling: ཾ for མ before a suffix
 གསུམ་	གསུཾ་	abbreviation:contracted		synthetic: a listed shorthand (data/shorthands.tsv) in any script	unfolded_1to1	pydurma-ui's shorthand list is not carried over (ADR 0002) and BoOrtho has no གསུཾ
-ཚོམ་	ཚོཾ་	abbreviation:contracted	ume	synthetic: an unlisted word, ཾ for མ in Ume	unfolded_1to1	BoCritic has no script input and reads every witness as Uchen (ཾ for མ is an Ume contraction); BoOrtho has no ཚོཾ
+ཚོམ་	ཚོཾ་	abbreviation:contracted	ume	synthetic: an unlisted word, ཾ for མ in Ume
 ཚོམ་	ཚོཾ་	unfolded_1to1		synthetic: not a contraction in Uchen
-སོགས་	སོཌ་	abbreviation	ume	spelling: ཌ for གས	sanskrit	BoCritic has no script input and reads every witness as Uchen, where ཌ is a Sanskrit letter (botok marks སོཌ as Sanskrit; ཌ for གས is an Ume contraction); BoOrtho has no སོཌ
+སོགས་	སོཌ་	abbreviation	ume	spelling: ཌ for གས
 #
 # --- shorthands (bsdus yig) and Sanskrit stacking, with the reading's form against the base
 ལུགས་སུ་	ལུགསུ་	abbreviation:contracted		user: two syllables merged, the doubled ས written once
@@ -163,7 +161,7 @@ abc	ཀ་	garbage_nontibetan		synthetic
 ཀྱིས་	ནི་	case_marker/change		zla-od-gzhon-nu: ནི is a particle
 ཤཱནྟིར་	ཤནྟིར་	stacking		zla-od-gzhon-nu: a long vowel written short in Sanskrit	stacking,sanskrit	botok marks the word as Sanskrit: a stacking difference is a Sanskrit difference too
 བྱེར་	དབྱེར་	prefix		zla-od-gzhon-nu: a dropped prefix letter
-རྒྱལ་པོས་སྦྱར་བའོ	ཕག་མོ་གྲུ་པ་ཉིད་ཀྱི་མཛད་པའོ།། ལུང་དཀར་ཆོས་ 118	garbage_nontibetan,divergent		zla-od-gzhon-nu: a page header's number does not hide the rest	divergent	the other reading is over 8 syllables, so it is not compared letter by letter (spec) and its page number is not looked for
+རྒྱལ་པོས་སྦྱར་བའོ	ཕག་མོ་གྲུ་པ་ཉིད་ཀྱི་མཛད་པའོ།། ལུང་དཀར་ཆོས་ 118	garbage_nontibetan,divergent		zla-od-gzhon-nu: a page header's number does not hide the rest
 མཉམ་	ུ་གསོལ །། ༈ མཉམ་	garbage_nontibetan,insertion		zla-od-gzhon-nu: a fragment starting with a vowel sign
 ཁྱེད་	ཁྱོད་	visual_ocr_confusion		zla-od-gzhon-nu: known limit, a real variant in two e-texts (witness kinds would tell)
 ཟད་པར་	ཟད་པ་	case_marker/change		zla-od-gzhon-nu: known limit, ཟད་པར is a word (kṛtsna)
