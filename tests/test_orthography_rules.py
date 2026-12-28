@@ -17,11 +17,11 @@ def classes(note):
 
 
 def test_a_variant_spelling_from_boortho_is_its_own_class_and_not_a_homophone():
-    matrix, texts = collation(("ཀ་", "ཀ་"), ("ཆ་", "ཅ་"), ("ཡིན།", "ཡིན།"))
+    matrix, texts = collation(("ཀ་", "ཀ་"), ("བེད་", "པེད་"), ("ཡིན།", "ཡིན།"))
 
     [note] = propose_edition(matrix, texts, ["A", "B"]).notes
 
-    assert classes(note) == [("ཆ་", ()), ("ཅ་", ("variant_spelling",))]
+    assert classes(note) == [("བེད་", ()), ("པེད་", ("variant_spelling",))]
 
 
 def test_an_archaic_form_from_boortho_is_its_own_class():
@@ -69,15 +69,16 @@ def test_the_written_out_form_is_chosen_over_an_abbreviation_inside_a_longer_rea
 
 
 def test_boortho_s_target_spelling_is_chosen_where_the_reading_is_one_syllable_of_the_word():
-    matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་"), ("ཅ་", "ཆ་", "ཆ་"), ("ཡིན།", "ཡིན།", "ཡིན།"))
+    matrix, texts = collation(("ཀ་", "ཀ་", "ཀ་"), ("པེད་", "བེད་", "བེད་"), ("ཡིན།", "ཡིན།", "ཡིན།"))
 
     edition = propose_edition(matrix, texts, ["A", "B", "C"])
 
-    assert edition.text == "ཀ་ཅ་ཡིན།"
+    assert edition.text == "ཀ་པེད་ཡིན།"
     [note] = edition.notes
     assert note.tag == "rule/preferred_spelling"
     assert [r.chosen for r in note.readings] == [True, False]
-    assert note.rules_used == (RuleUse("variant_spelling", "boortho/lexicons/variant_spelling.tsv:3", "ཀ་ཆ", "ཀ་ཅ"),)
+    used = RuleUse("variant_spelling", "boortho/lexicons/variant_spelling.tsv:4", "ཀ་བེད", "ཀ་པེད")
+    assert note.rules_used == (used,)
 
 
 def test_a_location_where_every_reading_is_archaic_is_weighed_and_says_no_witness_has_the_modern_form():
@@ -115,19 +116,19 @@ def test_an_ambiguous_boortho_entry_does_not_resolve():
 
 
 def test_a_variant_spelling_whose_direction_boortho_has_not_decided_does_not_resolve():
-    # དང་དོད -> དང་བསྟོད: "direction undecided: form_a -> form_b chosen arbitrarily, needs review"
-    matrix, texts = collation(("དང་", "དང་"), ("དོད་", "བསྟོད་"), ("ཡིན།", "ཡིན།"))
+    # སག་རྡར -> སེག་རྡར: "direction undecided: form_a -> form_b chosen arbitrarily, needs review"
+    matrix, texts = collation(("ཁ་", "ཁ་"), ("སག་", "སེག་"), ("རྡར་ཡིན།", "རྡར་ཡིན།"))
 
     edition = propose_edition(matrix, texts, ["A", "B"])
 
     [note] = edition.notes
     assert note.tag.weighed
-    assert classes(note) == [("དོད་", ()), ("བསྟོད་", ("variant_spelling",))]
+    assert classes(note) == [("སག་", ()), ("སེག་", ("variant_spelling",))]
     assert note.rules_tried == (
         RuleTried(
             "variant_spelling",
             "BoOrtho has not decided the direction of the variant spelling",
-            ("boortho/lexicons/variant_spelling.tsv:535",),
+            ("boortho/lexicons/variant_spelling.tsv:852",),
         ),
     )
 

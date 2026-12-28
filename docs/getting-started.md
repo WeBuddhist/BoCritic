@@ -4,7 +4,7 @@ BoCritic is a Python library. Its main entry point is `propose_edition`: you giv
 
 ## 1. Prerequisites
 
-- Python 3.12 or later.
+- Python 3.11 or later.
 - Git, to install BoOrtho and bophono, which BoCritic pins to Git commits.
 - Optionally, a KenLM binary model of Tibetan syllables (for example pydurma-ui's `BoKenlm-syl-wholeskt.q8.binary`), to weigh readings by fluency in context.
 - Optionally, the ByT5 spell checker (`BDRC/Bo-Spell-Checker` on Hugging Face), which also weighs readings by fluency in context: downloaded, loaded from a local copy, or called as a service.

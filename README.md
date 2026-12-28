@@ -39,7 +39,7 @@ Editors and developers producing critical editions of Tibetan texts from several
 
 ## Install
 
-BoCritic needs Python 3.12 or later. It installs BoOrtho and bophono from pinned Git commits, so Git must be available. The first run needs a network connection: botok downloads its dictionary from GitHub, once.
+BoCritic needs Python 3.11 or later. It installs BoOrtho and bophono from pinned Git commits, so Git must be available. The first run needs a network connection: botok downloads its dictionary from GitHub, once.
 
 ```bash
 pip install "bocritic @ git+https://github.com/WeBuddhist/BoCritic.git"
@@ -101,7 +101,7 @@ See [Getting started](docs/getting-started.md) for producing the matrix with Pyd
 ## Development
 
 ```bash
-python3.12 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pre-commit install
 PYTHONPATH=src pytest
