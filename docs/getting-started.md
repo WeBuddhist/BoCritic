@@ -6,7 +6,7 @@ BoCritic is a Python library. Its main entry point is `propose_edition`: you giv
 
 - Python 3.11 or later.
 - Git, to install BoOrtho and bophono, which BoCritic pins to Git commits.
-- Optionally, a KenLM binary model of Tibetan syllables (for example pydurma-ui's `BoKenlm-syl-wholeskt.q8.binary`), to weigh readings by fluency in context.
+- Optionally, a KenLM binary model of Tibetan syllables (`BDRC/BoKenlm-syl-heldout` on Hugging Face, or your own), to weigh readings by fluency in context.
 - Optionally, the ByT5 spell checker (`BDRC/Bo-Spell-Checker` on Hugging Face), which also weighs readings by fluency in context: downloaded, loaded from a local copy, or called as a service.
 - To collate your own witnesses: [Pydurma](https://github.com/buda-base/pydurma). BoCritic does not depend on it.
 
@@ -48,7 +48,7 @@ def collate(texts: list[str]) -> list:
 ## 4. Propose the edition
 
 ```python
-from bocritic import SPELL_CHECKER, Collation, Models, propose_edition
+from bocritic import LANGUAGE_MODEL, SPELL_CHECKER, Collation, Models, propose_edition
 
 texts = [base_text, other_text, third_text]   # the original texts, base witness first
 sigla = ["D", "P", "N"]
@@ -56,7 +56,7 @@ matrix = collate(texts)
 
 edition = propose_edition(Collation.from_matrix(matrix, texts, sigla))
 # or, with KenLM:
-edition = propose_edition(Collation.from_matrix(matrix, texts, sigla), Models(kenlm="path/to/model.binary"))
+edition = propose_edition(Collation.from_matrix(matrix, texts, sigla), Models(kenlm=LANGUAGE_MODEL))  # or a file
 # or, with the ByT5 spell checker, alone or next to KenLM:
 edition = propose_edition(Collation.from_matrix(matrix, texts, sigla), Models(byt5=SPELL_CHECKER))
 ```

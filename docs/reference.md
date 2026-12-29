@@ -43,12 +43,14 @@ The collated edition: `texts`, `sigla`, `locations` and `scripts`, base witness 
 
 ## `Policy` and `Weights`
 
-`Policy(weights=Weights(), min_confidence=60)`. A weighed proposal with less than `min_confidence` percent of its location's scores is tagged `weighed/low_confidence`.
+`Policy(weights=Weights(), min_confidence=60, homophones=KENLM_RANKS)`. A weighed proposal with less than `min_confidence` percent of its location's scores is tagged `weighed/low_confidence`.
 
 `Weights(support=1, validity=1, kenlm=1, byt5=1)`:
 
 - `validity`, `kenlm` and `byt5` weigh the mean of those three scores; only their proportions matter. A weigher at 0 is shown but not counted; to skip a model, leave it out of `Models`.
 - `support` is the power the reading's share of the votes is raised to. At 1 it counts in full, at 0.5 a majority and a minority come closer together, at 0 only the other weighers count. At a location where a reading is an omission, which no other weigher can judge, it counts in full at least.
+
+`homophones` are the weights where every reading is a homophone of the base's (classes `homophone_strict` or `homophone`, with or without look-alike letters, but not another form of the verb) and KenLM scored them all. `KENLM_RANKS` is `Weights(support=0.5, validity=0, kenlm=1, byt5=0)`: KenLM ranks the readings, and the witnesses decide where it hesitates. `None` weighs these locations like the others ([ADR 0013](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0013-kenlm-ranks-homophones.md)).
 
 ## `classify_collation(collation, lists=WordLists()) -> list[list[Difference]]`
 
@@ -72,7 +74,7 @@ Pass every location in one call: BoOrtho's lexicons are read again on each. Rais
 
 | Field | Meaning |
 | --- | --- |
-| `kenlm` | A `Scorer`, or the path to a KenLM binary model, loaded memory-mapped. Needs the `models` extra. |
+| `kenlm` | A `Scorer`, the path to a KenLM binary model, loaded memory-mapped, or a Hugging Face repository as `repo@revision`. `LANGUAGE_MODEL` is the one BoCritic was tested with. Needs the `models` extra. |
 | `byt5` | The ByT5 spell checker: an object with the `Scorer` methods and `correct(texts)`, or where to load it from (below). |
 | `byt5_endorse` | Also correct every segment, to record endorsements. Much slower; `False` by default, so that ByT5 only scores. |
 
@@ -209,3 +211,4 @@ print(seconds)
 - [0010](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0010-the-editor-sets-how-much-each-weigher-counts.md) The editor sets how much each weigher counts
 - [0011](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0011-check-the-witnesses-before-collating.md) Check the witnesses before collating
 - [0012](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0012-one-classifier-with-the-callers-scripts-and-lists.md) One classifier, with the caller's scripts and lists
+- [0013](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0013-kenlm-ranks-homophones.md) KenLM ranks readings that sound the same

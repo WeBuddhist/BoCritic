@@ -53,6 +53,19 @@ FORMATTING = frozenset({"whitespace_linebreak"})
 TYPOGRAPHY = PUNCTUATION | FORMATTING
 
 
+# Spellings of the same sounds, told apart by the context and not by how many witnesses have them.
+HOMOPHONE = frozenset({"homophone_strict", "homophone"})
+# What a homophone may be as well. Not two forms of a verb (སྒྲུབ / བསྒྲུབ): there the choice is one
+# of tense or meaning, not of spelling.
+_ALSO_HOMOPHONE = HOMOPHONE | TYPOGRAPHY | {"visual_ocr_confusion"}
+
+
+def homophones_only(classes: Sequence[tuple[str, ...]]) -> bool:
+    """Whether every reading but the base's (each reading's classes, base first) is a homophone of it
+    and nothing more: no other form of the verb, no syllable added or left out, no other particle."""
+    return len(classes) > 1 and all(HOMOPHONE & set(cs) and set(cs) <= _ALSO_HOMOPHONE for cs in classes[1:])
+
+
 def typography_only(classes: Sequence[tuple[str, ...]]) -> bool:
     """Whether every reading but the base's (each reading's classes, base first) differs from it only
     in punctuation or formatting."""

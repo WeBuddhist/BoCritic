@@ -18,6 +18,10 @@ from .scoring import Scorer
 from .tibetan import lm_tokens, syllables
 from .weigher import InContext, scaled_to_best
 
+# The model BoCritic was tested with, on Hugging Face.
+LANGUAGE_MODEL = "BDRC/BoKenlm-syl-heldout@e1e9e1052e9f2a89e403c9946149a3d47445f02e"
+_BINARY = "model.binary"
+
 
 class KenlmScorer:
     """A KenLM model behind the scoring interface."""
@@ -28,7 +32,8 @@ class KenlmScorer:
 
     @classmethod
     def load(cls, path: str | os.PathLike[str]) -> KenlmScorer:
-        """Load a KenLM binary model, memory-mapped (read lazily) rather than read into memory."""
+        """Load a KenLM binary model, memory-mapped (read lazily) rather than read into memory: a file,
+        or the ``model.binary`` of a Hugging Face repository, given as ``repo@revision``."""
         try:
             import kenlm
         except ImportError as error:  # pragma: no cover - depends on the environment
@@ -37,10 +42,22 @@ class KenlmScorer:
             ) from error
         config = kenlm.Config()
         config.load_method = kenlm.LoadMethod.LAZY
-        return cls(kenlm.Model(os.fspath(path), config), Path(path).name)
+        file, name = _file(path)
+        return cls(kenlm.Model(file, config), name)
 
     def score(self, texts: Sequence[str]) -> list[float | None]:
         return [self._model.score(" ".join(lm_tokens(text)), bos=False, eos=False) for text in texts]
+
+
+def _file(where: str | os.PathLike[str]) -> tuple[str, str]:
+    """The model's file and its name for the version stamp."""
+    repo, _, revision = os.fspath(where).partition("@")
+    if not revision or Path(where).exists():
+        return os.fspath(where), Path(where).name
+    from huggingface_hub import hf_hub_download
+
+    file = Path(hf_hub_download(repo, _BINARY, revision=revision))
+    return str(file), f"{repo}@{file.parent.name}"  # Hugging Face's snapshots are named by their commit
 
 
 class KenlmWeigher:

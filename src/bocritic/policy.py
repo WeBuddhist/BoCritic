@@ -36,13 +36,23 @@ class Weights:
         return getattr(self, weigher, 1.0)
 
 
+# Between homophones KenLM ranks the readings, and the witnesses count where it hesitates (ADR 0013):
+# a reading with a quarter of the votes needs to be 1.7 times as fluent to win over one with the rest.
+KENLM_RANKS = Weights(support=0.5, validity=0.0, kenlm=1.0, byt5=0.0)
+
+
 @dataclass(frozen=True)
 class Policy:
     """``weights`` say what a weighed proposal goes by; a proposal with less than ``min_confidence``
-    percent of its location's scores is tagged for review."""
+    percent of its location's scores is tagged for review.
+
+    ``homophones`` are the weights where all the readings sound the same and KenLM scored them all.
+    ``None`` weighs these locations like the others.
+    """
 
     weights: Weights = field(default_factory=Weights)
     min_confidence: float = 60.0
+    homophones: Weights | None = KENLM_RANKS
 
     def __post_init__(self) -> None:
         if not 0 <= self.min_confidence <= 100:

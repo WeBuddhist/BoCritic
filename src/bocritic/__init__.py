@@ -4,7 +4,8 @@ from .byt5_scorer import SPELL_CHECKER, SpellCheckerUnavailable
 from .classification import classify_collation, classify_readings
 from .classify import SCRIPTS, Difference
 from .collation import Collation
-from .policy import Policy, Weights
+from .kenlm_scorer import LANGUAGE_MODEL
+from .policy import KENLM_RANKS, Policy, Weights
 from .propose import propose_edition
 from .result import CriticalEdition
 from .scoring import Models, Scorer
@@ -27,6 +28,8 @@ __all__ = [
     "CriticalEdition",
     "Models",
     "Policy",
+    "KENLM_RANKS",
+    "LANGUAGE_MODEL",
     "Weights",
     "Scorer",
     "SPELL_CHECKER",
