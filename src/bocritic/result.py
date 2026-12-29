@@ -188,7 +188,7 @@ class VersionStamp:
     boortho: str
     taxonomy: str
     models: tuple[str, ...]
-    policy: Policy = Policy()
+    policy: Policy = Policy(homophones=None)
 
 
 @dataclass(frozen=True)
@@ -227,6 +227,10 @@ class CriticalEdition:
 _DERIVED = {Note: ("review", "difference_class"), NoteReading: ("difference_class",), ReadingScore: ("abstained",)}
 
 
+# What a field meant in results saved before it was added, where that is not its default now.
+_BEFORE: dict[type, dict[str, Any]] = {Policy: {"homophones": None}}
+
+
 def encode(value: Any) -> Any:
     if is_dataclass(value):
         data = {f.name: encode(getattr(value, f.name)) for f in fields(value)}
@@ -249,6 +253,7 @@ def decode(kind: Any, data: Any) -> Any:
     if origin is tuple:
         return tuple(decode(typing.get_args(kind)[0], v) for v in data)
     if isinstance(kind, type) and is_dataclass(kind):
+        data = {**_BEFORE.get(kind, {}), **data}
         hints = typing.get_type_hints(kind)
         # a field added since the result was saved takes its default
         known = [f for f in fields(kind) if f.name in data or f.default is MISSING]

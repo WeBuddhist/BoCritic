@@ -31,7 +31,7 @@ A rule only ever chooses a reading some witness has (ADR 0004). When the preferr
 
 ## 5. Weighing (`weighing`, `validity`, `kenlm`, `byt5`)
 
-Every location no rule settled is weighed. Each reading's combined score is its family support times the mean of the relative weighers, over 100. The run's `Policy` can make any of them count for more or less, support included (ADR 0010):
+Every location no rule settled is weighed. Each reading's combined score is its family support times the mean of the relative weighers, over 100. The run's `Policy` can make any of them count for more or less, support included (ADR 0010). Where all the readings sound the same, KenLM ranks them and support counts for less (ADR 0013):
 
 - **Syllable validity** always: 100 for well-formed syllables, down to 70 when all are invalid.
 - **KenLM** when a model is given: the reading's fluency in its segment, scaled so the best reading gets 100.

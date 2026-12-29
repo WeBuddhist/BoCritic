@@ -4,6 +4,7 @@ import types
 from pytest import approx
 
 from bocritic import Collation, Models, propose_edition
+from bocritic.kenlm_scorer import KenlmScorer
 
 from .collation import collation
 from .model_fakes import raw, syllables
@@ -178,3 +179,22 @@ def test_each_segment_is_its_own_context():
     propose_edition(Collation.from_matrix(matrix, texts, ["A", "B"]), models=Models(kenlm=lm))
 
     assert lm.contexts == ["ཀ་ཏ་ག། །", "ཀ་ཐ་ག། །", "ཀ་ག། །", "ད་ང།", "ན་ང།", "ང།"]
+
+
+def test_kenlm_loads_a_model_from_hugging_face_and_the_stamp_names_its_commit(monkeypatch):
+    asked = []
+    kenlm = types.SimpleNamespace(
+        Model=lambda path, config: path, Config=types.SimpleNamespace, LoadMethod=types.SimpleNamespace(LAZY="lazy")
+    )
+
+    def download(repo, file, revision):
+        asked.append((repo, file, revision))
+        return f"/cache/snapshots/abc123/{file}"
+
+    monkeypatch.setitem(sys.modules, "kenlm", kenlm)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", types.SimpleNamespace(hf_hub_download=download))
+
+    scorer = KenlmScorer.load("BDRC/Some-Model@v1")
+
+    assert asked == [("BDRC/Some-Model", "model.binary", "v1")]
+    assert scorer.model == "BDRC/Some-Model@abc123"

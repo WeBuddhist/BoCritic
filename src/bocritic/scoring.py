@@ -38,7 +38,8 @@ ScorerOrPath = Union[Scorer, str, "os.PathLike[str]"]
 class Models:
     """The language models a run may use; each is optional and abstains when not given.
 
-    ``kenlm`` is a scorer or the path to a KenLM binary model (memory-mapped when loaded).
+    ``kenlm`` is a scorer, the path to a KenLM binary model (memory-mapped when loaded) or a Hugging
+    Face repository, ``repo@revision`` (``bocritic.LANGUAGE_MODEL`` is the one BoCritic was tested with).
     ``byt5`` is a spell checker, or where to load the ByT5 spell checker (CTranslate2 int8) from:
     a local copy of the model repository or its ``ct2-int8`` directory, or a Hugging Face
     repository, ``repo`` or ``repo@revision`` (``bocritic.SPELL_CHECKER`` is the one BoCritic was

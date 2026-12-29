@@ -99,7 +99,7 @@ Choosing the edition's text at a variant location no rule resolves: the reading 
 _Avoid_: Model fallback, vote
 
 **Policy**:
-The editor's settings for a run: how much support, spelling and each language model count in a weighed proposal, and the confidence under which it is flagged for review.
+The editor's settings for a run: how much support, spelling and each language model count in a weighed proposal, how readings that sound the same are ranked, and the confidence under which it is flagged for review.
 _Avoid_: Config, preset, mode
 
 **Endorsement**:

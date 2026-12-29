@@ -73,8 +73,10 @@ def weigh(
     weighers: Sequence[RelativeWeigher],
     families: Families,
     policy: Policy = Policy(),
+    homophones: Sequence[bool] = (),
 ) -> list[Weighed]:
-    """Weigh a batch of locations, each in its ``(left, right)`` context."""
+    """Weigh a batch of locations, each in its ``(left, right)`` context. ``homophones`` says at which
+    ones all the readings sound the same."""
     batch = [InContext(tuple(r.text for r in location.readings), *lr) for location, lr in zip(locations, contexts)]
     relative, endorsed = [], []
     for weigher in weighers:
@@ -91,6 +93,7 @@ def weigh(
             weighers,
             families,
             policy,
+            bool(homophones) and homophones[i],
         )
         for i, location in enumerate(locations)
     ]
@@ -104,16 +107,20 @@ def _weigh(
     weighers: Sequence[RelativeWeigher],
     families: Families,
     policy: Policy,
+    homophones: bool,
 ) -> Weighed:
     readings = location.readings
-    weights_by = [policy.weights.of(w.name) for w in weighers]
+    weights = policy.weights
+    if homophones and policy.homophones is not None and _all_scored("kenlm", relative, weighers):
+        weights = policy.homophones
+    weights_by = [weights.of(w.name) for w in weighers]
     judged = [_mean([scores_of[i].score for scores_of in relative], weights_by) for i in range(len(readings))]
     # Support is all there is to go by for a reading nothing else judges, so it counts in full there.
-    power = policy.weights.support if None not in judged else max(1.0, policy.weights.support)
+    power = weights.support if None not in judged else max(1.0, weights.support)
     scores = []
     for i, reading in enumerate(readings):
         support = families.support(reading.witnesses)
-        weights = tuple(scores_of[i] for scores_of in relative)
+        given = tuple(scores_of[i] for scores_of in relative)
         votes = support if power == 1 else 100 * (support / 100) ** power
         mean = judged[i]
         combined = votes if mean is None else votes * mean / 100
@@ -122,7 +129,7 @@ def _weigh(
                 support=support,
                 supporters=tuple(sigla[w] for w in reading.witnesses),
                 families=tuple(tuple(sigla[w] for w in f) for f in families.voting(reading.witnesses)),
-                weights=weights,
+                weights=given,
                 combined=combined,
                 endorsements=endorsements[i],
             )
@@ -136,10 +143,15 @@ def _weigh(
     tag = _tag(scores, key, chosen, confidence, policy.min_confidence, by_support=power > 0)
     weighing = Weighing(
         confidence=confidence,
-        combination=_combination([w.name for w in weighers], policy.weights, power),
+        combination=_combination([w.name for w in weighers], weights, power),
         weighers=(SUPPORT, *(w.name for w in weighers)),
     )
     return Weighed(chosen, tag, weighing, tuple(scores))
+
+
+def _all_scored(name: str, relative: list[list[WeigherScore]], weighers: Sequence[RelativeWeigher]) -> bool:
+    """Whether the weigher called ``name`` runs and scored every reading."""
+    return any(w.name == name and all(s.score is not None for s in scores) for w, scores in zip(weighers, relative))
 
 
 def _mean(scores: Sequence[float | None], weights: Sequence[float]) -> float | None:

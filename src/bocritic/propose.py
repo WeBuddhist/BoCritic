@@ -28,6 +28,7 @@ from .rules import Resolved, Situation, resolve
 from .scheduler import InSegment, weigh_left_to_right
 from .scoring import Models, Scorer, load
 from .segments import Segments
+from .taxonomy import homophones_only
 from .timing import stage
 from .validity import ValidityWeigher
 from .version import TAXONOMY_VERSION, package_version
@@ -148,11 +149,20 @@ def _settle(
         location.readings[r.chosen].text if isinstance(r, Resolved) else None
         for location, r in zip(locations, resolutions)
     ]
+    alike = [homophones_only(situation.classes) for situation in situations]
     weighed: dict[int, Weighed] = {}
 
     def propose_wave(wave: Sequence[InSegment]) -> list[str]:
         contexts = [(s.left, s.right) for s in wave]
-        results = weigh([locations[s.index] for s in wave], contexts, sigla, weighers, families, policy)
+        results = weigh(
+            [locations[s.index] for s in wave],
+            contexts,
+            sigla,
+            weighers,
+            families,
+            policy,
+            [alike[s.index] for s in wave],
+        )
         weighed.update((s.index, result) for s, result in zip(wave, results))
         return [locations[s.index].readings[result.chosen].text for s, result in zip(wave, results)]
 
