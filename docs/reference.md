@@ -50,7 +50,7 @@ The collated edition: `texts`, `sigla`, `locations` and `scripts`, base witness 
 - `validity`, `kenlm` and `byt5` weigh the mean of those three scores; only their proportions matter. A weigher at 0 is shown but not counted; to skip a model, leave it out of `Models`.
 - `support` is the power the reading's share of the votes is raised to. At 1 it counts in full, at 0.5 a majority and a minority come closer together, at 0 only the other weighers count. At a location where a reading is an omission, which no other weigher can judge, it counts in full at least.
 
-`homophones` are the weights where every reading is a homophone of the base's (classes `homophone_strict` or `homophone`, with or without a verb form or look-alike letters) and KenLM scored them all. `KENLM_RANKS` is `Weights(support=0.5, validity=0, kenlm=1, byt5=0)`: KenLM ranks the readings, and the witnesses decide where it hesitates. `None` weighs these locations like the others ([ADR 0013](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0013-kenlm-ranks-homophones.md)).
+`homophones` are the weights where every reading is a homophone of the base's (classes `homophone_strict` or `homophone`, with or without look-alike letters, but not another form of the verb) and KenLM scored them all. `KENLM_RANKS` is `Weights(support=0.5, validity=0, kenlm=1, byt5=0)`: KenLM ranks the readings, and the witnesses decide where it hesitates. `None` weighs these locations like the others ([ADR 0013](https://github.com/WeBuddhist/BoCritic/blob/main/docs/adr/0013-kenlm-ranks-homophones.md)).
 
 ## `classify_collation(collation, lists=WordLists()) -> list[list[Difference]]`
 

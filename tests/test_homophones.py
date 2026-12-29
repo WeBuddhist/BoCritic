@@ -64,10 +64,12 @@ def test_the_editor_can_switch_it_off_or_set_other_weights():
     "classes, alike",
     [
         ([(), ("homophone_strict",)], True),
-        ([(), ("homophone",), ("homophone_strict", "verb_form")], True),
+        ([(), ("homophone",), ("homophone_strict", "punctuation")], True),
         ([(), ("visual_ocr_confusion", "homophone")], True),
         ([(), ("homophone",), ("unfolded_1to1",)], False),
         ([(), ("homophone", "insertion")], False),
+        ([(), ("homophone_strict", "verb_form")], False),
+        ([(), ("homophone",), ("homophone", "verb_transitivity")], False),
         ([(), ("case_marker/allomorph",)], False),
         ([(), ("verb_form",)], False),
         ([()], False),

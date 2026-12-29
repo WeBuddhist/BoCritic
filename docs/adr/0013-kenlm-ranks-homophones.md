@@ -13,7 +13,8 @@ So where every reading is a homophone of the base's (`homophone_strict` or `homo
 
 KenLM ranks the readings, and the witnesses count where it hesitates: with a quarter of the votes against three quarters, a reading wins if KenLM finds it more than 1.7 times as fluent per syllable. Validity is left out because it is 100 for nearly every homophone, and would only soften KenLM's judgement.
 
-- A homophone may also be a verb form (སྒྲུབ / བསྒྲུབ) or have look-alike letters. A location where a reading also adds a syllable, or has another particle, is weighed as before.
+- Two forms of a verb (སྒྲུབ / བསྒྲུབ, classes `verb_form` and `verb_transitivity`) are left out although they often sound the same: there the choice is one of tense or meaning, not of spelling. Forms missing from our verb lists still get through, such as སྡུད / བསྡུད.
+- Look-alike letters are allowed. A location where a reading also adds a syllable, or has another particle, is weighed as before.
 - Only attested readings are proposed, as everywhere (ADR 0004).
 - A proposal against the majority is tagged `weighed/support_disputed`, so it is flagged for review.
 - Without KenLM nothing changes. `Policy(homophones=None)` switches it off.
@@ -30,7 +31,7 @@ On the demos' variants we can only compare with the majority of the witnesses. K
 | zab-mo-nang-don | 81% of 140 | 86% of 160 |
 | zla-od-gzhon-nu | 80% of 15 | 67% of 15 |
 
-Only tilo-naro is a fair test: the other two texts are largely in BoCorpus, so KenLM has read an edition of them. A larger neural model did no better (62% and 81% on tilo-naro) and needs far more computation, so BoCritic does not use it.
+These pairs include verb forms. Only tilo-naro is a fair test: the other two texts are largely in BoCorpus, so KenLM has read an edition of them. A larger neural model did no better (62% and 81% on tilo-naro) and needs far more computation, so BoCritic does not use it.
 
 **This does not show that KenLM is right where it disagrees with the majority.** That needs texts whose variants an editor has settled, and we have none yet. We chose to go ahead without them because every such proposal is flagged. The first edited text should be used to check this decision, and the numbers in `KENLM_RANKS`.
 
@@ -43,4 +44,4 @@ On tilo-naro, Wb3 has བཟའ་བར་འཕངས་ནས་ and the othe
 | as before | 25 × 100 = 25 | 75 × 57 = 43 | ཕངས་ |
 | with `KENLM_RANKS` | 50 × 100 = 50 | 87 × 14 = 12 | འཕངས་, `weighed/support_disputed` |
 
-On the three demos with KenLM (read from an alignment), 266 of the 1,030 weighed locations have only homophones. The proposal changes at 58 of them, each time to a reading with fewer votes, and 293 locations are flagged for review instead of 239. In tilo-naro, 11 of the 29 changes are one spelling: གསུངས for གསུང.
+On the three demos with KenLM (read from an alignment), 149 of the 1,032 weighed locations have only homophones. The proposal changes at 19 of them, each time to a reading with fewer votes, and 257 locations are flagged for review instead of 239. Among the changes are གཅིག་བརྡབས་ for ཅིག་བརྡབས་, དྭགས་ལྷ་ for དྭགས་ལ་ and དངོས་གྲུབ་བརྙེས་ for དངོས་གྲུབ་མཉེས་.
